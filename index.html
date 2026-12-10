@@ -2,226 +2,762 @@
 <html lang="lo">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#2fa4e7">
 <title>ລະບົບຄຸ້ມຄອງພາຫະນະ</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#17231f;--mute:#667570;--line:#dde4e1;--a:#0f6b57;--a-ink:#fff;--warn:#b86e00;--bad:#c23a3a}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#17221e;--ink:#e6efeb;--mute:#8da39b;--line:#27362f;--a:#3fb596;--a-ink:#08140f;--warn:#e0a03a;--bad:#ef7676}}
+:root{--bg:#eef1f6;--card:#fff;--ink:#16202e;--mute:#6b7788;--line:#e3e8f0;--a:#3b6cff;--a2:#8b5cf6;--soft:rgba(59,108,255,.1);--good:#14a05f;--bad:#e5484d;--warn:#e89b0c;--sh:0 1px 2px rgba(20,30,60,.05),0 6px 20px rgba(20,30,60,.06);--r:16px}
+[data-theme=dark]{--bg:#0d121c;--card:#161d2b;--ink:#e8edf6;--mute:#8d9ab0;--line:#253047;--a:#6d8dff;--a2:#a98bff;--soft:rgba(109,141,255,.14);--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans Lao",system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
-button,input,select,textarea{font:inherit;color:inherit}
-header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--a);color:var(--a-ink)}
-header h1{margin:0;font-size:18px;flex:1}
-header small{opacity:.85}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600}
-.btn.p{background:var(--a);color:var(--a-ink);border-color:var(--a)}
-header .btn{background:transparent;color:inherit;border-color:rgba(255,255,255,.5)}
-.btn.d{color:var(--bad);padding:3px 9px}
-nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{border:0;background:none;padding:9px 16px;cursor:pointer;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
-nav button.on{color:var(--a);border-color:var(--a)}
-main{max-width:1100px;margin:0 auto;padding:18px 20px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
-.kpi small{color:var(--mute)}.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
-label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);flex:1 1 140px}
-input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%}
-input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid var(--a);outline-offset:1px}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child,.l{text-align:left}th{color:var(--mute);font-weight:600;font-size:13px}
-tfoot td{font-weight:700;border-top:2px solid var(--line)}
-.empty{padding:26px;text-align:center;color:var(--mute)}
-.tag{padding:2px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line)}.tag.w{color:var(--warn);border-color:var(--warn)}
-#login{max-width:380px;margin:12vh auto;padding:0 20px}
-#msg{margin:0 0 12px;min-height:1.4em;font-size:13px}.err{color:var(--bad)}.ok{color:var(--a)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans Lao",system-ui,sans-serif;transition:background .3s}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 22px;background:linear-gradient(120deg,#1d2b64,#3b6cff 55%,#8b5cf6);color:#fff;box-shadow:0 4px 20px rgba(30,40,100,.25)}
+header h1{margin:0;font-size:19px;font-weight:700;flex:1 1 auto;letter-spacing:.2px}
+.live{display:flex;align-items:center;gap:7px;font-size:12px;opacity:.95}
+.live i{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.hb{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:5px 12px;}
+.hb:hover{background:rgba(255,255,255,.25)}
+header label{font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer}
+#status{padding:9px 22px;background:var(--soft);color:var(--a);font-weight:500}#status.err{background:rgba(229,72,77,.12);color:var(--bad);white-space:pre-wrap}
+main{max-width:1500px;margin:0 auto;padding:18px 22px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;position:relative;z-index:10}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:9px;color:var(--mute);font-weight:500}
+.seg button.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff;box-shadow:0 2px 8px rgba(59,108,255,.35)}
+.nav{display:inline-flex;align-items:center;gap:6px}.nav button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px}.nav span{min-width:180px;text-align:center;font-weight:700}
+input[type=date],input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px}
+.fb{position:relative}.fb>button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 13px;font-weight:500}.fb>button.act{border-color:var(--a);color:var(--a);background:var(--soft)}
+.pop{position:absolute;top:calc(100% + 6px);left:0;width:260px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.2);padding:10px}
+.pop input[type=search]{width:100%;margin-bottom:8px}.pop .ac{display:flex;gap:8px;margin-bottom:6px}.pop .ac button{flex:1;border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px;font-size:12px}
+.pop .ls{max-height:260px;overflow:auto}.pop label{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer}.pop label:hover{background:var(--soft)}
+.reset{border:0;background:transparent;color:var(--bad);font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}
+.kpi{position:relative;overflow:hidden;animation:rise .5s both}.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(var(--a),var(--a2))}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+/*KPI*/.kpi{container-type:inline-size}.kpi small{color:var(--mute);font-weight:500}.kpi b{display:block;font-size:22px;font-size:clamp(17px,10cqw,26px);white-space:nowrap;line-height:1.2;font-variant-numeric:tabular-nums}.kpi b i{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px;font-weight:400}
+.kpi .dl{font-size:12px;color:var(--mute)}.good{color:var(--good)}.bad{color:var(--bad)}.kpi svg{position:absolute;right:10px;bottom:10px;opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--mute)}.chip b{color:var(--ink)}.chip.on{border-color:var(--warn);color:var(--warn)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.hd h3{margin:0;font-size:15px}
+.seg.s button{padding:3px 10px;font-size:12px}
+.chart{position:relative}.chart svg{width:100%;height:auto;display:block}.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;transform:translate(-50%,-120%)}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.br{display:grid;grid-template-columns:96px 1fr 70px;gap:8px;align-items:center;padding:4px 0;cursor:pointer}.br:hover .tr i{filter:brightness(1.15)}
+.tr{height:12px;border-radius:6px;background:var(--soft)}.tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .6s}
+.br span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.lbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.lb h3{margin:0 0 8px;font-size:14px}.lr{display:flex;gap:8px;align-items:center;padding:5px 4px;border-radius:8px;cursor:pointer}.lr:hover{background:var(--soft)}.lr em{width:22px;text-align:center;font-style:normal}.lr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lr b{font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.tools input[type=search]{flex:1 1 200px;max-width:300px}.tools label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px}
+.wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th.t,td.t{text-align:left}
+th{position:sticky;top:0;background:var(--card);cursor:pointer;font-weight:700;z-index:1;user-select:none}th.on{color:var(--a)}th.on::after{content:attr(data-dir);margin-left:4px}
+tbody tr:hover{background:var(--soft)}tbody tr{cursor:pointer}td.rk{text-align:center;color:var(--mute);width:44px}td.rk.top{font-weight:700;color:var(--warn)}
+td.db{background:linear-gradient(90deg,rgba(59,108,255,.2) var(--w),transparent var(--w))}
+tr.tot td{position:sticky;bottom:0;background:var(--card);font-weight:700;border-top:2px solid var(--line)}
+.dim{opacity:.4}
+td.cr{background:rgba(229,72,77,.26)!important;color:var(--bad);font-weight:700}
+td.ca{background:rgba(232,155,12,.28)!important;color:#9a6200;font-weight:600}
+[data-theme=dark] td.ca{color:#f0b24a}
+tr.rr td:not(.cr):not(.ca){background:rgba(229,72,77,.07)}
+tr.ra td:not(.cr):not(.ca){background:rgba(232,155,12,.08)}
+.wn{text-align:center;cursor:help}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.dot.r{background:var(--bad)}.dot.a{background:var(--warn)}
+.foot{margin-top:10px;font-size:12px;color:var(--mute)}#warn{margin-top:8px;font-size:12px;color:var(--bad)}
+#dr{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,.5);display:flex;justify-content:flex-end;animation:fade .2s}@keyframes fade{from{opacity:0}}
+#dr aside{width:min(520px,100%);height:100%;overflow:auto;background:var(--bg);padding:18px;animation:slide .25s}@keyframes slide{from{transform:translateX(40px);opacity:0}}
+#dr h2{margin:0}.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.dg .card{padding:10px 12px}.dg small{color:var(--mute)}.dg b{display:block;font-size:19px}
+.loading .kpis,.loading .wrap{opacity:.5}
+@media print{header .hb,header label,.bar,.tools,#dr,.nav button{display:none!important}header{position:static;color:#000;background:none;box-shadow:none}.wrap{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.shell{display:flex;min-height:100vh}.content{flex:1;min-width:0}
+.side{position:sticky;top:0;height:100vh;width:88px;flex:0 0 88px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;z-index:25}
+.side .logo{font-size:28px;margin-bottom:10px}
+.side button{width:70px;border:0;background:transparent;border-radius:16px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11px;font-weight:500;transition:.2s}
+.side button i{font-style:normal;font-size:23px}.side button:hover{background:var(--soft)}
+.side button.on{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;box-shadow:0 6px 16px rgba(59,108,255,.35)}
+@media(max-width:820px){.shell{display:block}.side{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:66px;flex-direction:row;justify-content:center;gap:28px;padding:6px;border-right:0;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}.side .logo{display:none}main{padding-bottom:92px}header{padding:10px 14px}}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:14px}
+.ccard{border-top:4px solid var(--cc)}.ccard .hd{margin-bottom:2px}.ccard .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.ccard .big small,.ccard .sub{color:var(--mute);font-size:12px;font-weight:400}.ccard .tr{margin-top:8px}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.cat{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;color:#fff;white-space:nowrap}
+td small{color:var(--mute);font-size:11px}
+.tl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.tl.rr{background:rgba(229,72,77,.08)}.tl.ra{background:rgba(232,155,12,.1)}
+.tlh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}.tlh .amt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.mut{color:var(--mute);font-size:12px}
+.bdg{padding:1px 8px;border-radius:999px;font-size:11px}.bdg.ok{background:rgba(20,160,95,.15);color:var(--good)}.bdg.wip{background:rgba(232,155,12,.2);color:#9a6200}
+@media(max-width:820px){.seg{max-width:100%;overflow-x:auto}.seg button{white-space:nowrap}.nav span{min-width:0}.content{width:100%;overflow-x:hidden}main{padding:14px 12px 92px}.hd{gap:6px}.live{font-size:11px}}
+
+/* ===== ຊຸດສີ ແລະ ສະໄຕລ໌ໃໝ່ ===== */
+:root,[data-accent=sea]{--a:#1aa6d8;--a2:#3b82f6;--g1:#d6ecf8;--g2:#8cc7e4;--g3:#4fa8d3;--d1:#06202f;--d2:#0a4560;--d3:#116f94;--s1:#0c5573;--s2:#0a3a57;--card:rgba(240,249,255,.9);--line:rgba(20,60,90,.14)}
+[data-accent=mint]{--a:#10b981;--a2:#06b6d4;--g1:#dcf5ea;--g2:#8fd9bd;--g3:#4cb99a;--d1:#04211a;--d2:#07503e;--d3:#0d7a5f;--s1:#0b6b55;--s2:#07463a;--card:rgba(240,255,249,.9);--line:rgba(20,60,90,.14)}
+[data-accent=sunset]{--a:#f97316;--a2:#ec4899;--g1:#fde8d8;--g2:#f7b996;--g3:#ee8f7c;--d1:#2a0f0a;--d2:#6b2a17;--d3:#a8472c;--s1:#9a3a1c;--s2:#6b2314;--card:rgba(255,247,241,.9);--line:rgba(20,60,90,.14)}
+[data-accent=lilac]{--a:#8b5cf6;--a2:#6366f1;--g1:#ebe3fb;--g2:#c0a9ef;--g3:#8f7ce0;--d1:#14082b;--d2:#3a1d6e;--d3:#5b33a8;--s1:#4c2a94;--s2:#2f1a63;--card:rgba(250,246,255,.9);--line:rgba(20,60,90,.14)}
+[data-accent=rose]{--a:#ec4899;--a2:#f43f5e;--g1:#fde4ee;--g2:#f5a8c6;--g3:#e47aa0;--d1:#2a0818;--d2:#6b1c3f;--d3:#a02c60;--s1:#8e2358;--s2:#5d1438;--card:rgba(255,244,248,.9);--line:rgba(20,60,90,.14)}
+html{--soft:color-mix(in srgb,var(--a) 16%,transparent)}
+[data-theme=dark]{--soft:color-mix(in srgb,var(--a) 20%,transparent);--card:color-mix(in srgb,var(--d2) 85%,transparent);--line:rgba(255,255,255,.14)}
+body{background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%) fixed}
+[data-theme=dark] body{background:linear-gradient(160deg,var(--d1) 0%,var(--d2) 55%,var(--d3) 100%) fixed}
+.side{background:linear-gradient(180deg,var(--s1),var(--s2));border-right:0;box-shadow:6px 0 24px rgba(8,30,50,.25)}
+.side button{color:#e4f1f8}.side button:hover{background:rgba(255,255,255,.14)}.side button.on{color:#fff}
+.card{box-shadow:0 10px 30px rgba(10,40,70,.16);border-color:rgba(255,255,255,.65)}[data-theme=dark] .card{border-color:rgba(255,255,255,.12)}
+#tp{background:var(--g1)}[data-theme=dark] #tp{background:var(--d2)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(640px 420px at 88% -6%,color-mix(in srgb,var(--a) 24%,transparent),transparent),radial-gradient(560px 420px at 4% 104%,color-mix(in srgb,var(--a2) 22%,transparent),transparent),radial-gradient(420px 300px at 50% 55%,color-mix(in srgb,var(--a) 7%,transparent),transparent)}
+header{background:linear-gradient(120deg,#1d2b64,#3b6cff 55%,#8b5cf6);background:linear-gradient(120deg,color-mix(in srgb,var(--a) 52%,#0b1330),var(--a) 55%,var(--a2));background-size:220% 220%;animation:hdr 16s ease infinite}
+@keyframes hdr{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card{background:color-mix(in srgb,var(--card) 84%,transparent);transition:transform .25s,box-shadow .25s,border-color .25s}
+.kpi:hover,.ccard:hover,.lb:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,30,70,.16);border-color:color-mix(in srgb,var(--a) 40%,var(--line))}
+.kpi::before{background:linear-gradient(hsl(var(--h,220) 85% 58%),hsl(calc(var(--h,220) + 40) 85% 62%));width:5px}
+.kpi .ic{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,hsl(var(--h,220) 90% 60%),hsl(calc(var(--h,220) + 35) 90% 64%));box-shadow:0 6px 14px hsl(var(--h,220) 80% 55%/.35)}
+.kpi::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-120%);transition:transform .8s;pointer-events:none}.kpi:hover::after{transform:translateX(120%)}
+.kpi b{background:linear-gradient(120deg,var(--ink),color-mix(in srgb,var(--a) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.kpi b i{-webkit-text-fill-color:var(--mute)}
+.hb.off{opacity:.5;text-decoration:line-through}.kpi small{display:block;padding-right:44px}.kpi b{margin-top:12px}
+button:active{transform:scale(.96)}
+.seg button.on,.side button.on{animation:pop .3s}@keyframes pop{50%{transform:scale(1.06)}}
+.side button.on{box-shadow:0 8px 22px color-mix(in srgb,var(--a) 45%,transparent)}
+.loading .kpi{overflow:hidden}.loading .kpi::after{transform:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:shim 1.1s infinite}@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#app>.bar,#filters,#rfilters{background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px 12px;}
+#filters:empty,#rfilters:empty{display:none}
+svg rect[rx]{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes grow{from{transform:scaleY(0)}}
+.lc{animation:draw 1.3s ease backwards}@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+.tr i{background:linear-gradient(90deg,var(--a),var(--a2))}
+.donut{width:100%;max-width:190px;display:block;margin:4px auto}.dseg{animation:dashin 1s ease backwards}@keyframes dashin{from{stroke-dasharray:0 var(--c)}}
+.lr,.br{transition:transform .15s,background .15s}.lr:hover,.br:hover{transform:translateX(3px)}
+tbody tr{transition:background .12s}
+.compact th,.compact td{padding:4px 10px}.compact .kpi b{font-size:20px}.compact .card{padding:11px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:.3s;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.3)}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){#toast{bottom:84px}}
+#tp{position:fixed;right:16px;top:62px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 14px 40px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
+#tp[hidden]{display:none}#tp b{font-size:12px;color:var(--mute);font-weight:500}#tp button{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);transition:.15s}#tp button:hover{transform:scale(1.15)}#tp button.on{box-shadow:0 0 0 2px var(--ink)}
+@media print{#tp,#toast{display:none!important}body::before{display:none}}
+
+.pl{cursor:pointer;color:var(--a)!important;font-weight:600;text-decoration:underline dotted}.pl:hover{text-decoration:underline}
+.vt{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}.vt button[data-vt],.vt button[data-vi]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px}.vt button.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff;border-color:transparent}
+.kvr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}.kvr:last-child{border-bottom:0}.kvr span:first-child{color:var(--mute)}.kvr b{text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}
+.tgb{width:100%;text-align:left;font-size:14px;font-weight:700}.tgb i{font-style:normal;margin-right:6px;display:inline-block;transition:transform .2s ease}.tgb.open i{transform:rotate(180deg)}.vc{margin-bottom:12px}.vc h3{margin:0 0 6px;font-size:14px}
+.pbar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--a2))}
+.bd2{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600}.bd2.g{background:rgba(20,160,95,.15);color:var(--good)}.bd2.a{background:rgba(232,155,12,.2);color:#9a6200}.bd2.r{background:rgba(229,72,77,.16);color:var(--bad)}.bd2.n{background:var(--soft);color:var(--mute)}
+
+/* ===== ບຳລຸງຮັກສາ ===== */
+.hb{position:relative}#bell b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;font-weight:700;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+#bell.ring span{display:inline-block;transform-origin:50% 0;animation:ring 2.6s ease-in-out infinite}
+@keyframes ring{0%{transform:rotate(0)}4%{transform:rotate(16deg)}8%{transform:rotate(-14deg)}12%{transform:rotate(10deg)}16%{transform:rotate(-8deg)}20%,100%{transform:rotate(0)}}
+.side button{position:relative}.nb{position:absolute;top:2px;right:4px;min-width:17px;height:17px;border-radius:9px;background:#e5484d;color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 4px;font-weight:700;animation:pop .6s}
+.mbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px 12px;}
+.fi{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;width:100%}textarea.fi{resize:vertical;font-family:inherit}.mbar .fi{width:auto}
+.mkpis .kpi{cursor:pointer}.mkpis .kpi.sel{outline:2px solid var(--a)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.mc{border-left:6px solid var(--mc,var(--line));animation:rise .5s both}.mc.r{--mc:#e5484d;animation:rise .5s both,glow 2.6s 1s infinite}.mc.o{--mc:#f97316}.mc.a{--mc:#e89b0c}.mc.g{--mc:#14a05f}.mc.n{--mc:#94a3b8}
+@keyframes glow{0%,100%{box-shadow:var(--sh)}50%{box-shadow:0 0 0 4px rgba(229,72,77,.18),var(--sh)}}
+.mch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:2px}.mch b{font-size:17px}
+.modo{margin:8px 0;font-size:13px}.modo b{font-size:18px;font-variant-numeric:tabular-nums}.modo small{color:var(--mute)}
+.mit{padding:7px 0;border-top:1px dashed var(--line);font-size:13px}.mit .tt{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.pbar.m-r i{background:linear-gradient(90deg,#e5484d,#ff8a8e)}.pbar.m-o i{background:linear-gradient(90deg,#f97316,#fbbf24)}.pbar.m-a i{background:linear-gradient(90deg,#e89b0c,#fcd34d)}.pbar.m-g i{background:linear-gradient(90deg,#14a05f,#4ade80)}.pbar i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.mca{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dlgm{font-size:14px;line-height:1.6;margin-top:6px}#dlg[hidden],#lgn[hidden]{display:none}body.ro [data-cf],body.ro [data-undo],body.ro [data-goset],body.ro .mban,body.ro #mview [data-v="settings"],body.ro #mbr{display:none!important}.btn.dsol{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:600}.btn.pri{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff;border-color:transparent;font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--a) 35%,transparent)}.btn.sm{padding:3px 10px;font-size:12px}.btn.dng{color:var(--bad);border-color:var(--bad)}
+.bd2.o{background:rgba(249,115,22,.18);color:#c2570c}
+.mban{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(232,155,12,.12);border:1px solid var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:14px}.mban span{flex:1 1 240px}
+.mmo{position:fixed;inset:0;z-index:70;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:14px;animation:fade .2s}.mmb{width:min(660px,100%);max-height:92vh;overflow:auto;background:var(--card)!important;animation:slide .25s}
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0}.mlab{display:block;font-size:12px;color:var(--mute)}.mlab .fi{margin-top:3px;color:var(--ink)}
+.mt{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.mt.on{border-color:var(--a);background:var(--soft)}.mt:not(.on) .mti{display:none}.mti{display:grid;gap:4px;margin:8px 0 2px 24px}.mti label,.mt>label{display:flex;gap:8px;align-items:center;font-size:13px}
+.merr{color:var(--bad);font-size:12px;margin:6px 0;white-space:pre-wrap}
+.mtr{margin-bottom:12px}.mtr .hd input.fi{flex:1 1 200px;font-weight:700}
+.mh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.mh .amt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+@media print{#bell{display:none!important}}
+
+/* ===== ຈອງລົດ ===== */
+.req{color:var(--bad);font-weight:700}
+.bform{max-width:760px}
+.bform .mlab{margin-top:10px}.bform .seg{margin-top:4px}.bform .seg button{padding:8px 18px}
+#bhint{font-size:12px;margin-top:4px;color:var(--mute)}
+/* ===== ໜ້າຂໍ້ມູນລົດ (ບັດ + filter ຂ້າງຈໍ) ===== */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.vcard{padding:14px;overflow:hidden;cursor:pointer;transition:.2s;animation:rise .5s both}.vcard:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,30,70,.16)}
+.vst{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:2px}.vst.g{color:var(--good)}.vst.o{color:#c2570c}.vst.u{color:var(--mute)}
+.vimg{height:150px;margin:10px -14px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,hsl(var(--h) 60% 92%),hsl(calc(var(--h) + 40) 60% 82%))}.vimg span{font-size:64px}.vimg small{position:absolute;left:12px;bottom:8px;color:#475569;font-size:11px}
+[data-theme=dark] .vimg{background:linear-gradient(135deg,hsl(var(--h) 30% 22%),hsl(calc(var(--h) + 40) 30% 30%))}[data-theme=dark] .vimg small{color:#cbd5e1}
+.vpl{font-size:22px;font-weight:600;margin-top:6px}.vmd{color:var(--mute);margin-top:2px}.vbd{margin-top:14px;font-size:15px}
+.vact{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:12px}
+.lnk{border:0;background:transparent;color:var(--a);font:inherit;font-weight:600;cursor:pointer;padding:4px 0}.lnk:hover{text-decoration:underline}
+.vfp{position:fixed;top:0;right:0;bottom:0;width:min(340px,92vw);background:var(--card);box-shadow:-10px 0 34px rgba(0,0,0,.25);z-index:60;padding:16px;overflow:auto;transform:translateX(105%);transition:.25s;visibility:hidden}.vfp.open{transform:none;visibility:visible}.vfp .mlab{margin-top:12px}.vfp .seg{display:flex;flex-wrap:wrap;overflow:visible;margin-top:6px}.vfp .seg button{padding:6px 11px}.vfp #custom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.vfp #custom input{flex:1;min-width:120px}
+.vimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcam{position:absolute;right:10px;bottom:10px;z-index:2;border:0;border-radius:999px;width:34px;height:34px;background:rgba(15,23,42,.65);color:#fff;cursor:pointer;font-size:16px}.vcam.d{right:52px}.vcam:hover{background:var(--a)}
+.vph{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:10px 0}
+.fg{margin-top:16px}.fopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:190px;overflow:auto}
+.fo{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;user-select:none}.fo input{accent-color:var(--a)}
+.fo:has(input:checked){background:var(--soft);border-color:var(--a);color:var(--a);font-weight:600}.fo small{color:var(--mute)}
+/* ===== Monitor ລົດອອກ / ລົດກັບ (ຕົ້ນໄມ້ສາຂາ) ===== */
+.mon{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.mtree{padding:14px 10px}
+.mtree .bar.vf{flex-direction:column;align-items:stretch;gap:6px;margin:0 6px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.vf .fb>button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px}.vf .pop{width:100%}.vf .reset{text-align:left;padding:4px 2px}
+.mtree h3{margin:0 8px 10px;font-size:18px}
+.mt-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+.mt-item:hover{background:var(--soft)}.mt-item.on{background:var(--soft);color:var(--a);font-weight:600}
+.mt-ar{display:inline-block;width:18px;text-align:center;transition:.2s;font-size:12px}.mt-ar.open{transform:rotate(90deg)}
+.mt-nm{flex:1}
+.ct{background:var(--line);border-radius:8px;padding:0 8px;font-size:13px;font-weight:600;color:var(--ink);margin-left:auto}.ct.r{background:rgba(229,72,77,.16);color:var(--bad)}
+.mt-cars{margin:0 0 6px 34px}.mt-car{padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer;color:var(--mute)}.mt-car:hover{background:var(--soft)}.mt-car.r{color:var(--bad)}
+.mc.hl{box-shadow:0 0 0 3px var(--a)}
+.mmain{min-width:0}
+.amo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}.amo[hidden]{display:none}.amc{width:min(560px,100%);margin-bottom:4vh}.amc .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.amc .hint{font-size:13px;color:var(--mute);margin-top:6px}#addb{margin-left:auto}.mon .mt-car{display:flex;gap:8px;justify-content:space-between}.mt-car .n{font-weight:600;color:var(--ink)}.mt-item.z{opacity:.55}
+@media(max-width:820px){.mon{grid-template-columns:1fr}.mtree{position:static;max-height:none}}
+/* ===== ສະຖານະລົດແຕ່ລະສາຂາ ===== */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.bt{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);border-left:6px solid var(--line);background:var(--card);border-radius:var(--r);padding:12px 12px 10px;box-shadow:var(--sh);transition:.2s;animation:rise .5s both}
+.bt:hover{transform:translateY(-3px)}.bt.sel{outline:2px solid var(--a)}
+.bt .nm{font-weight:600;font-size:13px;min-height:34px;padding-right:44px}
+.bt .num{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.bt .sub{font-size:11px;color:var(--mute)}
+.bt.has{border-left-color:#f97316}.bt.has .num{color:#c2570c}.bt.late{border-left-color:var(--bad)}.bt.late .num{color:var(--bad)}
+.bt.zero{opacity:.75}.bt.zero .num{color:var(--mute);font-weight:500}
+.bt .pill{position:absolute;top:10px;right:10px}
+.avl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.avl span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}
+@media(max-width:820px){.side{gap:4px;justify-content:flex-start;overflow-x:auto}.side button{width:56px;flex:0 0 56px}}
+
+/* ===== UX polish (app-like feel) ===== */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;padding-bottom:env(safe-area-inset-bottom,0)}
+button,.btn,.seg button,select,.kpi{touch-action:manipulation;transition:transform .12s,background .15s,box-shadow .2s,border-color .2s,color .15s}
+button:active,.btn:active,.seg button:active{transform:scale(.96)}
+.btn:hover:not(:disabled),.seg button:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.btn:disabled{opacity:.6;cursor:wait}
+.fi:focus,select:focus,input:focus{outline:none;border-color:#2fa4e7;box-shadow:0 0 0 3px rgba(47,164,231,.2)}
+.fi{transition:border-color .2s,box-shadow .2s}
+#bbody>*{animation:rise .35s both}
+.wrap{-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.wrap thead th{position:sticky;top:0;z-index:2;background:var(--card)}
+.bform .mca{position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 30%);padding:14px 0 6px;z-index:5}
+.merr:not(:empty){animation:pop .25s both}
+@media(max-width:820px){
+ .btn,.seg button{min-height:44px}
+ .fi,select.fi,input.fi,textarea.fi{font-size:16px;min-height:44px}
+ .seg{display:flex;width:100%}.seg button{flex:1}
+ .bar{gap:8px}.bar .fi{flex:1 1 140px;width:auto}
+ .mgrid{grid-template-columns:1fr}
+}
+
+/* ===== Login: dark luxury ===== */
+#lgn{background:radial-gradient(900px 500px at 15% 10%,rgba(56,189,248,.25),transparent 60%),radial-gradient(800px 500px at 90% 90%,rgba(37,99,235,.4),transparent 60%),linear-gradient(135deg,#040d27,#0a2260 55%,#061540)!important;backdrop-filter:none;overflow:hidden}
+#lgn::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 45%,#000,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 45%,#000,transparent 75%)}
+.lgcard{position:relative;width:min(400px,100%);padding:34px 30px 24px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;animation:rise .6s both}
+.lgcard::before{content:"";position:absolute;left:30px;right:30px;top:0;height:2px;background:linear-gradient(90deg,transparent,#38bdf8,transparent)}
+.lglogo{width:64px;height:64px;margin:0 auto 14px;display:grid;place-items:center;font-size:32px;border-radius:20px;background:linear-gradient(135deg,#7dd3fc,#2563eb);box-shadow:0 10px 30px rgba(56,189,248,.45)}
+.lgcard h2{margin:0 0 22px;text-align:center;font-size:21px;letter-spacing:.3px}
+.lgsub{margin:6px 0 24px;text-align:center;font-size:11px;letter-spacing:1.6px;color:#d4af37;opacity:.9}
+.lgcard .mlab{color:rgba(255,255,255,.72);font-size:12px}
+.lgcard .fi{margin-top:6px;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:12px 14px;min-height:46px}
+.lgcard .fi::placeholder{color:rgba(255,255,255,.35)}.lgcard select.fi option{color:#111}
+.lgcard .fi:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.28)}
+.lgcard .merr{color:#ff9aa2;min-height:18px;margin-top:10px}
+.lgbtn{width:100%;margin-top:10px;padding:13px;border-radius:14px;font-size:15px;color:#fff!important;background:linear-gradient(120deg,#38bdf8,#2563eb 60%,#1e40af)!important;box-shadow:0 10px 28px rgba(37,99,235,.5)!important;border:0!important}
+.lgft{margin-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.45)}
+#lgn{background-size:cover!important;background-position:center!important}#lgn.hasbg{background:linear-gradient(180deg,rgba(4,13,39,.78),rgba(10,34,96,.62) 55%,rgba(4,13,39,.88)),var(--lgbg) center/cover no-repeat!important}#lgn::before{z-index:0}.lgcard{z-index:2}
+
+@media(min-width:821px){.side{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.side::-webkit-scrollbar{display:none}.side button{flex:0 0 auto}.side .logo{flex:0 0 auto}}
+@media(min-width:821px) and (max-height:760px){.side{gap:2px;padding:8px}.side button{padding:6px 4px}}
+@media(max-width:820px){.side{scrollbar-width:none;-webkit-overflow-scrolling:touch}.side::-webkit-scrollbar{display:none}}
+.mt-ar{cursor:pointer;display:inline-grid;place-items:center;min-width:26px;min-height:26px;border-radius:8px;transition:transform .2s,background .15s}.mt-ar:hover{background:var(--soft)}.mt-ar.open{transform:rotate(90deg)}
+#dbell b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;font-weight:700;box-shadow:0 0 0 2px rgba(255,255,255,.6)}#dbell.ring span{display:inline-block;transform-origin:50% 0;animation:ring 2.6s ease-in-out infinite}@media print{#dbell{display:none!important}}
+.dal-i{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid var(--line);margin-top:8px;background:var(--card);transition:.15s}.dal-i:hover{background:var(--soft);transform:translateX(2px)}.dal-i b{flex:1}.dal-i small{display:block;color:var(--mute);font-weight:400}.dal-d{font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}.dal-d.r{background:#fde8e9;color:#c62828}.dal-d.a{background:#fff3df;color:#b26a00}
+.dal-bar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:-16px;z-index:3;background:var(--card);padding:8px 0}.dms{flex:1 1 150px;min-width:0}.dms summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:6px 12px;user-select:none}.dms summary::-webkit-details-marker{display:none}.dms summary small{color:var(--mute);font-size:11px}.dms summary b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dms summary.on{border-color:#2fa4e7;background:color-mix(in srgb,#2fa4e7 10%,var(--card))}.dms[open] summary{border-color:#2fa4e7}.dms-p{margin-top:6px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--card)}.dms-p label{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer}.dms-p label:hover{background:var(--soft)}.dms-p input{width:18px;height:18px}.dms-p .btn{width:100%;margin-top:4px}
+
+/* ---- animation ແບບເຫັນຊັດ ແຕ່ຍັງເບົາ (transform + opacity ເທົ່ານັ້ນ) ປັບສຳລັບ iPhone/Safari ---- */
+html{-webkit-tap-highlight-color:transparent}
+button,.btn,.vcard,.chip,select,summary,label{touch-action:manipulation}
+@keyframes cardin{from{opacity:0;transform:translateY(22px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes drawin{from{transform:translateX(100%)}to{transform:none}}
+@keyframes tgdrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.vcard{animation:cardin .45s cubic-bezier(.2,.8,.2,1) both;transition:transform .18s ease,box-shadow .18s ease}
+.vcard:nth-child(2){animation-delay:.04s}.vcard:nth-child(3){animation-delay:.08s}.vcard:nth-child(4){animation-delay:.12s}
+.vcard:nth-child(5){animation-delay:.16s}.vcard:nth-child(6){animation-delay:.2s}.vcard:nth-child(7){animation-delay:.24s}
+.vcard:nth-child(8){animation-delay:.28s}.vcard:nth-child(9){animation-delay:.32s}.vcard:nth-child(10){animation-delay:.36s}
+.vcard:nth-child(11){animation-delay:.4s}.vcard:nth-child(12){animation-delay:.44s}
+.vcard:nth-child(n+13){animation:none}
+.vcard:active{transform:scale(.96);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+button:active,.btn:active,.seg button:active{transform:scale(.92)}
+#dr aside{animation:drawin .38s cubic-bezier(.22,1,.36,1);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tgb i{transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+#fl,#rl{animation:tgdrop .3s ease}
+@media (prefers-reduced-motion:reduce){.vcard,#fl,#rl,#dr aside,.tgb i{animation:none!important;transition:none!important}}
+
+/* filter + ລາຍລະອຽດ */
+.afbar{margin-bottom:12px}.afbar[hidden]{display:none}.aftop{display:flex;justify-content:flex-end;margin-bottom:10px}.aftop .ct{margin-left:4px;background:var(--soft);border-radius:999px;padding:0 8px}.afg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.afg label{font-size:12px;color:var(--mute);min-width:0}.afg .fi{width:100%;margin-top:3px}.afg .fi.on{border-color:var(--a)}
+.afs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}.afc{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}.afc.on{background:var(--a);border-color:var(--a);color:#fff}
+tr.afr:hover td,tr.afr:focus td{background:var(--soft)}
+/* ເບິ່ງໝົດໃນໜ້າດຽວ */
+#afm .afd{width:min(1040px,100%);max-height:none;overflow:hidden;flex:none}
+#afm header{padding:12px 18px;position:static}#afm header h3{margin:0 0 4px;font-size:18px}
+#afm .afk{padding:10px 12px 0;gap:8px}#afm .afk div{padding:6px}#afm .afk b{font-size:18px}
+#afm .afb{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 12px 12px}#afm .afb section{padding:8px 10px}#afm .afb section div{padding:3px 0;font-size:12.5px}#afm .afb b{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){#afm .afb{grid-template-columns:1fr}}
+tr.afgr td{background:var(--soft);cursor:default;padding-top:10px;padding-bottom:10px}tr.afgr div{position:sticky;left:12px;display:inline-flex;align-items:center;gap:12px;font-size:14px}tr.afgr span{background:var(--line);border-radius:7px;padding:1px 10px;font-weight:700}
+.billbox{display:flex;align-items:center;justify-content:center;min-height:68px;margin:6px 0;padding:12px;border:1.5px dashed color-mix(in srgb,var(--a) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--soft) 45%,var(--card));text-align:center;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;overflow-wrap:anywhere;transition:.15s}.billbox:hover{border-color:var(--a);color:var(--ink)}
+#amc .mca{background:var(--card);padding:10px 0;border-top:1px solid var(--line)}
+#amc{background:linear-gradient(var(--card),var(--card)),var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#afm{justify-content:flex-end!important}
+#afm .afd{width:min(540px,100%);min-height:calc(100vh - 28px)}
+#afm .afb{grid-template-columns:1fr}
+#afm.full .afd{width:100%}@media(min-width:761px){#afm.full .afb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#afm header nav{display:flex;align-items:center;gap:6px;flex:none}#afm header nav span{font-size:12px;margin-right:4px}#afm header nav button:disabled{opacity:.35;cursor:default}
+#afm{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,28,.65);backdrop-filter:blur(6px)}
+.afd{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.afd header{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.afd header h3{margin:2px 0 8px;font-size:20px;color:#fff}.afd header em{font-style:normal;font-weight:700;background:rgba(255,255,255,.22);padding:3px 12px;border-radius:999px}
+.afd header button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;width:34px;height:34px;cursor:pointer}
+.afk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px 0}.afk div{text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px}.afk b{display:block;font-size:22px}.afk span{font-size:12px;color:var(--mute)}
+.afb{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:14px 16px 18px}.afb section{border:1px solid var(--line);border-radius:14px;padding:10px 14px}.afb h4{margin:0 0 6px}
+.afb section div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed var(--line);font-size:13px}.afb span{color:var(--mute)}.afb b{text-align:right}
+/* ===== ໂໝດ focus ===== */
+.mt-cars.col{display:none}.mt-cars.col.tso{display:block}.tsh{display:none!important}
+.tsr{position:sticky;top:0;z-index:3;background:var(--card);margin:0 4px 8px;padding:2px 0 6px}
+.tsr .row{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 6px 0 12px;background:var(--bg);transition:.2s}
+.tsr .row:focus-within{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)}
+.tsr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:13px;padding:8px 0}
+.tsr .tsx{border:0;background:var(--line);color:var(--ink);border-radius:999px;width:22px;height:22px;cursor:pointer;font-size:11px;line-height:1}.tsr .tsx[hidden]{display:none}
+.tsr .tsn{font-size:11px;color:var(--mute);margin:4px 8px 0;min-height:14px}
+.mtree .mt-car mark,#ftree .mt-car mark,#rtree .mt-car mark,#vtree .mt-car mark{background:color-mix(in srgb,var(--a) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.mt-car.fx{background:var(--soft);color:var(--a);font-weight:700;box-shadow:inset 3px 0 0 var(--a)}
+#dr{background:rgba(8,12,28,.62);backdrop-filter:blur(5px) saturate(.9);-webkit-backdrop-filter:blur(5px) saturate(.9)}
+#dr aside{box-shadow:-18px 0 60px rgba(0,0,0,.38);border-left:3px solid var(--a);position:relative}
+#dr .vt{position:sticky;top:-18px;z-index:5;background:var(--bg);margin:-18px -18px 10px;padding:12px 18px;border-bottom:1px solid var(--line);align-items:center}
+#dr .fxn{margin-left:auto;display:flex;align-items:center;gap:6px}
+#dr .fxn .btn{padding:4px 11px;font-weight:700}#dr .fxc{font-size:12px;color:var(--mute);min-width:44px;text-align:center}
+#dr h2{font-size:30px;letter-spacing:.3px;margin-top:4px}
+#dr .dg b{font-size:22px}#dr .dg .card{transition:.2s}#dr .dg .card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,30,70,.14)}
+.vcard .vedit{margin-left:0}
+.vfp .mca.fpbar,#vfp .mca{position:sticky;bottom:-16px;background:var(--card);padding:10px 0;border-top:1px solid var(--line);margin-top:14px;z-index:2}
+.dms-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;position:sticky;bottom:0;background:var(--card);padding-top:6px}
+/* ===== ຕັ້ງຄ່າສ້ອມແປງ (Admin) ===== */
+.mon.rset{grid-template-columns:1fr}.mon.rset .mtree{display:none}
+.rsx-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 24px;margin-bottom:16px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--a),var(--a2));box-shadow:0 10px 30px rgba(59,108,255,.28)}
+.rsx-hero>i{font-style:normal;font-size:28px;width:56px;height:56px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.2)}
+.rsx-hero>div:nth-child(2){flex:1 1 220px}.rsx-hero h2{margin:0;font-size:21px;color:#fff}.rsx-hero p{margin:4px 0 0;opacity:.88;font-size:13px}
+.rsx-hero .st{min-width:90px;text-align:center;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.18)}.rsx-hero .st b{display:block;font-size:22px}.rsx-hero .st span{font-size:12px}
+.rsx{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.rsx .cats{padding:10px;display:flex;flex-direction:column;gap:6px}
+.rsx .cat-b{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid transparent;background:transparent;text-align:left;font-weight:600;color:var(--ink);cursor:pointer;transition:.15s}
+.rsx .cat-b:hover{background:var(--soft)}
+.rsx .cat-b.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff;box-shadow:0 4px 14px rgba(59,108,255,.3)}
+.rsx .cat-b em{font-style:normal;font-size:12px;padding:2px 10px;border-radius:99px;background:rgba(127,127,127,.16)}
+.rsx .cat-b.on em{background:rgba(255,255,255,.26)}
+.rsx .pn{padding:18px}
+.rsx .pnh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.rsx .it{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);transition:.15s}
+.rsx .it:hover,.rsx .it:focus-within{border-color:var(--a);box-shadow:0 2px 12px rgba(59,108,255,.14)}
+.rsx .it .no{width:28px;text-align:center;color:var(--mute);font-size:12px;flex:none}
+.rsx .it input{flex:1;border:0;background:transparent;padding:9px 8px;font:inherit;color:var(--ink);min-width:0;outline:0;border-radius:8px}
+.rsx .it input:focus{background:var(--soft)}
+.rsx .ib{border:0;background:transparent;width:34px;height:34px;border-radius:9px;cursor:pointer;color:var(--mute);flex:none}
+.rsx .ib:hover:not(:disabled){background:var(--soft);color:var(--a)}
+.rsx .ib.dg:hover:not(:disabled){background:rgba(229,72,77,.12);color:var(--bad)}
+.rsx .ib:disabled{opacity:.28;cursor:default}
+.rsx .addr{display:flex;gap:8px;margin-top:10px}.rsx .addr .fi{flex:1}
+.rsx .savebar{position:sticky;bottom:10px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.rsx .dirty{color:var(--warn);font-weight:600}
+.rsx .empty2{text-align:center;color:var(--mute);padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+@media(max-width:820px){.rsx{grid-template-columns:1fr}.rsx .cats{flex-direction:row;overflow-x:auto}.rsx .cat-b{white-space:nowrap}}
+/* KPI: ຈັດເປັນແຖວດຽວ (ຈໍແຄບ → ເລື່ອນຂ້າງໄດ້) */
+.kpis{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(158px,1fr);overflow-x:auto;overflow-y:hidden;padding:6px 4px 12px;margin-left:-4px;margin-right:-4px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.kpis>.kpi{scroll-snap-align:start;padding:14px 13px}
+.kpi small{font-size:12px;padding-right:40px}.kpi .ic{width:32px;height:32px;font-size:16px;top:9px;right:10px;border-radius:11px}
+.kpi b{margin-top:8px}
+/* ແຖບເມນູແບບລາຍການ (ຈໍໃຫຍ່) — ມືຖືຍັງເປັນແຖບລຸ່ມຄືເດີມ */
+.sbrow,.sg,.sfoot{display:none}
+@media(min-width:821px){
+.side{width:240px;flex:0 0 240px;align-items:stretch;gap:3px;padding:16px 14px;overflow-y:auto}
+.sbrow{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.14)}
+.sbrow .logo{margin:0;font-size:30px}.sbt b{display:block;color:#fff;font-size:14px;line-height:1.3}.sbt small{color:#a9cbe0;font-size:11px}
+.sg{display:block;font-size:11px;letter-spacing:.5px;font-weight:700;color:#8fb6cc;padding:14px 12px 4px}
+.side button{width:100%;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;font-size:14px;border-radius:14px;text-align:left}
+.side button i{width:26px;font-size:19px;text-align:center}
+.side button .nb{position:static;margin-left:auto}
+.sfoot{display:block;margin-top:auto;padding-top:12px}
+.sfu{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#fff}
+.sfu i{font-style:normal;font-size:20px}.sfu b{display:block;font-size:13px}.sfu small{color:#a9cbe0;font-size:11px}
+.sflo{margin-top:8px;padding:9px 12px;border-radius:12px;color:#e4f1f8;font-size:13px;cursor:pointer;transition:background .15s}.sflo:hover{background:rgba(255,255,255,.14)}
+}
+/* ບັດອັນດັບ (ວົງມົນ + Top 4): ແຖວດຽວ ເທົ່າກັນ — ຈໍແຄບເລື່ອນຂ້າງ */
+.lbs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(215px,1fr);overflow-x:auto;overflow-y:hidden;padding:6px 4px 12px;margin-left:-4px;margin-right:-4px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;align-items:stretch}
+.lbs>.lb{scroll-snap-align:start;padding:14px 14px 10px;display:flex;flex-direction:column}
+.lb h3{display:flex;align-items:center;gap:6px;font-size:13.5px;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.lb .lr{padding:7px 6px;font-size:13px}.lb .lr:nth-child(2){margin-top:0}
+.lb .lr em{width:24px;font-size:15px}.lb .lr b{font-size:13px}
+.lb svg{display:block;max-height:158px;margin:0 auto}
+.lb .lgd{margin-top:auto;padding-top:8px}
+
+/* ===== ເຕັມຂອບ + ບັດອັນດັບແຖວດຽວ + ແຖບເມນູຫຍໍ້/ຂະຫຍາຍ ===== */
+main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px,1.6vw,30px)}
+@media(min-width:1700px){.lbs,.kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible;margin-left:0;margin-right:0;padding:6px 0 12px}}
+.sbt{min-width:0;flex:1 1 auto}.sbt b{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:13px}
+@media(min-width:821px){.sbrow{gap:8px;padding-left:2px;padding-right:2px}.sbrow .logo{font-size:26px;flex:0 0 auto}}
+/* notebook / ຈໍກາງ: ບັດຕົກແຖວໄດ້ (3 ຕໍ່ແຖວ) — ຈໍໃຫຍ່ ≥1700px ຢູ່ແຖວດຽວ */
+@media(min-width:821px) and (max-width:1699px){.kpis,.lbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;margin-left:0;margin-right:0;padding:6px 0 12px}}
+.sbtog{margin-left:auto;flex:0 0 30px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:#e4f1f8;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:20px;line-height:1;user-select:none;transition:background .15s,transform .25s}
+.sbtog:hover{background:rgba(255,255,255,.26)}
+@media(min-width:821px){
+.side{transition:width .22s ease,flex-basis .22s ease,padding .22s ease}
+.sbc .side{width:78px;flex:0 0 78px;padding:16px 9px;align-items:center}
+.sbc .sbrow{flex-direction:column;gap:10px;padding:2px 0 12px;width:100%;justify-content:center}
+.sbc .sbt{display:none}.sbc .sbtog{margin:0;transform:rotate(180deg)}
+.sbc .sg{height:1px;padding:0;margin:9px 10px;background:rgba(255,255,255,.2);font-size:0;overflow:hidden;width:60%}
+.sbc .side button{width:56px;height:46px;padding:0;justify-content:center;gap:0}
+.sbc .side button>span{display:none}.sbc .side button i{width:auto;font-size:22px}
+.sbc .side button .nb{position:absolute;top:2px;right:2px;margin:0}
+.sbc .sfoot{width:100%}.sbc .sfu{padding:9px 0;justify-content:center;background:none;border:0}.sbc .sfu>div{display:none}
+.sbc .sflo{font-size:0;text-align:center;padding:8px 0}.sbc .sflo::before{content:"🚪";font-size:20px}
+}
+
+/* ===== ຄວາມລື່ນໄຫຼ ແລະ ຄວາມໄວ ===== */
+#nprog{position:fixed;left:0;right:0;top:0;height:3px;z-index:2000;pointer-events:none;opacity:0;transition:opacity .25s}
+#nprog.on{opacity:1}
+#nprog i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--a),var(--a2));box-shadow:0 0 10px var(--a);transition:transform .22s ease-out}
+button,.btn,.hb,.lnk,.mt-item,.mt-car,.side button,.seg button,summary,select,[role=button],[data-id],[data-pk]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn,.hb,.seg button,.lnk,.side button,.sbtog{transition:transform .09s ease,background-color .15s,box-shadow .15s,opacity .15s}
+.btn:active,.hb:active,.seg button:active,.side button:active,.lnk:active,.sbtog:active{transform:scale(.96)}
+button:disabled,.btn:disabled{opacity:.6;cursor:progress}
+section[id^="v-"]:not([hidden]){animation:vin .2s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#dr,#afm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dr{background:rgba(8,12,28,.7)}#afm{background:rgba(8,12,28,.72)}
+#dr aside{will-change:transform}
+.vgrid>*,.mgrid>*{content-visibility:auto;contain-intrinsic-size:auto 230px}
+html{-webkit-text-size-adjust:100%}
 </style>
 </head>
 <body>
-
-<section id="login" hidden>
-  <div class="card">
-    <h1 style="margin:0 0 4px;font-size:20px">ລະບົບຄຸ້ມຄອງພາຫະນະ</h1>
-    <p style="margin:0 0 14px;color:var(--mute)">ເຂົ້າສູ່ລະບົບເພື່ອບັນທຶກນໍ້າມັນ ແລະ ການສ້ອມແປງ</p>
-    <p id="msg"></p>
-    <label>ອີເມວ<input id="em" type="email" autocomplete="username"></label><br>
-    <label>ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)<input id="pw" type="password" autocomplete="current-password"></label><br>
-    <div class="row" style="margin:0">
-      <button class="btn p" id="bin" style="flex:1">ເຂົ້າສູ່ລະບົບ</button>
-      <button class="btn" id="bup" style="flex:1">ສະໝັກບັນຊີ</button>
-    </div>
+<style>body.ro [data-adm]{display:none!important}.mut2{color:var(--mute);font-size:12px}.tl .btn{padding:2px 10px;font-size:12px}</style>
+<div class="shell">
+<nav class="side" aria-label="ເມນູ"><div class="sbrow"><div class="logo">🚗</div><div class="sbt"><b>ລະບົບຄຸ້ມຄອງພາຫະນະ</b></div><div class="sbtog" id="sbtog" role="button" tabindex="0" title="ຫຍໍ້ເມນູ">‹</div></div>
+  <div class="sg">ຂໍ້ມູນ</div>
+  <button data-p="vehicle"><i>🚘</i><span>ຂໍ້ມູນລົດ</span></button>
+  <div class="sg">ຄ່າໃຊ້ຈ່າຍ</div>
+  <button data-p="fuel" class="on"><i>⛽</i><span>ນໍ້າມັນ</span></button>
+  <button data-p="repair"><i>🔧</i><span>ສ້ອມແປງ</span></button>
+  <div class="sfoot"><div class="sfu"><i>👤</i><div><b id="sfuser">–</b><small id="sfrole">ຜູ້ໃຊ້ປັດຈຸບັນ</small></div></div><div class="sflo" id="sflo" role="button" tabindex="0">🚪 ອອກຈາກລະບົບ</div></div>
+</nav>
+<div class="content">
+<header>
+  <h1 id="ttl">⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ</h1>
+  <span class="live"><i></i><span id="upd">ກຳລັງໂຫຼດ…</span></span>
+  <label><input type="checkbox" id="auto" checked> ອັບເດດເອງທຸກ 5 ນາທີ</label>
+  <button class="hb" id="refresh" title="ໂຫຼດໃໝ່">⟳ ໂຫຼດໃໝ່</button>
+  <button class="hb" id="accent" title="ເລືອກຊຸດສີ">🎨</button><button class="hb" id="theme" title="ມືດ/ສະຫວ່າງ">🌓</button>
+  <button class="hb" id="lgo" title="ອອກຈາກລະບົບ">🚪</button>
+</header>
+<div id="status" hidden></div>
+<main id="app">
+  <div class="bar" id="datebar">
+    <div class="seg" id="mode"><button data-m="month" class="on">ເດືອນ</button><button data-m="year">ປີ</button><button data-m="all">ທັງໝົດ</button></div>
+    <div class="nav" id="nav"><button id="prev" aria-label="ກ່ອນໜ້າ">‹</button><span id="lbl"></span><button id="next" aria-label="ຖັດໄປ">›</button></div>
+    <button class="btn pri" id="addb" style="margin-left:auto">＋ Add</button>
   </div>
-</section>
+  <div class="amo" id="amo" hidden><div class="card bform amc" id="amc"></div></div>
 
-<div id="app" hidden>
-  <header><h1>🚗 ລະບົບຄຸ້ມຄອງພາຫະນະ</h1><small id="who"></small><button class="btn" id="bout">ອອກຈາກລະບົບ</button></header>
-  <nav id="tabs">
-    <button data-t="dash">ພາບລວມ</button><button data-t="fuel">ນໍ້າມັນ</button>
-    <button data-t="rep">ສ້ອມແປງ</button><button data-t="car">ລົດ</button>
-  </nav>
-  <main id="view"></main>
+  <section id="v-fuel"><div class="mon"><aside class="card mtree" id="ftree"></aside><div class="mmain">
+    <section class="kpis" id="kpis"></section>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>ແນວໂນ້ມ</h3><div class="seg s" id="metric"><button data-mt="liters" class="on">ນໍ້າມັນ (L)</button><button data-mt="cost">ມູນຄ່າ</button><button data-mt="fills">ຄັ້ງເຕີມ</button></div></div><div class="chart" id="trend"></div></div>
+      <div class="card"><div class="hd"><h3>ອັນດັບສາຂາ (Top 10)</h3></div><div id="brk"></div></div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="view"><button data-v="branch" class="on">ຕາມສາຂາ</button><button data-v="car">ຕາມລົດແຕ່ລະຄັນ</button></div>
+      <input type="search" id="q" placeholder="ຄົ້ນຫາ ທະບຽນ / ລຸ້ນ">
+      <label><input type="checkbox" id="hide" checked> ເຊື່ອງລົດທີ່ບໍ່ມີການເຕີມ</label>
+      <button class="btn" id="csv">⬇ CSV</button>
+    </div>
+    <div class="wrap"><table id="tbl"></table></div>
+  </div></div></section>
+
+  <section id="v-repair" hidden><div class="mon"><aside class="card mtree" id="rtree"></aside><div class="mmain">
+    <section class="kpis" id="rkpis"></section>
+    <div id="rlist"></div>
+  </div></div></section>
+
+  <section id="v-vehicle" hidden>
+    <div class="tools"><input type="search" id="vq" placeholder="ຄົ້ນຫາ ທະບຽນ / ລຸ້ນ / ສາຂາ"></div>
+    <div class="mon"><aside class="card mtree" id="vtree"></aside><div class="mmain"><div class="vgrid" id="vgrid"></div></div></div>
+  </section>
+</main>
+</div></div>
+
+<div id="lgn" class="mmo" style="z-index:100" hidden>
+  <div class="lgcard"><div class="lglogo">🚘</div><h2>ລະບົບຄຸ້ມຄອງພາຫະນະ</h2>
+    <label class="mlab">ອີເມວ<input id="lge" class="fi" type="email" autocomplete="username" placeholder="you@example.com"></label>
+    <label class="mlab" style="margin-top:14px">ລະຫັດຜ່ານ<input id="lgc" class="fi" type="password" autocomplete="current-password" maxlength="60" placeholder="••••••••"></label>
+    <div id="lgm" class="merr"></div>
+    <button class="btn pri lgbtn" id="lgb">ເຂົ້າສູ່ລະບົບ</button>
+    <button class="btn lgbtn" id="lgs" style="background:transparent!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.3)!important;margin-top:8px">ສະໝັກບັນຊີໃໝ່</button>
+  </div>
 </div>
+<div id="tp" hidden><b>ຊຸດສີ</b><button data-ac="sea" style="background:linear-gradient(160deg,#0a3b52,#1aa6d8 60%,#8cc7e4)" title="ກະຈົກທະເລ"></button><button data-ac="mint" style="background:linear-gradient(160deg,#04211a,#10b981 60%,#8fd9bd)" title="ມິ້ນ"></button><button data-ac="sunset" style="background:linear-gradient(160deg,#2a0f0a,#f97316 60%,#f7b996)" title="ຕາເວັນຕົກ"></button><button data-ac="lilac" style="background:linear-gradient(160deg,#14082b,#8b5cf6 60%,#c0a9ef)" title="ມ່ວງ"></button><button data-ac="rose" style="background:linear-gradient(160deg,#2a0818,#ec4899 60%,#f5a8c6)" title="ກຸຫຼາບ"></button></div>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // ===== ໃສ່ຄ່າຂອງໂປຣເຈັກ Supabase (Project Settings > API) =====
-const SB_URL = 'https://YOUR-PROJECT.supabase.co';
-const SB_KEY = 'YOUR-ANON-OR-PUBLISHABLE-KEY';   // ຫ້າມໃຊ້ service_role key
+const SB_URL = 'smeqydmxluniegctzqdy';
+const SB_KEY = 'sb_publishable_mZOWWSpgHE8DCZXzf4Ef4g_q7WpgHG7';   // ຫ້າມໃຊ້ service_role key
 // =============================================================
-
 const db = supabase.createClient(SB_URL, SB_KEY);
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (n, d = 0) => n == null || !isFinite(n) ? '–' : Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const short = n => { const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : a >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : fmt(n); };
+const store = {get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
 const today = () => new Date().toISOString().slice(0, 10);
-const S = {user: null, admin: false, cars: [], fuels: [], reps: [], tab: 'dash', month: today().slice(0, 7)};
-
-function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2400); }
-function say(t, ok) { const m = $('#msg'); m.textContent = t || ''; m.className = ok ? 'ok' : 'err'; }
+const NA = '(ບໍ່ລະບຸ)', HUE = [215, 262, 190, 150, 28, 335];
+const S = {user: null, admin: false, cars: [], fuels: [], reps: [], page: 'fuel', mode: 'month', anchor: new Date(), br: '', car: 0, metric: 'liters', view: 'branch', open: new Set(), q: '', vq: ''};
+const sum = (a, k) => a.reduce((s, x) => s + +x[k], 0);
+const brOf = c => c.branch || NA;
 const plate = id => (S.cars.find(c => c.id === id) || {}).plate || '?';
 
-// ---------- Auth ----------
-async function auth(kind) {
-  const email = $('#em').value.trim(), password = $('#pw').value;
-  if (!email || password.length < 6) return say('ກະລຸນາໃສ່ອີເມວ ແລະ ລະຫັດຜ່ານຢ່າງໜ້ອຍ 6 ຕົວ');
-  say('ກຳລັງດຳເນີນການ...', true);
-  const {data, error} = kind === 'in' ? await db.auth.signInWithPassword({email, password}) : await db.auth.signUp({email, password});
-  if (error) return say(error.message);
-  if (kind === 'up' && !data.session) say('ສະໝັກແລ້ວ. ກວດອີເມວເພື່ອຢືນຢັນ ແລ້ວກັບມາເຂົ້າສູ່ລະບົບ', true);
+// ---------- ຊຸດສີ / ໂໝດມືດ ----------
+function applyTheme() { document.documentElement.dataset.theme = store.get('theme', 'light'); document.documentElement.dataset.accent = store.get('accent', 'sea'); }
+applyTheme();
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+function setStatus(m, err) { const s = $('#status'); s.hidden = !m; s.textContent = m || ''; s.className = err ? 'err' : ''; }
+
+// ---------- ຊ່ວງເວລາ ----------
+function rng(a = S.anchor) {
+  const y = a.getFullYear(), m = a.getMonth(), p = n => String(n).padStart(2, '0');
+  if (S.mode === 'all') return {f: '0000-01-01', t: '9999-12-31', l: 'ທັງໝົດ'};
+  if (S.mode === 'year') return {f: y + '-01-01', t: y + '-12-31', l: 'ປີ ' + y};
+  return {f: `${y}-${p(m + 1)}-01`, t: `${y}-${p(m + 1)}-${p(new Date(y, m + 1, 0).getDate())}`, l: `${p(m + 1)}/${y}`};
 }
-async function boot(session) {
-  if (!session) { S.user = null; $('#app').hidden = true; $('#login').hidden = false; return; }
-  S.user = session.user;
-  $('#login').hidden = true; $('#app').hidden = false;
-  $('#who').textContent = S.user.email;
-  await load();
+const prevAnchor = () => S.mode === 'year' ? new Date(S.anchor.getFullYear() - 1, 0, 1) : new Date(S.anchor.getFullYear(), S.anchor.getMonth() - 1, 1);
+function shift(d) { const a = S.anchor; S.anchor = S.mode === 'year' ? new Date(a.getFullYear() + d, 0, 1) : new Date(a.getFullYear(), a.getMonth() + d, 1); render(); }
+
+// ---------- ຕົວກອງ ----------
+const carOk = c => (!S.br || brOf(c) === S.br) && (!S.car || c.id === S.car) && (!S.q || ((c.plate || '') + ' ' + (c.model || '')).toLowerCase().includes(S.q.toLowerCase()));
+const inR = (d, r) => d >= r.f && d <= r.t;
+
+function calc(r) {
+  const ids = new Set(S.cars.filter(carOk).map(c => c.id)), by = {};
+  S.fuels.forEach(f => { if (ids.has(f.vehicle_id) && inR(f.fill_date, r)) (by[f.vehicle_id] = by[f.vehicle_id] || []).push(f); });
+  const rows = S.cars.filter(carOk).map(c => {
+    const a = (by[c.id] || []).sort((x, y) => x.odometer - y.odometer || x.id - y.id), L = sum(a, 'liters'), cost = sum(a, 'cost');
+    const km = a.length > 1 ? a.at(-1).odometer - a[0].odometer : 0, eL = a.length > 1 ? L - a[0].liters : 0;
+    return {c, n: a.length, L, cost, km, eL, kml: km > 0 && eL > 0 ? km / eL : null, pr: L > 0 ? cost / L : null};
+  });
+  const T = rows.reduce((t, r) => ({n: t.n + r.n, L: t.L + r.L, cost: t.cost + r.cost, km: t.km + r.km, eL: t.eL + (r.kml ? r.eL : 0), ekm: t.ekm + (r.kml ? r.km : 0)}), {n: 0, L: 0, cost: 0, km: 0, eL: 0, ekm: 0});
+  T.kml = T.eL > 0 ? T.ekm / T.eL : null; T.pr = T.L > 0 ? T.cost / T.L : null;
+  return {rows, T, fills: Object.values(by).flat()};
 }
 
-// ---------- Data ----------
+// ---------- ຕົ້ນໄມ້ສາຂາ ----------
+function tree() {
+  const g = {}; S.cars.forEach(c => (g[brOf(c)] = g[brOf(c)] || []).push(c));
+  return `<h3>ສາຂາ</h3><div class="mt-item${!S.br && !S.car ? ' on' : ''}" data-b="">ທັງໝົດ<span class="ct">${S.cars.length}</span></div>` +
+    Object.keys(g).sort().map(b => { const op = S.open.has(b);
+      return `<div class="mt-item${S.br === b && !S.car ? ' on' : ''}" data-b="${esc(b)}"><span class="mt-ar${op ? ' open' : ''}" data-x="${esc(b)}">▸</span><span class="mt-nm">${esc(b)}</span><span class="ct">${g[b].length}</span></div>` +
+      `<div class="mt-cars${op ? '' : ' col'}">${g[b].map(c => `<div class="mt-car${S.car === c.id ? ' fx' : ''}" data-c="${c.id}">${esc(c.plate)}${c.model ? ' · ' + esc(c.model) : ''}</div>`).join('')}</div>`; }).join('');
+}
+
+// ---------- ກຣາຟແນວໂນ້ມ ----------
+function line(keys, vals) {
+  const n = vals.length; if (!n) return '<div class="empty">ບໍ່ມີຂໍ້ມູນໃນຊ່ວງນີ້</div>';
+  const w = 760, h = 250, L = 48, R = 12, T = 12, B = 26, mx = Math.max(...vals, 1) * 1.05;
+  const x = i => L + (n === 1 ? (w - L - R) / 2 : i * (w - L - R) / (n - 1)), y = v => T + (h - T - B) * (1 - v / mx);
+  let g = ''; for (let k = 0; k <= 4; k++) { const yy = y(mx * k / 4); g += `<line x1="${L}" x2="${w - R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${short(mx * k / 4)}</text>`; }
+  const lab = k => k.length > 7 ? k.slice(8) + '/' + k.slice(5, 7) : k.slice(5) + '/' + k.slice(2, 4), step = Math.ceil(n / 9);
+  const xl = keys.map((k, i) => i % step ? '' : `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${lab(k)}</text>`).join('');
+  const pts = vals.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}">${g}${xl}<polygon points="${x(0)},${h - B} ${pts} ${x(n - 1)},${h - B}" fill="var(--a)" opacity=".13"/><polyline class="lc" pathLength="1" points="${pts}" fill="none" stroke="var(--a)" stroke-width="2.6" stroke-linejoin="round"/>${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--a)"><title>${lab(keys[i])}: ${fmt(v, 1)}</title></circle>`).join('')}</svg>`;
+}
+
+const kpi = (j, ic, lab, v, d, u, dl) => `<div class="card kpi" style="animation-delay:${j * 50}ms;--h:${HUE[j % 6]}"><span class="ic">${ic}</span><small>${lab}</small><b>${fmt(v, d)}<i>${u}</i></b><div class="dl">${dl || '&nbsp;'}</div></div>`;
+const delta = (v, p, goodUp) => { if (!(p > 0) || v == null) return ''; const pc = (v - p) / p * 100, c = goodUp === 0 ? '' : ((pc > 0) === goodUp ? 'good' : 'bad'); return `<span class="${c}">${pc >= 0 ? '▲' : '▼'} ${fmt(Math.abs(pc), 1)}%</span> ທຽບຊ່ວງກ່ອນ`; };
+
+// ---------- ໜ້ານໍ້າມັນ ----------
+function renderFuel() {
+  const r = rng(), {rows, T, fills} = calc(r), P = S.mode === 'all' ? null : calc(rng(prevAnchor())).T;
+  const act = rows.filter(x => x.n).length;
+  $('#kpis').innerHTML = [
+    kpi(0, '⛽', 'ຄັ້ງທີ່ເຕີມ', T.n, 0, 'ຄັ້ງ', `ລົດ ${fmt(rows.length)} ຄັນ · ເຄື່ອນໄຫວ ${fmt(act)}`),
+    kpi(1, '🛣', 'ໄລຍະທາງ', T.km, 0, 'km', P ? delta(T.km, P.km, 0) : ''),
+    kpi(2, '🛢', 'ນໍ້າມັນທີ່ເຕີມ', T.L, 1, 'L', P ? delta(T.L, P.L, 0) : ''),
+    kpi(3, '💰', 'ມູນຄ່ານໍ້າມັນ', T.cost, 0, 'ກີບ', P ? delta(T.cost, P.cost, 0) : ''),
+    kpi(4, '🌿', 'ອັດຕາສິ້ນເປືອງ', T.kml, 2, 'km/L', T.kml ? fmt(100 / T.kml, 1) + ' L/100km' : 'ຕ້ອງເຕີມ ≥ 2 ຄັ້ງ'),
+    kpi(5, '🏷', 'ລາຄາເຉລີ່ຍ/ລິດ', T.pr, 0, 'ກີບ/L', P ? delta(T.pr, P.pr, 0) : '')
+  ].join('');
+  const m = {}, key = f => S.mode === 'month' ? f.fill_date : f.fill_date.slice(0, 7);
+  fills.forEach(f => { const k = key(f); m[k] = (m[k] || 0) + (S.metric === 'fills' ? 1 : +f[S.metric]); });
+  const ks = Object.keys(m).sort(); $('#trend').innerHTML = line(ks, ks.map(k => m[k]));
+  const MV = {liters: 'L', cost: 'cost', fills: 'n'}[S.metric], g = {};
+  rows.forEach(x => { g[brOf(x.c)] = (g[brOf(x.c)] || 0) + x[MV]; });
+  const top = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 10), mx = Math.max(1, ...top.map(t => t[1]));
+  $('#brk').innerHTML = top.length ? top.map(([b, v]) => `<div class="br" data-brk="${esc(b)}"><span title="${esc(b)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b)}</span><div class="tr"><i style="width:${v / mx * 100}%"></i></div><span>${short(v)}</span></div>`).join('') : '<div class="empty">ບໍ່ມີຂໍ້ມູນ</div>';
+  drawTable(rows);
+}
+function drawTable(rows) {
+  let list;
+  if (S.view === 'car') list = rows.map(x => ({name: x.c.plate, sub: x.c.model, ...x, cars: 1}));
+  else { const g = {}; rows.forEach(x => { const b = brOf(x.c), a = g[b] = g[b] || {name: b, cars: 0, n: 0, L: 0, cost: 0, km: 0, eL: 0, ekm: 0}; a.cars++; a.n += x.n; a.L += x.L; a.cost += x.cost; a.km += x.km; if (x.kml) { a.eL += x.eL; a.ekm += x.km; } }); list = Object.values(g).map(a => ({...a, kml: a.eL > 0 ? a.ekm / a.eL : null, pr: a.L > 0 ? a.cost / a.L : null})).sort((a, b) => a.name.localeCompare(b.name)); }
+  if ($('#hide').checked) list = list.filter(x => x.n);
+  const tot = list.reduce((t, x) => ({cars: t.cars + x.cars, n: t.n + x.n, km: t.km + x.km, L: t.L + x.L, cost: t.cost + x.cost}), {cars: 0, n: 0, km: 0, L: 0, cost: 0});
+  const mx = Math.max(1, ...list.map(x => x.L));
+  $('#tbl').innerHTML = `<thead><tr><th class="t">${S.view === 'car' ? 'ທະບຽນ' : 'ສາຂາ'}</th>${S.view === 'car' ? '<th class="t">ລຸ້ນ</th>' : '<th>ລົດ</th>'}<th>ຄັ້ງເຕີມ</th><th>ໄລຍະທາງ (km)</th><th>ນໍ້າມັນ (L)</th><th>ມູນຄ່າ (ກີບ)</th><th>ກີບ/L</th><th>km/L</th></tr></thead><tbody>` +
+    (list.length ? list.map(x => `<tr><td class="t">${esc(x.name)}</td>${S.view === 'car' ? `<td class="t">${esc(x.sub)}</td>` : `<td>${x.cars}</td>`}<td>${x.n}</td><td>${fmt(x.km)}</td><td class="db" style="--w:${x.L / mx * 100}%">${fmt(x.L, 1)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.pr)}</td><td>${fmt(x.kml, 2)}</td></tr>`).join('') : `<tr><td class="t" colspan="8"><div class="empty">ບໍ່ມີຂໍ້ມູນ</div></td></tr>`) +
+    `</tbody><tfoot><tr class="tot"><td class="t">ລວມ (${list.length})</td>${S.view === 'car' ? '<td></td>' : `<td>${tot.cars}</td>`}<td>${tot.n}</td><td>${fmt(tot.km)}</td><td>${fmt(tot.L, 1)}</td><td>${fmt(tot.cost)}</td><td>${fmt(tot.L > 0 ? tot.cost / tot.L : null)}</td><td></td></tr></tfoot>`;
+}
+
+// ---------- ໜ້າສ້ອມແປງ ----------
+function renderRepair() {
+  const r = rng(), ids = new Set(S.cars.filter(carOk).map(c => c.id)), L = S.reps.filter(x => ids.has(x.vehicle_id) && inR(x.repair_date, r));
+  const tot = sum(L, 'total'), wip = L.filter(x => /ກຳລັງ/.test(x.status)).length;
+  $('#rkpis').innerHTML = [kpi(0, '🔧', 'ລາຍການສ້ອມ', L.length, 0, 'ລາຍການ'), kpi(1, '💰', 'ມູນຄ່າລວມ', tot, 0, 'ກີບ'), kpi(2, '⏳', 'ກຳລັງສ້ອມ', wip, 0, 'ລາຍການ'), kpi(3, '🧮', 'ສະເລ່ຍ/ລາຍການ', L.length ? tot / L.length : null, 0, 'ກີບ')].join('');
+  $('#rlist').innerHTML = L.length ? L.map(x => `<div class="tl ${/ກຳລັງ/.test(x.status) ? 'ra' : ''}"><div class="tlh"><b>${esc(plate(x.vehicle_id))}</b><span class="bdg ${/ກຳລັງ/.test(x.status) ? 'wip' : 'ok'}">${esc(x.status)}</span><span class="mut">${x.repair_date} · ${esc(x.category)}</span><span class="amt">${fmt(x.total)} ກີບ</span><button class="btn" data-adm data-del="repairs" data-id="${x.id}">ລຶບ</button></div><div class="mut">${esc(x.content)}</div></div>`).join('') : '<div class="card empty">ບໍ່ມີການສ້ອມແປງໃນຊ່ວງນີ້</div>';
+}
+
+// ---------- ໜ້າຂໍ້ມູນລົດ ----------
+function renderVehicle() {
+  const q = S.vq.toLowerCase(), cars = S.cars.filter(c => (!S.br || brOf(c) === S.br) && (!S.car || c.id === S.car) && (!q || (c.plate + ' ' + (c.model || '') + ' ' + brOf(c)).toLowerCase().includes(q)));
+  const ico = t => /ກະບະ/.test(t || '') ? '🛻' : /ຈັກ/.test(t || '') ? '🏍' : /ບັນທຸກ/.test(t || '') ? '🚚' : '🚗';
+  $('#vgrid').innerHTML = cars.length ? cars.map((c, i) => {
+    const fl = S.fuels.filter(f => f.vehicle_id === c.id), last = fl.length ? Math.max(...fl.map(f => +f.odometer)) : null, h = [...c.plate].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 360;
+    return `<div class="card vcard" style="animation-delay:${Math.min(i, 12) * 40}ms"><div class="vst g">● ${esc(brOf(c))}</div><div class="vimg" style="--h:${h}"><span>${ico(c.type)}</span><small>${esc(c.type || '')}</small></div><div class="vpl">${esc(c.plate)}</div><div class="vmd">${esc(c.model || '–')}</div><div class="vbd">ເຕີມນໍ້າມັນ ${fl.length} ຄັ້ງ · ເລກໄມລ່າສຸດ ${fmt(last)} km</div><div class="vact" data-adm><button class="lnk" data-del="vehicles" data-id="${c.id}" style="color:var(--bad)">ລຶບລົດ</button></div></div>`;
+  }).join('') : '<div class="card empty">ຍັງບໍ່ມີລົດ. ກົດ “＋ Add” ເພື່ອເພີ່ມ (ສະເພາະ admin)</div>';
+}
+
+const TTL = {fuel: '⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ', repair: '🔧 ການສ້ອມແປງ', vehicle: '🚘 ຂໍ້ມູນລົດ'};
+function render() {
+  $$('.side button[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === S.page));
+  ['fuel', 'repair', 'vehicle'].forEach(p => $('#v-' + p).hidden = p !== S.page);
+  $('#ttl').textContent = TTL[S.page]; $('#lbl').textContent = rng().l;
+  $('#nav').style.display = S.mode === 'all' ? 'none' : ''; $('#datebar').style.display = S.page === 'vehicle' ? 'none' : '';
+  $$('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  $$('#metric button').forEach(b => b.classList.toggle('on', b.dataset.mt === S.metric));
+  $$('#view button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  const t = tree(); ['#ftree', '#rtree', '#vtree'].forEach(s => $(s).innerHTML = t);
+  $('#addb').hidden = S.page === 'vehicle' && !S.admin; $('#addb').textContent = S.page === 'vehicle' ? '＋ ເພີ່ມລົດ' : S.page === 'repair' ? '＋ ເພີ່ມການສ້ອມແປງ' : '＋ ເພີ່ມການເຕີມນໍ້າມັນ';
+  document.body.classList.toggle('ro', !S.admin);
+  ({fuel: renderFuel, repair: renderRepair, vehicle: renderVehicle})[S.page]();
+}
+
+// ---------- ຟອມເພີ່ມຂໍ້ມູນ ----------
+const carSel = () => S.cars.map(c => `<option value="${c.id}"${c.id === S.car ? ' selected' : ''}>${esc(c.plate)}${c.model ? ' · ' + esc(c.model) : ''}</option>`).join('');
+const inp = (id, lab, ty, ex = '') => `<label class="mlab">${lab}<input id="af-${id}" class="fi" type="${ty}" ${ex}></label>`;
+function openForm() {
+  const k = S.page; let h;
+  if (k !== 'vehicle' && !S.cars.length) { toast('ຍັງບໍ່ມີລົດ — ໃຫ້ admin ເພີ່ມລົດກ່ອນ'); return; }
+  if (k === 'fuel') h = `<div class="hd"><h3>⛽ ເພີ່ມການເຕີມນໍ້າມັນ</h3><button class="btn" id="amx">✕ ປິດ</button></div><label class="mlab">ລົດ<select id="af-car" class="fi">${carSel()}</select></label><div class="mrow">${inp('date', 'ວັນທີ', 'date', `value="${today()}"`)}${inp('odo', 'ເລກໄມ (km)', 'number', 'min="0" step="any" inputmode="decimal"')}</div><div class="mrow">${inp('l', 'ນໍ້າມັນ (L)', 'number', 'min="0" step="any" inputmode="decimal"')}${inp('pr', 'ກີບ / L', 'number', 'min="0" step="any" inputmode="decimal"')}</div><div class="hint" id="af-hint"></div>`;
+  if (k === 'repair') h = `<div class="hd"><h3>🔧 ເພີ່ມການສ້ອມແປງ</h3><button class="btn" id="amx">✕ ປິດ</button></div><label class="mlab">ລົດ<select id="af-car" class="fi">${carSel()}</select></label><div class="mrow">${inp('date', 'ວັນທີ', 'date', `value="${today()}"`)}<label class="mlab">ປະເພດ<select id="af-cat" class="fi"><option>ບຳລຸງຕາມລະຍະ</option><option>ອາໄຫຼ່</option><option>ຢາງ</option><option>ອຸບັດຕິເຫດ</option><option>ອື່ນໆ</option></select></label></div><div class="mrow">${inp('amt', 'ຄ່າໃຊ້ຈ່າຍ (ກີບ)', 'number', 'min="0" step="any" inputmode="decimal"')}<label class="mlab">ສະຖານະ<select id="af-st" class="fi"><option>ກຳລັງສ້ອມ</option><option>ເລັດແລ້ວ</option></select></label></div><label class="mlab">ລາຍລະອຽດ<textarea id="af-det" class="fi" rows="2" maxlength="300"></textarea></label>`;
+  if (k === 'vehicle') h = `<div class="hd"><h3>🚘 ເພີ່ມລົດໃໝ່</h3><button class="btn" id="amx">✕ ປິດ</button></div><div class="mrow">${inp('plate', 'ທະບຽນ *', 'text', 'maxlength="30"')}${inp('model', 'ລຸ້ນ', 'text', 'maxlength="60"')}</div><div class="mrow">${inp('type', 'ປະເພດ', 'text', 'maxlength="40" placeholder="ກະບະ, ລົດໃຫຍ່…"')}${inp('branch', 'ສາຂາ', 'text', 'maxlength="60" list="brl"')}</div><datalist id="brl">${[...new Set(S.cars.map(brOf))].map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
+  $('#amc').innerHTML = h + `<div id="af-err" class="merr"></div><div class="mca"><button class="btn" id="amx2">ຍົກເລີກ</button><button class="btn pri" id="amsave">💾 ບັນທຶກ</button></div>`;
+  $('#amo').hidden = false; hint();
+}
+function hint() {
+  const h = $('#af-hint'); if (!h || !$('#af-car')) return;
+  const id = +$('#af-car').value, o = S.fuels.filter(f => f.vehicle_id === id).map(f => +f.odometer), l = +($('#af-l') || {}).value, p = +($('#af-pr') || {}).value;
+  h.textContent = (o.length ? `ເລກໄມລ່າສຸດ: ${fmt(Math.max(...o))} km. ` : 'ຄັ້ງທຳອິດຂອງລົດຄັນນີ້. ') + (l > 0 && p >= 0 ? `ມູນຄ່າ ≈ ${fmt(l * p)} ກີບ` : '');
+}
+async function saveForm() {
+  const v = id => ($('#af-' + id) || {}).value, er = t => $('#af-err').textContent = t || '', k = S.page; let table, row;
+  if (k === 'fuel') {
+    row = {vehicle_id: +v('car'), fill_date: v('date'), odometer: +v('odo'), liters: +v('l'), cost: Math.round(+v('l') * +v('pr'))};
+    if (!row.fill_date || !(row.liters > 0) || !(+v('pr') >= 0) || v('odo') === '' || v('pr') === '') return er('ກະລຸນາຕື່ມທຸກຊ່ອງໃຫ້ຖືກຕ້ອງ');
+    const prev = S.fuels.filter(f => f.vehicle_id === row.vehicle_id && f.fill_date <= row.fill_date).map(f => +f.odometer);
+    if (prev.length && row.odometer < Math.max(...prev)) return er(`ເລກໄມຕ້ອງບໍ່ຕ່ຳກວ່າຄັ້ງກ່ອນ (${fmt(Math.max(...prev))} km)`);
+    table = 'fuel_logs';
+  } else if (k === 'repair') {
+    row = {vehicle_id: +v('car'), repair_date: v('date'), category: v('cat'), total: +v('amt'), status: v('st'), content: v('det').trim()};
+    if (!row.repair_date || v('amt') === '' || !(row.total >= 0)) return er('ກະລຸນາໃສ່ວັນທີ ແລະ ຄ່າໃຊ້ຈ່າຍ');
+    table = 'repairs';
+  } else {
+    row = {plate: v('plate').trim(), model: v('model').trim() || null, type: v('type').trim() || null, branch: v('branch').trim() || null};
+    if (!row.plate) return er('ກະລຸນາໃສ່ທະບຽນ');
+    table = 'vehicles';
+  }
+  const b = $('#amsave'); b.disabled = true; b.textContent = '⏳ ກຳລັງບັນທຶກ…';
+  const {error} = await db.from(table).insert(row);
+  if (error) { b.disabled = false; b.textContent = '💾 ບັນທຶກ'; return er(error.code === '23505' ? 'ທະບຽນນີ້ມີໃນລະບົບແລ້ວ' : error.message); }
+  $('#amo').hidden = true; toast('ບັນທຶກແລ້ວ ✓'); load();
+}
+
+// ---------- ຂໍ້ມູນ ----------
 async function load() {
   const [c, f, r, p] = await Promise.all([
     db.from('vehicles').select('*').order('plate'),
-    db.from('fuel_logs').select('*').order('fill_date', {ascending: false}).order('id', {ascending: false}).limit(2000),
-    db.from('repairs').select('*').order('repair_date', {ascending: false}).order('id', {ascending: false}).limit(2000),
+    db.from('fuel_logs').select('*').order('fill_date', {ascending: false}).limit(5000),
+    db.from('repairs').select('*').order('repair_date', {ascending: false}).limit(5000),
     db.from('profiles').select('role').eq('id', S.user.id).maybeSingle()
   ]);
   const bad = [c, f, r].find(x => x.error);
-  if (bad) toast('ໂຫຼດຂໍ້ມູນບໍ່ໄດ້: ' + bad.error.message);
-  S.cars = c.data || []; S.fuels = f.data || []; S.reps = r.data || [];
-  S.admin = !!(p.data && p.data.role === 'admin');
-  $('#who').textContent = S.user.email + (S.admin ? ' (admin)' : '');
+  if (bad) setStatus('ໂຫຼດຂໍ້ມູນບໍ່ໄດ້: ' + bad.error.message + ' (ກວດວ່າໄດ້ແລ່ນ schema.sql ແລ້ວ)', true); else setStatus('');
+  S.cars = c.data || []; S.fuels = f.data || []; S.reps = r.data || []; S.admin = !!(p.data && p.data.role === 'admin');
+  $('#sfrole').textContent = S.admin ? 'Admin' : 'ຜູ້ໃຊ້'; $('#upd').textContent = 'ອັບເດດ ' + new Date().toLocaleTimeString('en-GB').slice(0, 5);
   render();
 }
-async function save(table, row, ok) {
-  const {error} = await db.from(table).insert(row);
-  if (error) return toast('ບັນທຶກບໍ່ສຳເລັດ: ' + error.message);
-  toast(ok); await load();
-}
 async function del(table, id) {
-  if (!confirm('ຢືນຢັນການລຶບ?')) return;
+  if (!confirm('ຢືນຢັນການລຶບ? (ລຶບລົດ ຈະລຶບປະຫວັດນໍ້າມັນ/ສ້ອມແປງຂອງລົດຄັນນັ້ນນຳ)')) return;
   const {error} = await db.from(table).delete().eq('id', id);
   if (error) return toast('ລຶບບໍ່ໄດ້: ' + error.message);
-  toast('ລຶບແລ້ວ'); await load();
+  toast('ລຶບແລ້ວ'); load();
+}
+function exportCsv() {
+  const rows = [...$('#tbl').rows].map(r => [...r.cells].map(c => '"' + c.textContent.replace(/"/g, '""') + '"').join(','));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], {type: 'text/csv'})); a.download = 'fuel-' + rng().l.replace('/', '-') + '.csv'; a.click();
 }
 
-// ---------- Views ----------
-const carOpts = () => S.cars.map(c => `<option value="${c.id}">${esc(c.plate)}${c.model ? ' · ' + esc(c.model) : ''}</option>`).join('');
-const noCars = () => `<div class="card empty">ຍັງບໍ່ມີລົດ. ${S.admin ? 'ໄປແຖບ “ລົດ” ເພື່ອເພີ່ມລົດຄັນທຳອິດ' : 'ໃຫ້ admin ເພີ່ມລົດກ່ອນ'}</div>`;
-
-function vDash() {
-  const m = S.month, fl = S.fuels.filter(f => f.fill_date.startsWith(m)), rp = S.reps.filter(r => r.repair_date.startsWith(m));
-  const by = {}; fl.forEach(f => (by[f.vehicle_id] = by[f.vehicle_id] || []).push(f));
-  const rows = Object.entries(by).map(([id, a]) => {
-    a.sort((x, y) => x.odometer - y.odometer);
-    const L = a.reduce((s, x) => s + +x.liters, 0), cost = a.reduce((s, x) => s + +x.cost, 0);
-    const km = a.length > 1 ? a[a.length - 1].odometer - a[0].odometer : 0, eff = L - +a[0].liters;
-    return {id: +id, n: a.length, L, cost, km, kml: km > 0 && eff > 0 ? km / eff : null};
-  }).sort((a, b) => b.cost - a.cost);
-  const T = rows.reduce((t, r) => ({L: t.L + r.L, cost: t.cost + r.cost, km: t.km + r.km, eff: t.eff + (r.kml ? r.km / r.kml : 0)}), {L: 0, cost: 0, km: 0, eff: 0});
-  const rep = rp.reduce((s, r) => s + +r.amount, 0);
-  return `<div class="row"><label style="max-width:200px">ເດືອນ<input type="month" id="mo" value="${m}"></label></div>
-  <div class="kpis">
-    <div class="kpi"><small>ນໍ້າມັນທີ່ເຕີມ (L)</small><b>${fmt(T.L, 1)}</b></div>
-    <div class="kpi"><small>ມູນຄ່ານໍ້າມັນ (ກີບ)</small><b>${fmt(T.cost)}</b></div>
-    <div class="kpi"><small>ໄລຍະທາງ (km)</small><b>${fmt(T.km)}</b></div>
-    <div class="kpi"><small>ສະເລ່ຍ km/L</small><b>${T.eff > 0 ? fmt(T.km / T.eff, 2) : '–'}</b></div>
-    <div class="kpi"><small>ຄ່າສ້ອມແປງ (ກີບ)</small><b>${fmt(rep)}</b></div>
-  </div>
-  <div class="card"><div class="tw">${rows.length ? `<table><thead><tr><th>ທະບຽນ</th><th>ເຕີມ (ຄັ້ງ)</th><th>ນໍ້າມັນ (L)</th><th>ມູນຄ່າ (ກີບ)</th><th>ໄລຍະທາງ (km)</th><th>km/L</th></tr></thead><tbody>
-  ${rows.map(r => `<tr><td>${esc(plate(r.id))}</td><td>${r.n}</td><td>${fmt(r.L, 1)}</td><td>${fmt(r.cost)}</td><td>${fmt(r.km)}</td><td>${fmt(r.kml, 2)}</td></tr>`).join('')}
-  </tbody></table>` : '<div class="empty">ເດືອນນີ້ຍັງບໍ່ມີການເຕີມນໍ້າມັນ</div>'}</div></div>
-  <p style="color:var(--mute);font-size:13px">km/L ຄິດຈາກໄລຍະທາງລະຫວ່າງການເຕີມຄັ້ງທຳອິດ ຫາ ຄັ້ງສຸດທ້າຍຂອງເດືອນ (ບໍ່ນັບນໍ້າມັນຂອງຄັ້ງທຳອິດ), ຕ້ອງເຕີມຢ່າງໜ້ອຍ 2 ຄັ້ງ.</p>`;
+// ---------- Login ----------
+async function auth(up) {
+  const email = $('#lge').value.trim(), password = $('#lgc').value, m = $('#lgm');
+  if (!email || password.length < 6) { m.textContent = 'ກະລຸນາໃສ່ອີເມວ ແລະ ລະຫັດຜ່ານຢ່າງໜ້ອຍ 6 ຕົວ'; return; }
+  m.textContent = ''; const b = $('#lgb'); b.disabled = true;
+  const {data, error} = up ? await db.auth.signUp({email, password}) : await db.auth.signInWithPassword({email, password});
+  b.disabled = false;
+  if (error) m.textContent = error.message;
+  else if (up && !data.session) m.textContent = 'ສະໝັກແລ້ວ — ກວດອີເມວເພື່ອຢືນຢັນ ແລ້ວກັບມາເຂົ້າສູ່ລະບົບ';
 }
-
-function vFuel() {
-  if (!S.cars.length) return noCars();
-  return `<div class="card"><form id="ff" class="row">
-    <label>ລົດ<select name="vehicle_id" required>${carOpts()}</select></label>
-    <label>ວັນທີ<input type="date" name="fill_date" value="${today()}" required></label>
-    <label>ເລກໄມ (km)<input type="number" name="odometer" min="0" step="any" inputmode="decimal" required></label>
-    <label>ນໍ້າມັນ (L)<input type="number" name="liters" min="0.01" step="any" inputmode="decimal" required></label>
-    <label>ກີບ / L<input type="number" name="price_per_l" min="0" step="any" inputmode="decimal" required></label>
-    <button class="btn p">ບັນທຶກການເຕີມ</button></form></div>
-  <div class="card tw">${S.fuels.length ? `<table><thead><tr><th>ວັນທີ</th><th>ທະບຽນ</th><th>ເລກໄມ</th><th>ລິດ</th><th>ກີບ/L</th><th>ມູນຄ່າ</th>${S.admin ? '<th></th>' : ''}</tr></thead><tbody>
-  ${S.fuels.slice(0, 200).map(f => `<tr><td>${f.fill_date}</td><td>${esc(plate(f.vehicle_id))}</td><td>${fmt(f.odometer)}</td><td>${fmt(f.liters, 1)}</td><td>${fmt(f.price_per_l)}</td><td>${fmt(f.cost)}</td>${S.admin ? `<td><button class="btn d" data-del="fuel_logs" data-id="${f.id}">ລຶບ</button></td>` : ''}</tr>`).join('')}
-  </tbody></table>` : '<div class="empty">ຍັງບໍ່ມີປະຫວັດການເຕີມນໍ້າມັນ</div>'}</div>`;
-}
-
-function vRep() {
-  if (!S.cars.length) return noCars();
-  return `<div class="card"><form id="rf" class="row">
-    <label>ລົດ<select name="vehicle_id" required>${carOpts()}</select></label>
-    <label>ວັນທີ<input type="date" name="repair_date" value="${today()}" required></label>
-    <label>ປະເພດ<select name="category"><option>ບຳລຸງຕາມລະຍະ</option><option>ອາໄຫຼ່</option><option>ຢາງ</option><option>ອຸບັດຕິເຫດ</option><option>ອື່ນໆ</option></select></label>
-    <label>ຄ່າໃຊ້ຈ່າຍ (ກີບ)<input type="number" name="amount" min="0" step="any" inputmode="decimal" required></label>
-    <label>ສະຖານະ<select name="status"><option>ກຳລັງສ້ອມ</option><option>ເລັດແລ້ວ</option></select></label>
-    <label style="flex-basis:100%">ລາຍລະອຽດ<input name="detail" maxlength="300"></label>
-    <button class="btn p">ບັນທຶກການສ້ອມແປງ</button></form></div>
-  <div class="card tw">${S.reps.length ? `<table><thead><tr><th>ວັນທີ</th><th>ທະບຽນ</th><th>ປະເພດ</th><th class="l">ລາຍລະອຽດ</th><th>ຄ່າໃຊ້ຈ່າຍ</th><th>ສະຖານະ</th>${S.admin ? '<th></th>' : ''}</tr></thead><tbody>
-  ${S.reps.slice(0, 200).map(r => `<tr><td>${r.repair_date}</td><td>${esc(plate(r.vehicle_id))}</td><td>${esc(r.category)}</td><td class="l">${esc(r.detail)}</td><td>${fmt(r.amount)}</td><td><span class="tag ${/ກຳລັງ/.test(r.status) ? 'w' : ''}">${esc(r.status)}</span></td>${S.admin ? `<td><button class="btn d" data-del="repairs" data-id="${r.id}">ລຶບ</button></td>` : ''}</tr>`).join('')}
-  </tbody></table>` : '<div class="empty">ຍັງບໍ່ມີປະຫວັດການສ້ອມແປງ</div>'}</div>`;
-}
-
-function vCar() {
-  const form = S.admin ? `<div class="card"><form id="cf" class="row">
-    <label>ທະບຽນ<input name="plate" required maxlength="30"></label>
-    <label>ລຸ້ນ<input name="model" maxlength="60"></label>
-    <label>ປະເພດ<input name="type" maxlength="40" placeholder="ເຊັ່ນ ກະບະ, ລົດໃຫຍ່"></label>
-    <label>ສາຂາ<input name="branch" maxlength="60"></label>
-    <button class="btn p">ເພີ່ມລົດ</button></form></div>` : '<p style="color:var(--mute)">ສະເພາະ admin ທີ່ເພີ່ມລົດໄດ້</p>';
-  return form + `<div class="card tw">${S.cars.length ? `<table><thead><tr><th>ທະບຽນ</th><th class="l">ລຸ້ນ</th><th class="l">ປະເພດ</th><th class="l">ສາຂາ</th>${S.admin ? '<th></th>' : ''}</tr></thead><tbody>
-  ${S.cars.map(c => `<tr><td>${esc(c.plate)}</td><td class="l">${esc(c.model)}</td><td class="l">${esc(c.type)}</td><td class="l">${esc(c.branch)}</td>${S.admin ? `<td><button class="btn d" data-del="vehicles" data-id="${c.id}">ລຶບ</button></td>` : ''}</tr>`).join('')}
-  </tbody></table>` : '<div class="empty">ຍັງບໍ່ມີລົດໃນລະບົບ</div>'}</div>`;
-}
-
-function render() {
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
-  $('#view').innerHTML = {dash: vDash, fuel: vFuel, rep: vRep, car: vCar}[S.tab]();
+function boot(session) {
+  if (!session) { S.user = null; $('#lgn').hidden = false; return; }
+  S.user = session.user; $('#lgn').hidden = true; $('#sfuser').textContent = S.user.email; load();
 }
 
 // ---------- Events ----------
-const num = (fd, ...k) => k.forEach(x => fd[x] = +fd[x]);
-document.addEventListener('submit', e => {
-  e.preventDefault();
-  const fd = Object.fromEntries(new FormData(e.target)), id = e.target.id;
-  if (id === 'ff') { num(fd, 'vehicle_id', 'odometer', 'liters', 'price_per_l'); save('fuel_logs', fd, 'ບັນທຶກການເຕີມແລ້ວ'); }
-  if (id === 'rf') { num(fd, 'vehicle_id', 'amount'); save('repairs', fd, 'ບັນທຶກການສ້ອມແປງແລ້ວ'); }
-  if (id === 'cf') save('vehicles', fd, 'ເພີ່ມລົດແລ້ວ');
-});
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-t]'); if (t && t.parentElement.id === 'tabs') { S.tab = t.dataset.t; render(); }
-  const d = e.target.closest('[data-del]'); if (d) del(d.dataset.del, +d.dataset.id);
+  const t = e.target, c = s => t.closest(s);
+  let x;
+  if ((x = c('[data-x]'))) { const b = x.dataset.x; S.open.has(b) ? S.open.delete(b) : S.open.add(b); render(); return; }
+  if ((x = c('[data-c]'))) { S.car = +x.dataset.c; S.br = ''; render(); return; }
+  if ((x = c('[data-b]'))) { S.br = x.dataset.b; S.car = 0; render(); return; }
+  if ((x = c('[data-brk]'))) { S.br = x.dataset.brk; S.car = 0; render(); return; }
+  if ((x = c('.side button[data-p]'))) { S.page = x.dataset.p; render(); return; }
+  if ((x = c('#mode button'))) { S.mode = x.dataset.m; render(); return; }
+  if ((x = c('#metric button'))) { S.metric = x.dataset.mt; render(); return; }
+  if ((x = c('#view button'))) { S.view = x.dataset.v; render(); return; }
+  if ((x = c('[data-del]'))) { del(x.dataset.del, +x.dataset.id); return; }
+  if ((x = c('[data-ac]'))) { store.set('accent', x.dataset.ac); applyTheme(); return; }
+  if (c('#addb')) return openForm();
+  if (c('#amx') || c('#amx2') || t.id === 'amo') { $('#amo').hidden = true; return; }
+  if (c('#amsave')) return saveForm();
+  if (c('#prev')) return shift(-1);
+  if (c('#next')) return shift(1);
+  if (c('#accent')) { $('#tp').hidden = !$('#tp').hidden; return; }
+  if (c('#theme')) { store.set('theme', store.get('theme', 'light') === 'dark' ? 'light' : 'dark'); applyTheme(); return; }
+  if (c('#sbtog')) { document.body.classList.toggle('sbc'); return; }
+  if (c('#lgo') || c('#sflo')) { db.auth.signOut(); return; }
+  if (c('#refresh')) { if (S.user) load(); return; }
+  if (c('#csv')) return exportCsv();
+  if (c('#lgb')) return auth(false);
+  if (c('#lgs')) return auth(true);
 });
-document.addEventListener('change', e => { if (e.target.id === 'mo' && e.target.value) { S.month = e.target.value; render(); } });
-$('#bin').onclick = () => auth('in');
-$('#bup').onclick = () => auth('up');
-$('#bout').onclick = () => db.auth.signOut();
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; render(); $('#q').focus(); }
+  if (e.target.id === 'vq') { S.vq = e.target.value; renderVehicle(); }
+  if (e.target.id === 'hide') render();
+  if (/^af-(l|pr)$/.test(e.target.id)) hint();
+});
+document.addEventListener('change', e => { if (e.target.id === 'af-car') hint(); if (e.target.id === 'hide') render(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && /^lg[ec]$/.test(e.target.id)) auth(false); if (e.key === 'Escape') $('#amo').hidden = true; });
+setInterval(() => { if (S.user && $('#auto').checked && $('#amo').hidden && !document.hidden) load(); }, 300000);
+if (SB_URL.includes('YOUR-PROJECT')) setStatus('⚠ ຍັງບໍ່ໄດ້ໃສ່ SB_URL / SB_KEY ໃນໄຟລ໌ index.html', true);
 db.auth.onAuthStateChange((ev, s) => { if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => boot(s), 0); });
 </script>
 </body>
