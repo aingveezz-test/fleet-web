@@ -498,7 +498,7 @@ html{-webkit-text-size-adjust:100%}
 <div id="tp" hidden><b>ຊຸດສີ</b><button data-ac="sea" style="background:linear-gradient(160deg,#0a3b52,#1aa6d8 60%,#8cc7e4)" title="ກະຈົກທະເລ"></button><button data-ac="mint" style="background:linear-gradient(160deg,#04211a,#10b981 60%,#8fd9bd)" title="ມິ້ນ"></button><button data-ac="sunset" style="background:linear-gradient(160deg,#2a0f0a,#f97316 60%,#f7b996)" title="ຕາເວັນຕົກ"></button><button data-ac="lilac" style="background:linear-gradient(160deg,#14082b,#8b5cf6 60%,#c0a9ef)" title="ມ່ວງ"></button><button data-ac="rose" style="background:linear-gradient(160deg,#2a0818,#ec4899 60%,#f5a8c6)" title="ກຸຫຼາບ"></button></div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase.min.js"></script>
 <script>
 // ===== ໃສ່ຄ່າຂອງໂປຣເຈັກ Supabase (Project Settings > API) =====
 const SB_URL = 'https://smeqydmxluniegctzqdy.supabase.co';
@@ -759,6 +759,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && /^lg[ec]$/.
 setInterval(() => { if (S.user && $('#auto').checked && $('#amo').hidden && !document.hidden) load(); }, 300000);
 if (SB_URL.includes('YOUR-PROJECT')) setStatus('⚠ ຍັງບໍ່ໄດ້ໃສ່ SB_URL / SB_KEY ໃນໄຟລ໌ index.html', true);
 db.auth.onAuthStateChange((ev, s) => { if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => boot(s), 0); });
+setTimeout(() => { if (!S.user && $('#lgn').hidden) $('#lgn').hidden = false; }, 3000);  // ຖ້າ session ໂຫຼດບໍ່ໄດ້ ໃຫ້ສະແດງໜ້າ login
 </script>
 </body>
 </html>
