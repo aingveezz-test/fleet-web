@@ -203,6 +203,7 @@ tbody tr{transition:background .12s}
 .mt-cars{margin:0 0 6px 34px}.mt-car{padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer;color:var(--mute)}.mt-car:hover{background:var(--soft)}.mt-car.r{color:var(--bad)}
 .mc.hl{box-shadow:0 0 0 3px var(--a)}
 .mmain{min-width:0}
+#amo input[type=date]{pointer-events:auto;position:relative;z-index:1;min-width:0;cursor:pointer;touch-action:manipulation}
 .amo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}.amo[hidden]{display:none}.amc{width:min(560px,100%);margin-bottom:4vh}.amc .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.amc .hint{font-size:13px;color:var(--mute);margin-top:6px}#addb{margin-left:auto}.mon .mt-car{display:flex;gap:8px;justify-content:space-between}.mt-car .n{font-weight:600;color:var(--ink)}.mt-item.z{opacity:.55}
 @media(max-width:820px){.mon{grid-template-columns:1fr}.mtree{position:static;max-height:none}}
 /* ===== ສະຖານະລົດແຕ່ລະສາຂາ ===== */
@@ -1309,11 +1310,14 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     const src = p.f || {}; vehChkIns(src.insBuy, src.insExp);
     const F = vehFields(src, false), newBr = (p.br == null ? '' : san(p.br, 80));
     if (newBr && !isA) throw new Error('ການຍ້າຍສາຂາ ເຮັດໄດ້ສະເພາະ Admin');
+    const newPl = p.pl == null ? '' : san(p.pl, 40), newId = p.id == null ? '' : san(p.id, 40);
     const yIn = src.yrs != null && String(src.yrs).trim() !== '';
-    if (!Object.keys(F).length && !newBr && !yIn) throw new Error('ບໍ່ມີຂໍ້ມູນໃຫ້ແກ້ໄຂ');
+    if (!Object.keys(F).length && !newBr && !yIn && !newPl && !newId) throw new Error('ບໍ່ມີຂໍ້ມູນໃຫ້ແກ້ໄຂ');
     if (F.md && !String(F.md.v).trim()) throw new Error('ລຸ້ນລົດຫ້າມຫວ່າງ');
     const data = {}; Object.keys(F).forEach(k => { data[F[k].col] = F[k].v; });
     if (newBr) data.branch = newBr;
+    if (newPl) data.plate = newPl;
+    if (newId) data.code = newId;
     if (yIn) { if (!isA) throw new Error('ອາຍຸຫຼຸ້ຍຫ້ຽນ ແກ້ໄດ້ສະເພາະ Admin'); data.life_years = vehNum(src.yrs, 'ອາຍຸຫຼຸ້ຍຫ້ຽນ (ປີ)', 1, 50); }
     if (F.insExp && F.insExp.v && !F.ins) data.insurance = '__auto_bought__';   // server: ຕັ້ງ "ຊື້ແລ້ວ" ຖ້າຍັງບໍ່ເປັນ
     await rpc('app_vehicle_update', { p_token: tok, p_pk: pk, p: data }); bust();
@@ -2502,7 +2506,7 @@ function vfOpen(mode,pk,idx){
   const adm=ROLE==='admin',rows=vi.data.rows||[],uq=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(b));
   const dl=(id,k)=>`<datalist id="vfl-${id}">${uq(k).map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>`;
   const R=mode==='edit'?((vi.map[pk]||[])[Math.min(vf.idx,(vi.map[pk]||[]).length-1)]||{}):{};
-  if(mode==='edit'){vf.row=R.row;VFK.forEach(k=>{const v=R[k];vf.orig[k]=v==null?'':String(v)});vf.orig.br=R.brn||'';vf.orig.yrs=R.life>0?String(Math.round(R.life/365.25)):''}
+  if(mode==='edit'){vf.row=R.row;VFK.forEach(k=>{const v=R[k];vf.orig[k]=v==null?'':String(v)});vf.orig.br=R.brn||'';vf.orig.pl=String(R.pl||pk||'').trim();vf.orig.id=R.id==null?'':String(R.id).trim();vf.orig.yrs=R.life>0?String(Math.round(R.life/365.25)):''}
   const V=k=>mode==='edit'?vf.orig[k]:'';
   const I=(id,lab,o)=>{o=o||{};return`<label class="mlab">${lab}${o.req?' <span class="req">*</span>':''}<input id="vf-${id}" class="fi" type="${o.t||'text'}" value="${esc(V(id))}" placeholder="${esc(o.ph||'')}"${o.l?` list="vfl-${o.l}"`:''}${o.x?' '+o.x:''}></label>`};
   const NUM='min="0" inputmode="numeric"',brs=uq('brn').sort((a,b)=>bOrd(a)-bOrd(b)||String(a).localeCompare(b));
@@ -2511,8 +2515,8 @@ function vfOpen(mode,pk,idx){
   const insCur=V('ins'),insOpts=['ຊື້ແລ້ວ','ບໍ່ໄດ້ຊື້'];if(insCur&&!insOpts.includes(insCur))insOpts.push(insCur);
   const insSel=`<label class="mlab">ປະກັນໄພ<select id="vf-ins" class="fi">${mode==='edit'&&!insCur?'<option value="">— ບໍ່ລະບຸ —</option>':''}${insOpts.map(x=>`<option value="${esc(x)}"${(mode==='edit'?x===insCur:x==='ບໍ່ໄດ້ຊື້')?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
   const title=mode==='new'?'➕ ເພີ່ມລົດໃໝ່':'✏️ ແກ້ໄຂຂໍ້ມູນລົດ';
-  const head=mode==='edit'?`<div class="card" style="margin:8px 0"><b>${esc(R.pl||pk)}</b> · ID ${esc(R.id)}<div class="mut">ທະບຽນ ແລະ ລະຫັດລົດ ແກ້ບໍ່ໄດ້ (ຜູກກັບປະຫວັດນໍ້າມັນ/ສ້ອມແປງ)</div></div>`:'';
-  const plid=mode==='new'?`<div class="mrow"><label class="mlab">ທະບຽນ <span class="req">*</span><input id="vf-pl" class="fi" type="text" placeholder="ເຊັ່ນ ກກ 1234"></label><label class="mlab">ລະຫັດລົດ (ID)<input id="vf-id" class="fi" type="text" placeholder="ບໍ່ໃສ່ = ໃຊ້ທະບຽນ"></label></div>`:'';
+  const head=mode==='edit'?`<div class="hint" style="margin:8px 0">ແກ້ທະບຽນ/ລະຫັດລົດໄດ້ — ປະຫວັດນໍ້າມັນ, ສ້ອມແປງ, ຈອງລົດ, ບຳລຸງຮັກສາ ແລະຮູບ ຈະຖືກປ່ຽນຕາມທະບຽນໃໝ່ໃຫ້ອັດຕະໂນມັດ (ຈັບຕາມປ້າຍລົດ)</div>`:'';
+  const plid=`<div class="mrow"><label class="mlab">ທະບຽນ <span class="req">*</span><input id="vf-pl" class="fi" type="text" value="${esc(mode==='edit'?vf.orig.pl:'')}" placeholder="ເຊັ່ນ ກກ 1234"></label><label class="mlab">ລະຫັດລົດ (ID)<input id="vf-id" class="fi" type="text" value="${esc(mode==='edit'?vf.orig.id:'')}" placeholder="${mode==='edit'?'':'ບໍ່ໃສ່ = ໃຊ້ທະບຽນ'}"></label></div>`;
   const body=head+brSel+plid
    +`<div class="mrow">${I('ty','ປະເພດລົດ',{l:'ty'})}${I('bd','ຍີ່ຫໍ້',{l:'bd'})}${I('md','ລຸ້ນ',{l:'md',req:1})}</div>`
    +`<div class="mrow">${I('en','ເລກຈັກ')}${I('ch','ເລກຖັງ')}</div>`
@@ -2541,19 +2545,24 @@ function vfSave(){
     const f={};let n=0;VFK.forEach(k=>{const e=$('#vf-'+k);if(!e)return;const v=g(k);if(v!==String(vf.orig[k]||'')){f[k]=v;n++}});
     if(adm&&$('#vf-yrs')&&g('yrs')&&g('yrs')!==String(vf.orig.yrs||'')){f.yrs=g('yrs');n++}
     const p={pk:vf.pk,row:vf.row,f:f};if(adm&&$('#vf-br')&&g('br')!==vf.orig.br){p.br=g('br');n++}
+    if(!g('pl'))return er('ທະບຽນຫ້າມຫວ່າງ');if(g('pl')!==vf.orig.pl){p.pl=g('pl');n++}
+    if(!g('id'))return er('ລະຫັດລົດຫ້າມຫວ່າງ');if(g('id')!==vf.orig.id){p.id=g('id');n++}
     if(!n)return er('ບໍ່ມີຫຍັງປ່ຽນ — ແກ້ຂໍ້ມູນກ່ອນຈຶ່ງບັນທຶກ');
     if('md' in f&&!f.md)return er('ລຸ້ນລົດຫ້າມຫວ່າງ');
     const ee='insExp' in f?f.insExp:vf.orig.insExp,bb='insBuy' in f?f.insBuy:vf.orig.insBuy;if('insExp' in f||'insBuy' in f){if(ee&&bb&&ee<bb)return er('ວັນໝົດອາຍຸປະກັນໄພຕ້ອງບໍ່ກ່ອນວັນທີຊື້')}
     call=h=>h.vehicleUpdate(p);label='ແກ້ໄຂແລ້ວ';
   }
-  er('');vf.busy=true;const b=$('#vfs');b.disabled=true;b.textContent='⏳ ກຳລັງບັນທຶກ…';const mode=vf.mode,pk=vf.pk,idx=vf.idx;
+  er('');vf.busy=true;const b=$('#vfs');b.disabled=true;b.textContent='⏳ ກຳລັງບັນທຶກ…';const mode=vf.mode,pk=vf.pk,idx=vf.idx,npk=(mode==='edit'&&g('pl'))?g('pl').replace(/\s+/g,''):pk;
   call(GSR().withSuccessHandler(r=>{vf.busy=false;amClose();am.meta=null;
       const sk=r&&r.skipped&&r.skipped.length;toast('✓ '+label+(sk?' · ⚠ ບໍ່ໄດ້ຂຽນ (ເປັນສູດໃນ Sheet): '+r.skipped.join(', '):''));
       if(sk){clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('show'),8000)}
-      loadVInfo(err=>{if(err){toast(err);return}if(st.page==='vehicle')vTable();if(mode==='edit'&&vi.open===pk)vinfo(pk,idx)},true)})
+      loadVInfo(err=>{if(err){toast(err);return}if(st.page==='vehicle')vTable();if(mode==='edit'&&vi.open===pk)vinfo(npk,npk===pk?idx:0)},true)})
     .withFailureHandler(e=>{vf.busy=false;b.disabled=false;b.textContent='✔ ບັນທຶກລົງ Sheet';const m=String(e&&e.message?e.message:e).replace(/^Exception:\s*/,'');er(m+(/not found/i.test(m)&&/vehicle(Add|Update)/.test(m)?' (ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy version ໃໝ່)':''))}))}
 $('#vadd').onclick=()=>vfOpen('new');
 $('#amo').addEventListener('click',e=>{if(e.target.closest('#vfs'))vfSave()});
+// ແກ້: ຊ່ອງວັນທີໃນຟອມ (ເພີ່ມລົດ/ແກ້ໄຂຂໍ້ມູນລົດ) ຄິກແລ້ວບໍ່ເຂົ້າ — ບັງຄັບ focus ແລະເປີດປະຕິທິນເມື່ອຄິກ
+$('#amo').addEventListener('click',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input[type=date]'))return;if(document.activeElement!==t)t.focus();try{if(t.showPicker)t.showPicker()}catch(_){}});
+
 // ================= ຈອງລົດ (ຈອງ / ລົດອອກ / ລົດກັບ) =================
 const isBk=p=>p==='book'||p==='bout'||p==='bin'||p==='bst';
 const bk={data:null,tab:'new',br:store.get('bbr',''),q:'',req:0,dr:{},f:{br:'',dept:'',pk:'',date:'',to:'',ti:'',place:'',terr:'',mode:'',purpose:'',pnote:'',pax:'',drv:''}};
