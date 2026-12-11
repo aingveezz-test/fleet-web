@@ -2253,7 +2253,7 @@ function mSettings(){
   ${[...new Set(d.vehicles.map(v=>v.br).filter(Boolean))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b)).map(br=>`<label class="mlab" style="margin-top:8px">${esc(bName(br))} · <span class="mut">${(d.settings.bcSet||{})[br]?'✓ ມີລະຫັດແລ້ວ':'ຍັງບໍ່ມີລະຫັດ'}</span><input class="fi" data-bc="${esc(br)}" type="text" autocomplete="off" placeholder="ລະຫັດໃໝ່"></label>`).join('')}
   <div id="mbcerr" class="merr"></div><button class="btn pri" data-savebc="1">💾 ບັນທຶກລະຫັດສາຂາ</button></div>
   <div class="card"><div class="hd"><h3>🧱 ຕັ້ງມື້ເລີ່ມນັບໃໝ່</h3></div><div class="mut">ທຸກຄັນຈະເລີ່ມນັບໃໝ່ຈາກວັນທີ່ທີ່ເລືອກ (ໃຊ້ເລກໄມຫຼ້າສຸດຂອງແຕ່ລະຄັນ ໃນ ຫຼື ກ່ອນວັນນັ້ນ). ຖານເກົ່າ ແລະ ການຢືນຢັນເກົ່າຈະຖືກຕັດອອກ. ລົດທີ່ບໍ່ມີເລກໄມຮອດວັນນັ້ນ ຈະໃຊ້ເລກໄມທຳອິດທີ່ມີຫຼັງວັນນັ້ນ (ໃກ້ວັນທີ່ເລືອກທີ່ສຸດ); ຖ້າບໍ່ມີເລກໄມເລີຍ ຈະຂຶ້ນ "ຍັງບໍ່ຕັ້ງຖານ". ໃຊ້ກັບ${ms.br?'ສາຂາ '+esc(bName(ms.br)):'ທຸກສາຂາ'} (ປ່ຽນໄດ້ທີ່ຕົວເລືອກສາຂາດ້ານເທິງ).</div>
-  <div class="mrow"><label class="mlab" id="minitdw">ວັນທີ່ເລີ່ມນັບ<input id="minitd" class="fi" type="date" max="${d.today}" value="${store.get('mstart','2026-09-01')}"></label><label class="mlab">ຊື່ຜູ້ດຳເນີນການ<input id="minitby" class="fi" value="${esc(store.get('mby',''))}"></label></div>
+  <div class="mrow"><label class="mlab" id="minitdw">ວັນທີ່ເລີ່ມນັບ<input id="minitd" class="fi" type="date" max="${d.today}" value="${store.get('mstart','2026-09-01')}"></label></div><div class="mrow"><label class="mlab">ຊື່ຜູ້ດຳເນີນການ<input id="minitby" class="fi" value="${esc(store.get('mby','Admin'))}"></label></div>
   <button class="btn" data-init="1">ຕັ້ງມື້ເລີ່ມນັບໃໝ່ (ທຸກຄັນ)</button> <button class="btn" data-init="missing">ຕັ້ງສະເພາະຄັນທີ່ຍັງບໍ່ມີຖານ</button><div class="mut" style="margin-top:6px">ປຸ່ມທີ 2 ບໍ່ແຕະຄັນທີ່ມີຖານ ຫຼື ການຢືນຢັນຢູ່ແລ້ວ ໃຊ້ເມື່ອມີລົດໃໝ່/ລົດທີ່ເພີ່ງມີເລກໄມ.</div></div></div>`}
 function mRead(){const S=Object.assign({},ms.edit);
   S.tiers=$$('#mset .mtr').map(c=>{const g=k=>c.querySelector('[data-f='+k+']');return{id:c.dataset.id,name:g('name').value,from:g('from').value,to:g('to').value,lead:g('lead').value,on:g('on').checked?1:0,items:g('items').value.split('\n').map(x=>x.trim()).filter(Boolean)}});
@@ -2269,14 +2269,15 @@ function mSaveBc(){
   if(ROLE!=='admin')return;const map={};$$('[data-bc]').forEach(i=>{const v=i.value.trim();if(v)map[i.dataset.bc]=v});
   const er=m=>{const e=$('#mbcerr');if(e)e.textContent=m};if(!Object.keys(map).length){er('ຍັງບໍ່ໄດ້ໃສ່ລະຫັດໃໝ່');return}er('');
   GSR().withSuccessHandler(()=>{toast('✓ ບັນທຶກລະຫັດສາຂາແລ້ວ');ms.edit=null;loadMaint(false,true)}).withFailureHandler(e=>er(e&&e.message?e.message:String(e))).maintSetBranchCodes(map)}
+function mErrT(m){mErr(m);if(m)toast('⚠ '+m)}
 function mInit(onlyMissing){
   if(ROLE!=='admin')return;
-  const by=$('#minitby').value.trim(),sd=$('#minitd').value;if(by.length<2){mErr('ກະລຸນາໃສ່ຊື່ຜູ້ດຳເນີນການ');return}
-  if(!sd||sd>ms.data.today){mErr('ກະລຸນາເລືອກວັນທີ່ເລີ່ມນັບ (ບໍ່ເກີນມື້ນີ້)');return}store.set('mstart',sd);
+  const by=$('#minitby').value.trim(),sd=$('#minitd').value;if(by.length<2){mErrT('ກະລຸນາໃສ່ຊື່ຜູ້ດຳເນີນການ');return}
+  if(!sd||sd>ms.data.today){mErrT('ກະລຸນາເລືອກວັນທີ່ເລີ່ມນັບ (ບໍ່ເກີນມື້ນີ້)');return}store.set('mstart',sd);
   mDlg({title:onlyMissing?'ຕັ້ງຖານສະເພາະຄັນທີ່ຍັງບໍ່ມີ':'⚠ ຕັ້ງມື້ເລີ່ມນັບໃໝ່ (ທຸກຄັນ)',msg:onlyMissing?'ເລີ່ມນັບຈາກ '+sd+' ໃຫ້ '+(ms.br?bName(ms.br):'ທຸກສາຂາ')+'\nຄັນທີ່ມີຖານແລ້ວຈະບໍ່ປ່ຽນ.':'ເລີ່ມນັບໃໝ່ຈາກ '+sd+' ໃຫ້ '+(ms.br?bName(ms.br):'ທຸກສາຂາ')+'\nຖານເກົ່າ ແລະ ການຢືນຢັນບຳລຸງເກົ່າຂອງລົດເຫຼົ່ານີ້ຈະຖືກຕັດອອກ.',ok:onlyMissing?'ຕັ້ງຖານ':'ຕັ້ງມື້ເລີ່ມນັບໃໝ່',danger:!onlyMissing}).then(yes=>{if(!yes)return;
-  store.set('mby',by);mErr('');
+  store.set('mby',by);mErrT('');
   GSR().withSuccessHandler(r=>{toast('✓ ເລີ່ມນັບໃໝ່ '+r.cars+' ຄັນ ('+r.rows+' ແຖວ)'+(r.newCars?' · '+r.newCars+' ຄັນເປັນລົດໃໝ່ (ນັບຈາກ 0)':'')+(r.fallback?' · '+r.fallback+' ຄັນໃຊ້ເລກໄມທຳອິດຫຼັງວັນນັ້ນ':'')+(r.noData?' · '+r.noData+' ຄັນບໍ່ມີເລກໄມເລີຍ':''));if(r.noData||r.fallback||r.newCars)mDlg({title:'ຜົນການຕັ້ງຖານ',info:1,msg:(r.newCars?r.newCars+' ຄັນເປັນລົດໃໝ່ (ເລກໄມທຳອິດ ≤ 3,000 km) ຖານ = 0 km.\n':'')+(r.fallback?r.fallback+' ຄັນບໍ່ມີເລກໄມຮອດ '+sd+' ຈຶ່ງໃຊ້ເລກໄມທຳອິດທີ່ມີຫຼັງວັນນັ້ນຂອງແຕ່ລະຄັນເປັນຖານ.\n':'')+(r.noData?r.noData+' ຄັນບໍ່ມີເລກໄມເລີຍ ຖານເກົ່າຖືກຕັດອອກ ແລະ ຈະຂຶ້ນ "ຍັງບໍ່ຕັ້ງຖານ".':'')});ms.view='alerts';loadMaint(false,true)})
-  .withFailureHandler(e=>mErr(e&&e.message?e.message:String(e))).maintInit('date',ms.br?[ms.br]:[],by,$('#mpin').value,sd,!!onlyMissing)})}
+  .withFailureHandler(e=>mErrT(e&&e.message?e.message:String(e))).maintInit('date',ms.br?[ms.br]:[],by,$('#mpin').value,sd,!!onlyMissing)})}
 // ---- modal ຢືນຢັນ ----
 function mConfirm(pk,tids){
   if(ROLE!=='admin')return;
