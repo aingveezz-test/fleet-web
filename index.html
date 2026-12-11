@@ -434,8 +434,8 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 <div class="content">
 <header>
   <h1>⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ</h1>
-  <span class="live"><i></i><span id="upd">ກຳລັງໂຫຼດ…</span></span>
-  <label><input type="checkbox" id="auto" checked> ອັບເດດເອງທຸກ 5 ນາທີ</label>
+  <span class="live" style="display:none"><i></i><span id="upd">ກຳລັງໂຫຼດ…</span></span>
+  <label style="display:none"><input type="checkbox" id="auto" checked> ອັບເດດເອງທຸກ 5 ນາທີ</label>
   <button class="hb" id="dbell" title="ແຈ້ງເຕືອນເຕັກນິກ / ປະກັນໄພໃກ້ໝົດ"><span>📋</span><b id="dbellN" hidden></b></button><button class="hb" id="bell" title="ແຈ້ງເຕືອນບຳລຸງຮັກສາ (ຕາມເລກໄມ)"><span>🛠️</span><b id="bellN" hidden></b></button>
   <button class="hb" id="lgo" title="ອອກຈາກລະບົບ">🚪</button>
   <button class="hb" id="refresh" title="R = ໂຫຼດ (ໃຊ້ຜົນທີ່ຄິດໄວ້ ຖ້າບໍ່ມີແຖວໃໝ່) · Shift+ກົດ = ອ່ານ Sheet ໃໝ່ທັງໝົດ">⟳ ໂຫຼດໃໝ່</button>
@@ -731,6 +731,20 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
       if (c) {
         const v = vehicle(id, r); v.trips++; v.km += km; if (dist < 0 || dist > CFG.TRIP_KM_FLAG) v.tBad++; bump(v, d, 0, 1); bump(v, d, 1, km);
         const cell = String(r.terrain == null ? '' : r.terrain).trim(), tk = (TERR.indexOf(cell) >= 0 ? cell : (TM[String(r.branch || '').trim()] || '')) || TERR_NONE;
+        const ta = v.tt[tk] = v.tt[tk] || [0, 0]; ta[0]++; ta[1] += km;
+      } else { const q = prev(id); q[0]++; q[1] += km; }
+    }
+    // ຖ້ຽວ + ໄລຍະທາງ ຈາກໜ້າຈອງລົດ (bookings ສະຖານະ ລົດກັບແລ້ວ) — ນັບຄືກັນກັບ trips
+    for (const r of (D.bookings || [])) {
+      if (r.status !== BOOK_DONE) continue;
+      const id = X.keyOf(r.plate || r.pk, ''), d = day_(r.out_date) || day_(r.book_date);
+      if (!id || !d) { skipped.trips++; continue; }
+      const c = inCur(d), p = inPrev(d);
+      if (!c && !p) continue;
+      const dist = Number(r.odo_in) - Number(r.odo_out), km = isFinite(dist) ? dist : 0;
+      if (c) {
+        const v = vehicle(id, r); v.trips++; v.km += km; if (dist < 0 || dist > CFG.TRIP_KM_FLAG) v.tBad++; bump(v, d, 0, 1); bump(v, d, 1, km);
+        const cell = String(r.terrain_act || r.terrain || '').trim(), tk = (TERR.indexOf(cell) >= 0 ? cell : (TM[String(r.branch || '').trim()] || '')) || TERR_NONE;
         const ta = v.tt[tk] = v.tt[tk] || [0, 0]; ta[0]++; ta[1] += km;
       } else { const q = prev(id); q[0]++; q[1] += km; }
     }
@@ -1882,7 +1896,7 @@ function vinfo(pk,idx){
   <div class="card vc"><h3>📉 ມູນຄ່າ ແລະ ຄ່າຫຼຸ້ຍຫ້ຽນ</h3>${row('ມູນຄ່າລົດ',N(r.val,'ກີບ'))}${row('ອາຍຸການນຳໃຊ້',N(r.life,'ວັນ'))}${row('ວັນທີໝົດຫຼຸ້ຍຫ້ຽນ',dfm(r.depEnd))}${row('ຄ່າຫຼຸ້ຍຫ້ຽນ/ວັນ',N(r.depDay!=null?Math.round(r.depDay):null,'ກີບ'))}${row('ອາຍຸການນຳໃຊ້ສະສົມ',N(r.used,'ວັນ'))}${row('ຈຳນວນມື້ທີ່ຍັງບໍ່ໝົດຫຼຸ້ຍຫ້ຽນ',leftB)}${row('ມູນຄ່າຫຼຸ້ຍຫ້ຽນສະສົມ',N(r.accum,'ກີບ'))}${row('ມູນຄ່າຄົງເຫຼືອ',N(r.remain,'ກີບ'))}
     ${pct!=null?`<div class="pbar" title="${fmt(pct,1)}%"><i style="width:${pct}%"></i></div><div class="mut">ຫຼຸ້ຍຫ້ຽນສະສົມ ${fmt(pct,1)}% ຂອງມູນຄ່າລົດ</div>`:''}</div>
   <div class="card vc"><h3>🛡 ປະກັນໄພ</h3>${row('ວົງເງິນຄຸ້ມຄອງປະກັນໄພ',N(r.lim,'ກີບ'))}${row('ປະກັນໄພ',r.ins?esc(r.ins):'–')}${row('ວັນທີຊື້ປະກັນໄພ',dfm(r.insBuy))}${row('ວັນທີໝົດອາຍຸປະກັນໄພ',dfm(r.insExp)+(r.insExpCalc?' <span class="mut">(ຄຳນວນຈາກວັນທີຊື້)</span>':''))}${row('ວັນທີຍັງເຫຼືອຂອງປະກັນໄພ',ib)}${r.insCo||r.insTy?row('ບໍລິສັດ / ປະເພດ',esc((r.insCo+' · '+r.insTy).replace(/^ · | · $/g,''))):''}${r.insPrem!=null?row('ເບ້ຍປະກັນ',N(r.insPrem,'ກີບ')):''}</div>
-  ${r.rem?`<div class="mut">ໝາຍເຫດ: ${esc(r.rem)}</div>`:''}<div class="foot">ຂໍ້ມູນຈາກ sheet "ບັນທຶກປະຫວັດລົດ" ແຖວ ${r.row}. ຕົວເລກຫຼຸ້ຍຫ້ຽນ/ວັນທີຍັງເຫຼືອ ເອົາຕາມ Sheet.</div></aside>`;
+  ${r.rem?`<div class="mut">ໝາຍເຫດ: ${esc(r.rem)}</div>`:''}</aside>`;
 }
 function vnone(pk,tab){st.drawer=null;rs.drawer=null;vi.open=null;$('#dr').hidden=false;$('#dr').innerHTML=`<aside>${vtabs(pk,tab)}<h2>${esc(pk)}</h2><div class="empty">ບໍ່ມີຂໍ້ມູນ${tab==='fuel'?'ນໍ້າມັນ':'ສ້ອມແປງ'}ຂອງລົດຄັນນີ້</div></aside>`}
 function openVehicle(pk,tab){
