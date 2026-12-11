@@ -2527,10 +2527,10 @@ function vfOpen(mode,pk,idx){
    +`<div class="mrow">${I('insBuy','ວັນທີຊື້ປະກັນໄພ',{t:'date'})}${I('insExp','ວັນໝົດອາຍຸປະກັນໄພ',{t:'date'})}</div>`
    +`<div class="mrow">${I('insCo','ບໍລິສັດ',{l:'insCo'})}${I('insTy','ປະເພດປະກັນ',{l:'insTy'})}${I('insPrem','ເບ້ຍປະກັນ (ກີບ)',{t:'number',x:NUM})}</div>`
    +I('lim','ວົງເງິນຄຸ້ມຄອງປະກັນໄພ (ກີບ)',{t:'number',x:NUM})+I('rem','ໝາຍເຫດ')
-   +`<div class="hint">${mode==='new'?'ເພີ່ມແຖວໃໝ່ລົງ Sheet "ບັນທຶກປະຫວັດລົດ" ແລະ "Item car" ໂດຍກົງ — ຖັນທີ່ເປັນສູດ (ຄ່າຫຼຸ້ຍຫ້ຽນ ຯລຯ) ຈະຖືກສຳເນົາຈາກແຖວສຸດທ້າຍ.':'ຂຽນທັບໃນ Sheet ສະເພາະຊ່ອງທີ່ປ່ຽນ. ຊ່ອງທີ່ເປັນສູດໃນ Sheet ຈະບໍ່ຖືກຂຽນທັບ.'}</div>`
+   
    +dl('ty','ty')+dl('bd','bd')+dl('md','md')+dl('st','st')+dl('insCo','insCo')+dl('insTy','insTy');
   $('#amo').hidden=false;
-  $('#amc').innerHTML=`<div class="hd"><h3>${title}</h3><button class="btn" id="amx">✕ ປິດ</button></div>`+body+`<div id="vf-err" class="merr"></div><div class="mca"><button class="btn pri" id="vfs">✔ ບັນທຶກລົງ Sheet</button></div>`;
+  $('#amc').innerHTML=`<div class="hd"><h3>${title}</h3><button class="btn" id="amx">✕ ປິດ</button></div>`+body+`<div id="vf-err" class="merr"></div><div class="mca"><button class="btn pri" id="vfs">✔ ບັນທຶກ</button></div>`;
 }
 function vfSave(){
   if(vf.busy)return;
@@ -2557,11 +2557,29 @@ function vfSave(){
       const sk=r&&r.skipped&&r.skipped.length;toast('✓ '+label+(sk?' · ⚠ ບໍ່ໄດ້ຂຽນ (ເປັນສູດໃນ Sheet): '+r.skipped.join(', '):''));
       if(sk){clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('show'),8000)}
       loadVInfo(err=>{if(err){toast(err);return}if(st.page==='vehicle')vTable();if(mode==='edit'&&vi.open===pk)vinfo(npk,npk===pk?idx:0)},true)})
-    .withFailureHandler(e=>{vf.busy=false;b.disabled=false;b.textContent='✔ ບັນທຶກລົງ Sheet';const m=String(e&&e.message?e.message:e).replace(/^Exception:\s*/,'');er(m+(/not found/i.test(m)&&/vehicle(Add|Update)/.test(m)?' (ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy version ໃໝ່)':''))}))}
+    .withFailureHandler(e=>{vf.busy=false;b.disabled=false;b.textContent='✔ ບັນທຶກ';const m=String(e&&e.message?e.message:e).replace(/^Exception:\s*/,'');er(m+(/not found/i.test(m)&&/vehicle(Add|Update)/.test(m)?' (ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy version ໃໝ່)':''))}))}
 $('#vadd').onclick=()=>vfOpen('new');
 $('#amo').addEventListener('click',e=>{if(e.target.closest('#vfs'))vfSave()});
 // ແກ້: ຊ່ອງວັນທີໃນຟອມ (ເພີ່ມລົດ/ແກ້ໄຂຂໍ້ມູນລົດ) ຄິກແລ້ວບໍ່ເຂົ້າ — ບັງຄັບ focus ແລະເປີດປະຕິທິນເມື່ອຄິກ
 $('#amo').addEventListener('click',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input[type=date]'))return;if(document.activeElement!==t)t.focus();try{if(t.showPicker)t.showPicker()}catch(_){}});
+
+// ===== ຕົວເລກມີຈຸດຂັ້ນຫຼັກພັນໃນທຸກຊ່ອງໃສ່ (1,234,567) — ຄ່າທີ່ code ອ່ານໄດ້ຄືເລກລ້ວນ ບໍ່ມີ comma =====
+(function(){
+  const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  const fm=raw=>{raw=String(raw==null?'':raw);const neg=/^-/.test(raw);raw=raw.replace(/[^\d.]/g,'');const i=raw.indexOf('.');let ip=i<0?raw:raw.slice(0,i),dp=i<0?null:raw.slice(i+1).replace(/\./g,'');ip=ip.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');return(neg?'-':'')+ip+(dp==null?'':'.'+dp)};
+  Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:d.enumerable,
+    get(){const v=d.get.call(this);return this.classList&&this.classList.contains('nf')?v.replace(/,/g,''):v},
+    set(v){d.set.call(this,this.classList&&this.classList.contains('nf')?fm(v):v)}});
+  const skip=e=>{const mx=parseFloat(e.getAttribute('max'));return (isFinite(mx)&&mx<=1000)||e.id==='mgrace'||e.id==='mstale'};
+  const conv=e=>{if(e.type!=='number'||skip(e))return;const init=e.getAttribute('value')||'',dec=/\./.test(e.getAttribute('step')||'')||e.getAttribute('inputmode')==='decimal';
+    e.type='text';e.classList.add('nf');e.setAttribute('inputmode',dec?'decimal':'numeric');e.setAttribute('autocomplete','off');e.value=init};
+  document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('nf'))return;
+    const raw=d.get.call(t),pos=t.selectionStart==null?raw.length:t.selectionStart,keep=raw.slice(0,pos).replace(/[^\d.]/g,'').length,out=fm(raw);
+    if(out!==raw){d.set.call(t,out);let c=0,np=out.length;if(keep===0)np=0;else for(let k=0;k<out.length;k++){if(/[\d.]/.test(out[k]))c++;if(c===keep){np=k+1;break}}try{t.setSelectionRange(np,np)}catch(_){}}},true);
+  const scan=r=>{if(r.nodeType!==1)return;if(r.matches&&r.matches('input[type=number]'))conv(r);r.querySelectorAll&&r.querySelectorAll('input[type=number]').forEach(conv)};
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+  scan(document.documentElement);
+})();
 
 // ================= ຈອງລົດ (ຈອງ / ລົດອອກ / ລົດກັບ) =================
 const isBk=p=>p==='book'||p==='bout'||p==='bin'||p==='bst';
