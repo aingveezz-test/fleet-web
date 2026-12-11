@@ -1610,7 +1610,7 @@ function amDraw(){
      +`<div class="mlab">ແນບໃບບິນ (ຮູບ ຫຼື PDF)<label class="billbox"><input type="file" id="bill-file" accept="image/*,application/pdf" hidden><span>${f.billName?'✅ '+esc(f.billName):'📎 ກົດເພື່ອເລືອກໄຟລ໌ ຫຼື ຮູບພາບ'}</span></label>${f.bill?'<button type="button" class="btn sm" data-billx>ລຶບໄຟລ໌</button>':''}</div>`
      +(isAcc?`<label class="mlab">ພາກສ່ວນຮັບຜິດຊອບ <span class="req">*</span><select id="af-rp" class="fi">${opt('','— ເລືອກ LDB / AGL —',!f.rp)}${ps.map(x=>opt(x,x,x===f.rp)).join('')}</select></label>`:'')
      +`<div class="mrow"><label class="mlab">ສະຖານະ <span class="req">*</span><select id="af-st" class="fi">${sts.map(x=>opt(x,x,x===f.st)).join('')}</select></label>`
-     +`<label class="mlab">ສະຖານທີ່<select id="af-loc" class="fi">${opt('','— ບໍ່ລະບຸ —',!f.loc)}${locs.map(x=>opt(x,x,x===f.loc)).join('')}</select></label></div>`
+     +`<label class="mlab">ສະຖານທີ່<select id="af-loc" class="fi">${opt('','— ບໍ່ລະບຸ —',!f.loc)}${['ສ້ອມແປງພາຍໃນ','ສ້ອມແປງພາຍນອກ'].map(x=>opt(x,x,x===f.loc)).join('')}</select></label></div>`
      +inp('shop','ຊື່ຮ້ານ / ລາຍລະອຽດສະຖານທີ່','text','ບໍ່ບັງຄັບ','maxlength="120"')
      +(prog?`<div class="hint">⏳ ກຳລັງດຳເນີນການ — ຍັງບໍ່ຕ້ອງໃສ່ມູນຄ່າກໍໄດ້. ເມື່ອງານສຳເລັດ ໃຫ້ກົດ <b>✔ ສຳເລັດ</b> ຢູ່ໜ້າ "ການສ້ອມແປງ" ເພື່ອຢືນຢັນ ແລະໃສ່ມູນຄ່າສຸດທ້າຍ.</div>`:'')
      +(both?`<div class="mlab" style="margin-top:12px">ມູນຄ່າແຍກຕາມຝ່າຍ (ກີບ) ${prog?'<span class="mut">ບໍ່ບັງຄັບ</span>':'<span class="req">* ໃສ່ຢ່າງໜ້ອຍ 1 ຝ່າຍ</span>'}</div><div class="mrow">${inp('lb','LDB ຮັບຜິດຊອບ','number','0','min="0"')}${inp('ag','AGL ຮັບຜິດຊອບ','number','0','min="0"')}</div>`
@@ -2641,9 +2641,9 @@ function bForm(){
   ${f.purpose==='ຈຸດປະສົງອື່ນໆ'?`<label class="mlab">ລະບຸຈຸດປະສົງ<input id="bf-pnote" class="fi" maxlength="120" value="${esc(f.pnote)}" placeholder="ອະທິບາຍສັ້ນໆ"></label>`:''}
   <label class="mlab">ສະຖານທີ່ <span class="req">*</span><input id="bf-place" class="fi" maxlength="150" value="${esc(f.place)}" placeholder="ປາຍທາງ / ສະຖານທີ່ໄປ"></label>
   <label class="mlab">ຈຳນວນຜູ້ໂດຍສານ <span class="req">*</span><input id="bf-pax" class="fi" type="number" min="1" max="100" inputmode="numeric" value="${esc(f.pax)}" placeholder="ຈຳນວນຄົນ"></label>
-  <div class="mlab" style="margin-top:12px">ພູມສັນຖານ <span class="req">* ບັງຄັບເລືອກ</span></div>
+  <div class="mlab" style="margin-top:12px">ພູມສັນຖານ <span class="req">*</span></div>
   <div class="seg" id="bf-terr">${['ພູພຽງ','ທົ່ງພຽງ','ປະສົມ'].map(x=>`<button type="button" data-bt="${x}" class="${f.terr===x?'on':''}">${TI[x]}${x}</button>`).join('')}</div>
-  <div class="mlab" style="margin-top:12px">ສະຖານະຜູ້ຂັບຂີ່ <span class="req">* ບັງຄັບເລືອກ</span></div>
+  <div class="mlab" style="margin-top:12px">ສະຖານະຜູ້ຂັບຂີ່ <span class="req">*</span></div>
   <div class="seg" id="bf-mode">${['ຂັບເອງ','ໂຊເຟີ້'].map(x=>`<button type="button" data-bm="${x}" class="${f.mode===x?'on':''}">${x==='ຂັບເອງ'?'🙋 ':'🧑‍✈️ '}${x}</button>`).join('')}</div>
   ${isCh?(dl.length?`<label class="mlab" style="margin-top:12px">ຊື່ໂຊເຟີ <span class="req">*</span><select id="bf-drv" class="fi">${opt('','— ເລືອກຊື່ໂຊເຟີ —',!f.drv)}${dl.map(x=>opt(x.n,x.n,x.n===f.drv)).join('')}</select></label>`:`<label class="mlab" style="margin-top:12px">ຊື່ໂຊເຟີ <span class="req">*</span><input id="bf-drv" class="fi" maxlength="60" value="${esc(f.drv)}" placeholder="ຍັງບໍ່ມີລາຍຊື່ໂຊເຟີໃນ Sheet — ພິມຊື່ເອງ"></label>`):''}
   ${f.mode==='ຂັບເອງ'?`<label class="mlab" style="margin-top:12px">ຊື່ຜູ້ຂັບ <span class="mut">(ບໍ່ບັງຄັບ — ຂຽນ ຫຼື ປ່ອຍວ່າງກໍໄດ້)</span><input id="bf-drv" class="fi" maxlength="60" value="${esc(f.drv)}" placeholder="ພິມຊື່ຜູ້ຂັບ (ຖ້າຕ້ອງການ)"></label>`:''}
@@ -2665,7 +2665,7 @@ const bTop=r=>`<div class="mch"><b>${esc(r.pl)}</b>${bBadge(r.st)}</div><div cla
 function bCards(list,kind){
   if(!list.length)return`<div class="card empty">${kind==='out'?'ບໍ່ມີການຈອງທີ່ລໍຖ້າລົດອອກ':'ບໍ່ມີລົດທີ່ອອກຢູ່ (ລໍຖ້າລົດກັບ)'}</div>`;
   const now=bk.data.now,lo=bk.data.lastOdo,isOut=kind==='out';
-  return`<div class="mgrid">${list.map(r=>{const dr=bk.dr[r.id]||{},t=dr.t||now,o=dr.o!=null?dr.o:'',
+  return`<div class="mgrid">${list.map(r=>{const dr=bk.dr[r.id]||{},t=dr.t||now,o=dr.o!=null?dr.o:(isOut&&lo&&lo[r.pk]?lo[r.pk]:''),
     hint=isOut?(lo[r.pk]?'ເລກໄມກັບຄັ້ງຫຼ້າສຸດຂອງລົດຄັນນີ້: '+fmt(lo[r.pk])+' km':''):'ອອກເວລາ '+esc(r.ao)+' · ເລກໄມຕອນອອກ '+fmt(r.oo)+' km';
     return`<div class="card mc ${isOut?'a':'o'}" data-bid="${esc(r.id)}">${bTop(r)}
     <label class="mlab">${isOut?'ວັນທີອອກ':'ວັນທີກັບ'}<input class="fi" type="date" data-f="dt" max="${esc(bk.data.today)}"${!isOut&&r.aod?` min="${esc(r.aod)}"`:''} value="${esc(dr.dt||bk.data.today)}"></label>
