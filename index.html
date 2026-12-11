@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#2fa4e7">
 <title>ລະບົບຄຸ້ມຄອງພາຫະນະ</title>
@@ -537,70 +536,835 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 <div id="tp" hidden><b>ຊຸດສີ</b><button data-ac="sea" style="background:linear-gradient(160deg,#0a3b52,#1aa6d8 60%,#8cc7e4)" title="ກະຈົກທະເລ"></button><button data-ac="mint" style="background:linear-gradient(160deg,#04211a,#10b981 60%,#8fd9bd)" title="ມິ້ນ"></button><button data-ac="sunset" style="background:linear-gradient(160deg,#2a0f0a,#f97316 60%,#f7b996)" title="ຕາເວັນຕົກ"></button><button data-ac="lilac" style="background:linear-gradient(160deg,#14082b,#8b5cf6 60%,#c0a9ef)" title="ມ່ວງລາເວນເດີ"></button><button data-ac="rose" style="background:linear-gradient(160deg,#2a0818,#ec4899 60%,#f5a8c6)" title="ກຸຫຼາບ"></button></div>
 <div id="toast"></div>
 
-<script src="supabase.min.js"></script>
 <script>
-(function(){
-// ===== Supabase data layer (ແທນ google.script.run ຂອງ Apps Script) =====
-const SB_URL='https://smeqydmxluniegctzqdy.supabase.co';
-const SB_KEY='sb_publishable_mZOWWSpgHE8DCZXzf4Ef4g_q7WpgHG7';   // ຫ້າມໃຊ້ secret key
-const db=supabase.createClient(SB_URL,SB_KEY);
-const LIM={'default':[1,40],'ລົດຈັກ':[5,100]},FLG={priceMin:10000,priceMax:100000,fillL:150,tripKm:1000},TNONE='ບໍ່ລະບຸ';
-const rd=(n,d)=>{const p=Math.pow(10,d||0);return Math.round(n*p)/p};
-async function all(t,sel,f){let o=0,r=[];for(;;){let q=db.from(t).select(sel).order('id').range(o,o+999);if(f)q=f(q);const{data,error}=await q;if(error)throw error;r=r.concat(data);if(data.length<1000)return r;o+=1000}}
-let _c=null,_ct=0;
-async function cars(){if(_c&&Date.now()-_ct<30000)return _c;const rows=await all('vehicles','*');const byId={},byPk={};rows.forEach(v=>{v.pk=String(v.plate||'').replace(/[\s\u200b]+/g,'');byId[v.id]=v;byPk[v.pk]=v});_c={rows,byId,byPk};_ct=Date.now();return _c}
-const day=d=>d?String(d).slice(0,10):'';
-const API={
-async carsMeta(){const C=await cars(),b={};C.rows.forEach(v=>{if(v.branch&&v.plate)b[v.branch]=1});const ord=x=>{const m=/^\s*(\d+)/.exec(x||'');return m?+m[1]:999},cmp=(a,c)=>ord(a)-ord(c)||String(a).localeCompare(c);
- const ri=await all('repair_items','category,item'),items={};ri.forEach(r=>{(items[r.category]=items[r.category]||[]).push(r.item)});
- return{role:ROLE,today:new Date().toISOString().slice(0,10),branches:Object.keys(b).sort(cmp),cars:C.rows.filter(v=>v.branch&&v.plate).map(v=>({pk:v.pk,pl:v.plate,md:v.model,ty:v.type,br:v.branch})).sort((a,c)=>cmp(a.br,c.br)||a.pl.localeCompare(c.pl)),cats:['ບໍາລຸງຮັກສາ','ປ່ຽນອາໄຫລ່','ສ້ອມແປງທົ່ວໄປ','ອຸບັດຕິເຫດ','ອື່ນໆ'],ftypes:['ກາຊວນ','ແອັດຊັງ'],items,depts:[],parties:['LDB','AGL','LDB ແລະ AGL'],acc:'ອຸບັດຕິເຫດ'}},
-async getDashboard(from,to,pFrom,pTo){
- const C=await cars(),V={},P={},skipped={trips:0,fuel:0,idMismatch:0},old=from.slice(0,4)<'2000';
- const span=(Date.parse(old?'2026-12-31':to)-Date.parse(old?'2026-01-01':from))/864e5,bk=old?'month':span<=62?'day':span<=200?'week':'month';
- const key=d=>{if(bk==='day')return d;if(bk==='month')return d.slice(0,7);const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)};
- const TM={};(await all('branch_terrain','branch,terrain').catch(()=>[])).forEach(r=>TM[r.branch]=r.terrain);
- const mk=v=>({id:v.pk,code:v.code||'',plate:v.plate,model:v.model||'',type:v.type||'',branch:v.branch||'',trips:0,km:0,liters:0,cost:0,effL:0,effCost:0,effKm:0,fills:0,ints:0,odd:0,pBad:0,lBad:0,tBad:0,calc:0,s:{},tr:{},tt:{},std:null});
- C.rows.forEach(v=>{V[v.pk]=mk(v)});
- const inC=d=>d>=from&&d<=to,inP=d=>pFrom&&d>=pFrom&&d<=pTo,bump=(v,d,i,x)=>{const k=key(d);(v.s[k]=v.s[k]||[0,0,0,0])[i]+=x},prev=id=>(P[id]=P[id]||[0,0,0,0,0,0]);
- const lo=pFrom&&pFrom<from?pFrom:from;
- const tr=await all('bookings','vehicle_id,book_date,out_date,odo_out,odo_in,terrain,terrain_actual',q=>q.eq('status','ລົດກັບແລ້ວ').gte('book_date',lo).lte('book_date',to));
- for(const r of tr){const v0=C.byId[r.vehicle_id];if(!v0){skipped.trips++;continue}const d=day(r.book_date),c=inC(d),p=inP(d);if(!c&&!p)continue;const dist=Number(r.odo_in)-Number(r.odo_out),km=isFinite(dist)?dist:0;
-  if(c){const v=V[v0.pk];v.trips++;v.km+=km;if(dist<0||dist>FLG.tripKm)v.tBad++;bump(v,d,0,1);bump(v,d,1,km);const tk=r.terrain_actual||r.terrain||TM[v0.branch]||TNONE,a=v.tt[tk]=v.tt[tk]||[0,0];a[0]++;a[1]+=km}else{const q=prev(v0.pk);q[0]++;q[1]+=km}}
- const fl=(await all('fuel_logs','vehicle_id,fill_date,liters,cost,odometer')).map(r=>{const v=C.byId[r.vehicle_id];return v?{id:v.pk,type:v.type||'',d:day(r.fill_date),L:Number(r.liters),cost:Number(r.cost)||0,odo:r.odometer==null?NaN:Number(r.odometer)}:null}).filter(Boolean).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:a.d<b.d?-1:a.d>b.d?1:a.odo-b.odo);
- annotate(fl);const KC={};
- for(const f of fl){if(f.st==='ok'&&f.effL>0){const q=Math.round(f.dist/f.effL*10)/10,k=KC[f.id]=KC[f.id]||{n:0,m:{}};k.n++;k.m[q]=(k.m[q]||0)+1}
-  const c=inC(f.d),p=inP(f.d);
-  if(c){const v=V[f.id];if(f.L>FLG.fillL)v.lBad++;if(f.L>0&&(f.cost<=0||f.cost/f.L<FLG.priceMin||f.cost/f.L>FLG.priceMax))v.pBad++;v.liters+=f.L;v.cost+=f.cost;v.fills++;bump(v,f.d,2,f.L);bump(v,f.d,3,f.cost);
-   if(f.st==='ok'){v.effL+=f.effL;v.effCost+=f.effC;v.effKm+=f.dist;v.ints++;if(f.flag)v.odd++;const tk=TM[v.branch]||TNONE,a=v.tr[tk]=v.tr[tk]||[0,0,0,0];a[0]++;a[1]+=f.effL;a[2]+=f.dist;a[3]+=f.effC}}
-  else if(p){const q=prev(f.id);q[2]+=f.L;q[3]+=f.cost;if(f.st==='ok'){q[4]+=f.effL;q[5]+=f.dist}}}
- Object.keys(KC).forEach(id=>{const k=KC[id],top=Math.max(...Object.values(k.m));if(V[id])V[id].calc=(k.n>=8&&top/k.n>=0.6)?1:0});
- const list=Object.values(V).map(v=>{v.km=Math.round(v.km);v.liters=rd(v.liters,1);v.cost=Math.round(v.cost);v.effL=rd(v.effL,1);v.effCost=Math.round(v.effCost);v.effKm=Math.round(v.effKm);
-  Object.keys(v.s).forEach(x=>{v.s[x]=v.s[x].map(n=>rd(n,1))});Object.keys(v.tr).forEach(x=>{const a=v.tr[x];v.tr[x]=[a[0],rd(a[1],1),Math.round(a[2]),Math.round(a[3])]});Object.keys(v.tt).forEach(x=>{const a=v.tt[x];v.tt[x]=[a[0],Math.round(a[1])]});return v});
- return{ver:'supabase-1',limits:LIM,flags:FLG,sheetName:'Supabase',from,to,bucket:bk,hasPrev:!!pFrom,prev:P,updated:new Date().toLocaleString('en-GB'),hasStd:false,skipped,tm:{},vehicles:list}},
-async getFills(id){const C=await cars(),v=C.byPk[id];if(!v)return[];
- const fl=(await all('fuel_logs','*',q=>q.eq('vehicle_id',v.id))).map(r=>({id:v.pk,type:v.type||'',d:day(r.fill_date),L:Number(r.liters),cost:Number(r.cost)||0,odo:r.odometer==null?NaN:Number(r.odometer),dp:r.dept||''})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.odo-b.odo);annotate(fl);
- return fl.map(f=>{const k=f.st==='ok'&&f.effL>0?f.dist/f.effL:null;return{d:f.d,odo:isFinite(f.odo)?f.odo:null,dist:f.dist,L:rd(f.L,2),effL:rd(f.effL,2),code:v.code||'',flag:f.flag,cost:Math.round(f.cost),kml:k==null?null:rd(k,2),l100:k?rd(100/k,2):null,st:f.st,dp:f.dp}})},
-async getRepairs(){const C=await cars(),norm=s=>String(s||'').replace(/\u0EB3/g,'\u0ECD\u0EB2').replace(/\u0EAB\u0EBC/g,'\u0EAB\u0EA5').replace(/\s+/g,''),cnt={};
- const rows=(await all('repairs','*')).map(r=>{const v=C.byId[r.vehicle_id];if(!v)return null;const c=norm(r.category),st=String(r.status||'').trim(),g=+r.cost_general||0,p=+r.cost_parts||0,m=+r.cost_maint||0,l=+r.cost_labor||0;let t=+r.total||0;if(!t)t=g+p+m+l;
-  return{row:r.id,d:day(r.repair_date),pk:v.pk,pl:v.plate,id:v.code||'',br:v.branch||'',ty:v.type||'',md:v.model||'',ci:c.includes('ອຸບັດ')?4:c.includes('ລຸງ')?0:c.includes('ອາໄຫ')?1:c.includes('ທົ່ວໄປ')?2:3,it:r.item||'',ct:r.content||'',st,ok:norm(st).includes('ເລັດ')?1:0,loc:r.shop_type||'',shop:r.shop_detail||'',g,p,m,l,t,odo:+r.odometer||0,rid:'',rp:r.responsible||'',lb:+r.amount_ldb||0,ag:+r.amount_agl||0,dn:day(r.done_date),dp:r.dept||'',bill:0,nf:0,idm:0,dup:0}}).filter(Boolean);
- rows.forEach(r=>{const k=r.pk+'|'+r.d+'|'+r.t;cnt[k]=(cnt[k]||0)+1});rows.forEach(r=>{r.dup=cnt[r.pk+'|'+r.d+'|'+r.t]>1?1:0});
- return{ver:'supabase-1',sheetName:'Supabase',updated:new Date().toLocaleString('en-GB'),skipped:0,rows}},
-async getVehicleInfo(){const C=await cars(),now=Date.now();
- return{ver:'supabase-1',sheetName:'Supabase',updated:new Date().toLocaleString('en-GB'),rows:C.rows.map(v=>{const n=x=>x==null||x===''?null:Number(x),st=day(v.start_date),ex=day(v.ins_exp),used=st?Math.floor((now-Date.parse(st))/864e5):null,life=n(v.life_years);
-  return{row:v.id,pk:v.pk,pl:v.plate,id:v.code||'',ty:v.type||'',bd:v.brand||'',md:v.model||'',en:v.engine||'',ch:v.chassis||'',cc:n(v.cc),co:v.color||'',insp:day(v.inspect_date),val:n(v.value),st:v.status||'',brn:v.branch||'',unit:v.unit||'',lim:n(v.credit_limit),start:st,life,depEnd:'',depDay:null,used,left:(used!=null&&life)?Math.max(0,Math.round(life*365.25-used)):'',accum:null,remain:null,ins:v.insurance||'',insBuy:day(v.ins_buy),insExp:ex,insExpCalc:0,insLeft:ex?Math.ceil((Date.parse(ex)-now)/864e5):null,insCo:v.ins_company||'',insTy:v.ins_type||'',insPrem:n(v.ins_premium),rem:v.remark||''}})}},
-async fuelAdd(p){const C=await cars(),v=C.byPk[p.pk];if(!v)throw new Error('ກະລຸນາເລືອກລົດ');if(!(+p.liters>0))throw new Error('ກະລຸນາໃສ່ຈຳນວນລິດ');if(!(+p.odo>0))throw new Error('ກະລຸນາໃສ່ເລກໄມ (km)');if(!p.date)throw new Error('ກະລຸນາເລືອກວັນທີ');
- const{error}=await db.from('fuel_logs').insert({vehicle_id:v.id,fill_date:p.date,liters:+p.liters,cost:+p.cost||0,odometer:+p.odo,fuel_type:p.ft||null,dept:p.dp||null});if(error)throw new Error(error.message);return{ok:1}}
-};
-function annotate(fills){let pid=null,base=null,pL=0,pC=0;for(const f of fills){if(f.id!==pid){pid=f.id;base=null;pL=0;pC=0}f.st='';f.flag='';f.dist=0;f.effL=0;f.effC=0;
- if(!(isFinite(f.odo)&&f.odo>0)){f.st='noOdo';if(base!==null){pL+=f.L;pC+=f.cost}continue}
- if(base===null){base=f.odo;f.st='first';continue}
- f.dist=f.odo-base;f.effL=pL+f.L;f.effC=pC+f.cost;f.st='ok';const k=f.dist/f.effL,l=LIM[f.type]||LIM['default'];if(f.dist<=0)f.flag='low';else if(!(k>=l[0]&&k<=l[1]))f.flag='out';base=f.odo;pL=0;pC=0}}
-const NA=()=>{throw new Error('ຟັງຊັນນີ້ຍັງບໍ່ເປີດໃຊ້ໃນລະບົບໃໝ່ (ກຳລັງພັດທະນາ)')};
-window.google={script:{run:(function mk(ok,fail){const o={withSuccessHandler:f=>mk(f,fail),withFailureHandler:f=>mk(ok,f),withUserObject:()=>mk(ok,fail)};
- return new Proxy(o,{get:(t,k)=>k in t?t[k]:(...a)=>{Promise.resolve().then(()=>(API[k]||NA)(...a)).then(r=>{ok&&ok(r)}).catch(e=>{const m=(e&&e.message)||String(e);if(fail)fail({message:m});else console.error(e)})}})})()}};
+/* ===== ຊັ້ນເຊື່ອມ Supabase — ແທນ google.script.run (ພອດຈາກ Code.gs) ===== */
+(function () {
+  const SB_URL = 'https://smeqydmxluniegctzqdy.supabase.co';
+  const SB_KEY = 'sb_publishable_mZOWWSpgHE8DCZXzf4Ef4g_q7WpgHG7';   // publishable key (ບໍ່ແມ່ນ service_role)
 
+  // ---------- RPC (fetch ຕົງໆ ບໍ່ຕ້ອງໃຊ້ library) ----------
+  async function rpc(fn, args) {
+    let r;
+    try {
+      r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify(args || {})
+      });
+    } catch (e) { throw new Error('ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)'); }
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+    if (!r.ok) {
+      let m = (j && (j.message || j.hint || j.details)) || t || ('HTTP ' + r.status);
+      if (j && (j.code === 'PGRST202' || /Could not find the function/i.test(m))) m = 'ຍັງບໍ່ໄດ້ແລ່ນ 02_data_and_auth.sql ໃນ Supabase (' + fn + ' ບໍ່ມີ)';
+      throw new Error(String(m));
+    }
+    return j;
+  }
 
-window.db=db;
+  // ---------- ອ່ານ table (ແບ່ງໜ້າ + ເກັບໄວ້ 2 ນາທີ) ----------
+  const DB = {}, TTL = 120000, PAGE = 20000;
+  function rows(tok, tbl, force) {
+    const c = DB[tbl];
+    if (c && !force && Date.now() - c.t < TTL) return c.p;
+    const p = (async () => {
+      const out = []; let off = 0;
+      for (;;) {
+        const a = await rpc('app_rows', { p_token: tok, p_tbl: tbl, p_off: off, p_lim: PAGE });
+        for (const x of a) out.push(x);
+        if (a.length < PAGE) break; off += PAGE;
+      }
+      return out;
+    })();
+    DB[tbl] = { t: Date.now(), p };
+    p.catch(() => { if (DB[tbl] && DB[tbl].p === p) delete DB[tbl]; });
+    return p;
+  }
+  async function load(tok, names, force) {
+    const rs = await Promise.all(names.map(n => rows(tok, n, force)));
+    const D = {}; names.forEach((n, i) => { D[n] = rs[i]; }); return D;
+  }
+  function bust() { Object.keys(DB).forEach(k => delete DB[k]); }
+
+  // ---------- ຕົວຊ່ວຍ ----------
+  const CFG = {
+    TRIP_KM_FLAG: 1000, FLAG_FILL_L: 150, PRICE_LIMITS: [10000, 100000],
+    KML_LIMITS: { 'default': [1, 40], 'ລົດຈັກ': [5, 100] }, CALC_MIN: 8, CALC_SHARE: 0.6, STD_KML: {}
+  };
+  const CODE_VER = 'sb-2026-12-10-s2';
+  const TERR = ['ພູພຽງ', 'ທົ່ງພຽງ', 'ປະສົມ'], TERR_NONE = 'ບໍ່ລະບຸ';
+  const TERR_RULES = [
+    [['ຜົ້ງສາລີ', 'ຫຼວງນ້ຳທາ', 'ຫລວງນ້ຳທາ', 'ບໍ່ແກ້ວ', 'ອຸດົມໄຊ', 'ຫຼວງພະບາງ', 'ຫລວງພະບາງ', 'ໄຊຍະບູລີ', 'ຫົວພັນ', 'ຊຽງຂວາງ', 'ໄຊສົມບູນ', 'ເຊກອງ', 'ອັດຕະປື'], 'ພູພຽງ'],
+    [['ສຳນັກງານໃຫຍ່', 'ນະຄອນຫຼວງ', 'ນະຄອນຫລວງ', 'ສະຫວັນນະເຂດ'], 'ທົ່ງພຽງ'],
+    [['ແຂວງວຽງຈັນ', 'ບໍລິຄຳໄຊ', 'ຄຳມ່ວນ', 'ສາລະວັນ', 'ຈຳປາສັກ'], 'ປະສົມ']
+  ];
+  const BOOK_DONE = 'ລົດກັບແລ້ວ';
+  const pkOf = p => String(p || '').replace(/\s+/g, '');
+  const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+  const round_ = (n, d) => { const p = Math.pow(10, d); return Math.round(n * p) / p; };
+  const p2 = n => String(n).padStart(2, '0');
+  function day_(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    return m ? m[3] + '-' + p2(m[2]) + '-' + p2(m[1]) : null;
+  }
+  const nowStr = () => { const d = new Date(); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); };
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+  function bucketOf_(from, to) { const span = (Date.parse(to) - Date.parse(from)) / 864e5; return span <= 62 ? 'day' : span <= 200 ? 'week' : 'month'; }
+  const BKW = {};
+  function bkey_(d, bucket) {
+    if (bucket === 'day') return d;
+    if (bucket === 'month') return d.slice(0, 7);
+    let r = BKW[d]; if (r) return r;
+    const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
+    return (BKW[d] = t.toISOString().slice(0, 10));
+  }
+
+  // ctx_: ລວມຂໍ້ມູນຕາມ "ທະບຽນ" (ລົດຈິງ)
+  function ctx(vehicles) {
+    const cars = {}, byPlate = {};
+    vehicles.forEach(v => {
+      const id = String(v.code || '').trim(); if (!id) return;
+      cars[id] = { type: String(v.type || ''), model: String(v.model || ''), plate: String(v.plate || ''), branch: String(v.branch || '') };
+    });
+    Object.keys(cars).forEach(id => {
+      const k = pkOf(cars[id].plate); if (!k) return;
+      if (!byPlate[k]) byPlate[k] = Object.assign({}, cars[id], { code: id, ids: [id] });
+      else { byPlate[k].ids.push(id); byPlate[k].code += ', ' + id; }
+    });
+    const keyOf = (plate, code) => pkOf(plate) || pkOf((cars[code] || {}).plate) || code;
+    const mismatch = (key, code) => !!(code && byPlate[key] && byPlate[key].ids.indexOf(code) < 0);
+    return { cars, byPlate, keyOf, mismatch };
+  }
+
+  // ---------- ພູມສັນຖານ ----------
+  function terrDefault(br) {
+    const s = String(br || '');
+    for (const rule of TERR_RULES) if (rule[0].some(k => s.indexOf(k) >= 0)) return rule[1];
+    return TERR[2];
+  }
+  function terrMap(X, D) {
+    const map = {};
+    (D.branch_terrain || []).forEach(r => { const b = String(r.branch || '').trim(), t = String(r.terrain || '').trim(); if (b && TERR.indexOf(t) >= 0) map[b] = t; });
+    const brs = {};
+    Object.keys(X.byPlate).forEach(k => { const b = String(X.byPlate[k].branch || '').trim(); if (b) brs[b] = 1; });
+    (D.trips || []).forEach(r => { const b = String(r.branch || '').trim(); if (b) brs[b] = 1; });
+    Object.keys(brs).forEach(b => { if (!(b in map)) map[b] = terrDefault(b); });
+    return map;
+  }
+  function terrSplit(trips, lo, hi) {
+    if (!trips || !(hi > lo)) return null;
+    const s = { pl: 0, pn: 0, mx: 0 }; let tot = 0;
+    trips.forEach(t => { const o = Math.min(hi, t.b) - Math.max(lo, t.a); if (o > 0) { tot += o; s[t.k] += o; } });
+    if (!(tot > 0)) return null;
+    const out = {}; if (s.pl > 0) out[TERR[0]] = s.pl / tot; if (s.pn > 0) out[TERR[1]] = s.pn / tot; if (s.mx > 0) out[TERR[2]] = s.mx / tot;
+    return out;
+  }
+  function bookTrips(D, X, TM) {
+    const out = {}, seen = {}, kOf = t => t === TERR[0] ? 'pl' : t === TERR[1] ? 'pn' : 'mx';
+    const add = (pk, a, b, t) => {
+      if (!pk || !(a > 0) || !(b > a) || TERR.indexOf(t) < 0) return;
+      const key = pk + '|' + a + '|' + b; if (seen[key]) return; seen[key] = 1;
+      (out[pk] = out[pk] || []).push({ a, b, k: kOf(t) });
+    };
+    (D.bookings || []).forEach(r => { if (r.status === BOOK_DONE) add(String(r.pk || ''), Number(r.odo_out), Number(r.odo_in), String(r.terrain_act || r.terrain || '').trim()); });
+    (D.trips || []).forEach(r => {
+      let t = String(r.terrain == null ? '' : r.terrain).trim();
+      if (!t) t = TM[String(r.branch || '').trim()] || '';
+      if (!t) return;
+      add(X.keyOf(r.plate, String(r.code || '').trim()), Number(r.odo_out), Number(r.odo_in), t);
+    });
+    return out;
+  }
+
+  // ---------- ນໍ້າມັນ ----------
+  function readFuel(D, skipped, X) {
+    const out = [];
+    for (const r of (D.fills || [])) {
+      const code = String(r.code || '').trim(), id = X.keyOf(r.plate, code), d = day_(r.fill_date), L = Number(r.liters);
+      if (!id || !d || !isFinite(L)) { if (skipped) skipped.fuel++; continue; }
+      if (skipped && X.mismatch(id, code)) skipped.idMismatch++;
+      out.push({ id, code, type: String(r.type || ''), d, L, cost: Number(r.cost) || 0, odo: Number(r.odo), row: { plate: r.plate, model: r.model, type: r.type, branch: r.branch, _dp: r.dept || '' } });
+    }
+    out.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : a.d < b.d ? -1 : a.d > b.d ? 1 : a.odo - b.odo);
+    return out;
+  }
+  function annotate(fills) {
+    let pid = null, base = null, pL = 0, pC = 0;
+    for (const f of fills) {
+      if (f.id !== pid) { pid = f.id; base = null; pL = 0; pC = 0; }
+      f.st = ''; f.flag = ''; f.dist = 0; f.effL = 0; f.effC = 0;
+      if (!(isFinite(f.odo) && f.odo > 0)) { f.st = 'noOdo'; if (base !== null) { pL += f.L; pC += f.cost; } continue; }
+      if (base === null) { base = f.odo; f.st = 'first'; continue; }
+      f.dist = f.odo - base; f.effL = pL + f.L; f.effC = pC + f.cost; f.st = 'ok';
+      const kml = f.dist / f.effL, lim = CFG.KML_LIMITS[f.type] || CFG.KML_LIMITS['default'];
+      if (f.dist <= 0) f.flag = 'low'; else if (!(kml >= lim[0] && kml <= lim[1])) f.flag = 'out';
+      base = f.odo; pL = 0; pC = 0;
+    }
+  }
+
+  // ---------- getDashboard (build_) ----------
+  function build(D, from, to, pFrom, pTo) {
+    const tm = {}; let tt = Date.now(); const lap = n => { const x = Date.now(); tm[n] = x - tt; tt = x; };
+    const X = ctx(D.vehicles || []), byPlate = X.byPlate; lap('cars');
+    const bucket = bucketOf_(from.slice(0, 4) < '2000' ? '2026-01-01' : from, to > '2100' ? '2026-12-31' : to);
+    const bk = from.slice(0, 4) < '2000' ? 'month' : bucket;
+    const V = {}, P = {}, skipped = { trips: 0, fuel: 0, idMismatch: 0 };
+    const mk = (id, c, row) => ({
+      id, code: c.code || '', plate: c.plate || (row ? String(row.plate || '') : ''), model: c.model || (row ? String(row.model || '') : ''),
+      type: c.type || (row ? String(row.type || '') : ''), branch: c.branch || (row ? String(row.branch || '') : ''),
+      trips: 0, km: 0, liters: 0, cost: 0, effL: 0, effCost: 0, effKm: 0, fills: 0, ints: 0, odd: 0, pBad: 0, lBad: 0, tBad: 0, calc: 0, s: {}, tr: {}, tt: {}
+    });
+    Object.keys(byPlate).forEach(k => { V[k] = mk(k, byPlate[k]); V[k].std = CFG.STD_KML[V[k].model] || null; });
+    const vehicle = (k, row) => (V[k] = V[k] || Object.assign(mk(k, byPlate[k] || {}, row), { std: null }));
+    const prev = id => (P[id] = P[id] || [0, 0, 0, 0, 0, 0]);
+    const inCur = d => d >= from && d <= to, inPrev = d => pFrom && d >= pFrom && d <= pTo;
+    const bump = (v, d, i, x) => { const k = bkey_(d, bk); (v.s[k] = v.s[k] || [0, 0, 0, 0])[i] += x; };
+    const TM = terrMap(X, D);
+
+    for (const r of (D.trips || [])) {
+      const code = String(r.code || '').trim(), id = X.keyOf(r.plate, code), d = day_(r.depart_date);
+      if (!id || !d) { skipped.trips++; continue; }
+      if (X.mismatch(id, code)) skipped.idMismatch++;
+      const c = inCur(d), p = inPrev(d);
+      if (!c && !p) continue;
+      const dist = Number(r.odo_in) - Number(r.odo_out), km = isFinite(dist) ? dist : 0;
+      if (c) {
+        const v = vehicle(id, r); v.trips++; v.km += km; if (dist < 0 || dist > CFG.TRIP_KM_FLAG) v.tBad++; bump(v, d, 0, 1); bump(v, d, 1, km);
+        const cell = String(r.terrain == null ? '' : r.terrain).trim(), tk = (TERR.indexOf(cell) >= 0 ? cell : (TM[String(r.branch || '').trim()] || '')) || TERR_NONE;
+        const ta = v.tt[tk] = v.tt[tk] || [0, 0]; ta[0]++; ta[1] += km;
+      } else { const q = prev(id); q[0]++; q[1] += km; }
+    }
+    lap('trips');
+
+    const fuel = readFuel(D, skipped, X);
+    annotate(fuel); lap('fuelRead');
+    const KC = {}, BT = bookTrips(D, X, TM);
+    for (const f of fuel) {
+      if (f.st === 'ok' && f.effL > 0) { const q = Math.round(f.dist / f.effL * 10) / 10, k = KC[f.id] = KC[f.id] || { n: 0, m: {} }; k.n++; k.m[q] = (k.m[q] || 0) + 1; }
+      const c = inCur(f.d), p = inPrev(f.d);
+      if (c) {
+        const v = vehicle(f.id, f.row);
+        if (f.L > CFG.FLAG_FILL_L) v.lBad++;
+        if (f.L > 0 && (f.cost <= 0 || f.cost / f.L < CFG.PRICE_LIMITS[0] || f.cost / f.L > CFG.PRICE_LIMITS[1])) v.pBad++;
+        v.liters += f.L; v.cost += f.cost; v.fills++; bump(v, f.d, 2, f.L); bump(v, f.d, 3, f.cost);
+        if (f.st === 'ok') {
+          v.effL += f.effL; v.effCost += f.effC; v.effKm += f.dist; v.ints++; if (f.flag) v.odd++;
+          const sp = terrSplit(BT[f.id], f.odo - f.dist, f.odo) || {}, ks = Object.keys(sp); if (!ks.length) sp[TERR_NONE] = 1;
+          Object.keys(sp).forEach(tk => { const w = sp[tk], a = v.tr[tk] = v.tr[tk] || [0, 0, 0, 0]; a[0] += w; a[1] += f.effL * w; a[2] += f.dist * w; a[3] += f.effC * w; });
+        }
+      } else if (p) {
+        const q = prev(f.id); q[2] += f.L; q[3] += f.cost;
+        if (f.st === 'ok') { q[4] += f.effL; q[5] += f.dist; }
+      }
+    }
+    Object.keys(KC).forEach(id => {
+      if (!V[id]) return;
+      const k = KC[id], top = Math.max.apply(null, Object.keys(k.m).map(x => k.m[x]));
+      V[id].calc = (k.n >= CFG.CALC_MIN && top / k.n >= CFG.CALC_SHARE) ? 1 : 0;
+    });
+    lap('fuelCalc');
+    const list = Object.keys(V).map(k => {
+      const v = V[k];
+      v.km = Math.round(v.km); v.liters = round_(v.liters, 1); v.cost = Math.round(v.cost);
+      v.effL = round_(v.effL, 1); v.effCost = Math.round(v.effCost); v.effKm = Math.round(v.effKm);
+      Object.keys(v.s).forEach(x => { v.s[x] = v.s[x].map(n => round_(n, 1)); });
+      Object.keys(v.tr).forEach(x => { const a = v.tr[x]; v.tr[x] = [a[0], round_(a[1], 1), Math.round(a[2]), Math.round(a[3])]; });
+      Object.keys(v.tt).forEach(x => { const a = v.tt[x]; v.tt[x] = [a[0], Math.round(a[1])]; });
+      return v;
+    });
+    lap('finish');
+    return {
+      ver: CODE_VER, limits: CFG.KML_LIMITS, flags: { priceMin: CFG.PRICE_LIMITS[0], priceMax: CFG.PRICE_LIMITS[1], fillL: CFG.FLAG_FILL_L, tripKm: CFG.TRIP_KM_FLAG },
+      sheetName: 'Supabase', sheetId: '', from, to, bucket: bk, hasPrev: !!pFrom, prev: P, updated: nowStr(),
+      hasStd: Object.keys(CFG.STD_KML).length > 0, skipped, tm, vehicles: list
+    };
+  }
+
+  // ---------- getRepairs (buildRepairs_) ----------
+  function buildRepairs(D) {
+    const X = ctx(D.vehicles || []);
+    const norm = s => String(s || '').replace(/\u0EB3/g, '\u0ECD\u0EB2').replace(/\u0EAB\u0EBC/g, '\u0EAB\u0EA5').replace(/\s+/g, '');
+    const out = []; let skipped = 0;
+    (D.repair_logs || []).forEach(r => {
+      const code = String(r.code || '').trim(), pk = X.keyOf(r.plate, code), d = day_(r.repair_date);
+      if (!pk || !d) { skipped++; return; }
+      const g = num(r.gen_cost), p = num(r.parts_cost), m = num(r.maint_cost), l = num(r.labor_cost);
+      let t = num(r.total); if (!t) t = g + p + m + l;
+      const c = norm(r.category), st = String(r.status || '').trim();
+      out.push({
+        row: r.id, d, pk, pl: String(r.plate || '').trim(), id: code,
+        br: String(r.branch || '').trim(), ty: String(r.type || '').trim(), md: String(r.model || '').trim(),
+        ci: c.indexOf('ອຸບັດ') >= 0 ? 4 : c.indexOf('ລຸງ') >= 0 ? 0 : c.indexOf('ອາໄຫ') >= 0 ? 1 : c.indexOf('ທົ່ວໄປ') >= 0 ? 2 : 3,
+        it: String(r.item || '').trim(), ct: String(r.content || '').trim(),
+        st, ok: norm(st).indexOf('ເລັດ') >= 0 ? 1 : 0, loc: String(r.shop_type || '').trim(), shop: String(r.shop_detail || '').trim(),
+        g, p, m, l, t, odo: num(r.odo),
+        rid: r.rid || '', rp: r.responsible || '', lb: num(r.ldb_amt), ag: num(r.agl_amt), dn: r.done_date ? (day_(r.done_date) || '') : '', dp: r.dept || '', bill: r.bill_path ? 1 : 0,
+        nf: X.byPlate[pk] ? 0 : 1, idm: X.mismatch(pk, code) ? 1 : 0, dup: 0
+      });
+    });
+    const cnt = {}; out.forEach(r => { const k = r.pk + '|' + r.d + '|' + r.t; cnt[k] = (cnt[k] || 0) + 1; });
+    out.forEach(r => { r.dup = cnt[r.pk + '|' + r.d + '|' + r.t] > 1 ? 1 : 0; });
+    return { ver: CODE_VER, sheetName: 'Supabase', updated: nowStr(), skipped, rows: out };
+  }
+
+  // ---------- getVehicleInfo (buildVehicleInfo_) ----------
+  // ຄ່າເສື່ອມລາຄາ/ວັນເຫຼືອ ຄິດຈາກ ມູນຄ່າ, ວັນເລີ່ມ, ອາຍຸ(ປີ) — ເສັ້ນຊື່ຕາມວັນ (ກວດສູດໃຫ້ກົງກັບ Sheet ຂອງເຈົ້າ)
+  function buildVehicleInfo(D, role) {
+    const nn = v => { if (v === '' || v == null) return null; const n = Number(v); return isFinite(n) ? n : null; };
+    const str = v => v == null ? '' : String(v).trim();
+    const today = todayStr(), tms = s => Date.parse(s + 'T00:00:00Z'), DAY = 864e5;
+    const rows = [];
+    (D.vehicles || []).forEach(v => {
+      const pl = str(v.plate); if (!pl) return;
+      const val = nn(v.value), start = day_(v.start_date) || '', life = nn(v.life_years), exp = day_(v.ins_exp) || '';
+      let depEnd = '', depDay = null, used = null, left = null, accum = null, remain = null, lifeDays = life > 0 ? Math.round(life * 365) : null;
+      if (start && life > 0) {
+        const e = new Date(tms(start)); e.setUTCFullYear(e.getUTCFullYear() + life); depEnd = e.toISOString().slice(0, 10);
+        const total = Math.round((tms(depEnd) - tms(start)) / DAY); lifeDays = total;
+        used = Math.min(Math.max(Math.round((tms(today) - tms(start)) / DAY), 0), total); left = total - used;
+        if (val != null && total > 0) { depDay = val / total; accum = Math.round(depDay * used); remain = Math.round(val - accum); depDay = Math.round(depDay); }
+      }
+      rows.push({
+        row: v.id, pk: pkOf(pl), pl, id: str(v.code), ty: str(v.type), bd: str(v.brand), md: str(v.model), en: str(v.engine), ch: str(v.chassis),
+        cc: nn(v.cc), co: str(v.color), insp: day_(v.inspect_date) || '', val, st: str(v.status), brn: str(v.branch), unit: str(v.unit), lim: nn(v.credit_limit),
+        start, life: lifeDays, depEnd, depDay, used, left, accum, remain,
+        ins: str(v.insurance), insBuy: day_(v.ins_buy) || '', insExp: exp, insExpCalc: 0,
+        insLeft: exp ? Math.round((tms(exp) - tms(today)) / DAY) : null,
+        insCo: str(v.ins_company), insTy: str(v.ins_type), insPrem: nn(v.ins_premium), rem: str(v.remark)
+      });
+    });
+    if (role !== 'admin') {   // ສາຂາບໍ່ເຫັນຕົວເລກທາງບັນຊີ
+      rows.forEach(r => { ['val', 'accum', 'remain', 'used', 'depDay', 'depEnd', 'left'].forEach(k => { r[k] = null; }); });
+    }
+    return { ver: CODE_VER, sheetName: 'Supabase', updated: nowStr(), rows };
+  }
+
+  // =====================================================================
+  //  ບຳລຸງຮັກສາ (ພອດຈາກ Code.gs: buildMaint_, maintConfirm, maintUndo, maintSaveSettings, maintInit)
+  // =====================================================================
+  function defaultMaint() {
+    const T = (id, name, from, to, lead, items) => ({ id, name, from, to, lead, on: 1, items });
+    return { v: 1, types: ['ກະບະ', 'ລົດຕູ້', 'ລົດຈິບ', 'ລົດເກັງ'], grace: 500, staleDays: 45, tiers: [
+      T('t1', 'ເກນ 5,000 km', 5000, 5000, 500, ['ປ່ຽນນ້ຳມັນເຄື່ອງ', 'ປ່ຽນໄສ້ກອງນ້ຳມັນເຄື່ອງ']),
+      T('t2', 'ເກນ 10,000 km', 10000, 10000, 1000, ['ປ່ຽນ/ກວດໄສ້ກອງອາກາດ', 'ປ່ຽນ/ກວດໄສ້ກອງແອ', 'ຕັ້ງສູນລໍ້', 'ຖ່ວງລໍ້', 'ກວດເຊັກລົດຕາມຮອບ']),
+      T('t3', 'ເກນ 20,000 km', 20000, 20000, 1500, ['ປ່ຽນໄສ້ກອງກາຊວນ/ແອັດຊັງ', 'ປ່ຽນນ້ຳມັນເກຍ', 'ກວດຍາງກັນຝຸ່ນແລັກລ້ຽວ', 'ກວດຍາງກັນຝຸ່ນເພົາ']),
+      T('t4', 'ເກນ 40,000 km', 40000, 40000, 2000, ['ກວດ/ປ່ຽນສາຍພານໜ້າເຄື່ອງ', 'ປ່ຽນນ້ຳມັນເພົາເວີ', 'ປ່ຽນນ້ຳມັນເພົາທ້າຍ', 'ກວດ/ປ່ຽນຜ້າເບກ', 'ປ່ຽນນ້ຳມັນເບກ']),
+      T('t5', 'ເກນ 50,000–60,000 km', 50000, 60000, 3000, ['ກວດທໍ່ນ້ຳ', 'ກວດລູກໝາກຄັນຊົ່ງ', 'ກວດລູກໝາກຄັນຊັກ', 'ກວດລູກໝາກປິກນົກ', 'ກວດລູກໝາກກັນໂຄງ', 'ກວດບູດຕ່າງໆ', 'ປ່ຽນອາໄຫຼ່ທີ່ພົບວ່າແຕກ, ແຫ້ງ ຫຼື ເສື່ອມ']),
+      T('t6', 'ເກນ 60,000–80,000 km', 60000, 80000, 3000, ['ກວດ/ປ່ຽນໂຊ້ກອັບໜ້າ', 'ກວດ/ປ່ຽນໂຊ້ກອັບຫຼັງ', 'ປ່ຽນຍາງຮອງໂຊ້ກ', 'ກວດ/ປ່ຽນລູກປືນລໍ້ໜ້າ', 'ກວດ/ປ່ຽນລູກປືນລໍ້ຫຼັງ', 'ກວດເຈຍຈານເບກ', 'ກວດ/ປ່ຽນຊຸດຊ່ອມຄາລິເປີເບກ', 'ກວດ/ປ່ຽນສາຍອ່ອນເບກ']),
+      T('t7', 'ເກນ 80,000–100,000 km', 80000, 100000, 4000, ['ປ່ຽນສາຍພານໄທມີ້ງ (Timing Belt) ສຳລັບລຸ້ນທີ່ໃຊ້ Timing Belt', 'ປ່ຽນລູກລອກສາຍພານໄທມີ້ງ', 'ກວດ/ປ່ຽນວາວນ້ຳ', 'ກວດ/ປ່ຽນປ້ຳນ້ຳ', 'ກວດ/ປ່ຽນພັດລົມໝໍ້ນ້ຳ', 'ກວດ/ປ່ຽນແຜ່ນຄາດ', 'ປ່ຽນລູກປືນຄາດ', 'ກວດ/ປ່ຽນປ້ຳຄາດເທິງ/ລຸ່ມ', 'ກວດ/ປ່ຽນແລັກລ້ຽວ', 'ກວດ/ປ່ຽນຕູ້ແອ']),
+      T('t8', 'ເກນ 100,000–150,000 km', 100000, 150000, 5000, ['ກວດ/ປ່ຽນໝໍ້ນ້ຳ', 'ກວດ/ປ່ຽນຝາຄາດ', 'ກວດ/ປ່ຽນປ້ຳເພົາເວີ', 'ກວດ/ປ່ຽນຄອມແອ', 'ກວດ/ປ່ຽນໄດສາກ (Alternator)', 'ກວດ/ປ່ຽນໄດສຕາດ (Starter Motor)', 'ກວດ/ປ່ຽນໝໍ້ລົມເບກ']),
+      T('t9', 'ເກນ 150,000–200,000+ km', 150000, 200000, 5000, ['ກວດສະພາບລູກສູບ', 'ກວດສະພາບແຫວນລູກສູບ', 'ກວດສະພາບ Turbo', 'ກວດສະພາບປ້ຳນ້ຳມັນເຄື່ອງ', 'ກວດປະເກັນຊຸດໃຫຍ່', 'ດຳເນີນການສ້ອມແປງໃຫຍ່ ຫາກກວດພົບການເສື່ອມສະພາບ'])
+    ] };
+  }
+  async function readSettings(tok) {
+    const def = defaultMaint();
+    try {
+      const t = await rpc('app_get_setting', { p_token: tok, p_key: 'maint' });
+      if (!t) return def;
+      const o = typeof t === 'string' ? JSON.parse(t) : t;
+      delete o.pinHash; delete o.branchCodes;
+      return Object.assign(def, o);
+    } catch (e) { if (/AUTH:/.test(e.message || '')) throw e; return def; }
+  }
+  const san = (v, max) => {                                   // ຕັດຍະຫວ່າງ/ຂຶ້ນແຖວ ແລະຈຳກັດຄວາມຍາວ
+    return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, max || 200);
+  };
+  function lisNd(a) {
+    const tails = [], prv = new Array(a.length).fill(-1);
+    for (let i = 0; i < a.length; i++) {
+      let lo = 0, hi = tails.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (a[tails[m]] <= a[i]) lo = m + 1; else hi = m; }
+      if (lo > 0) prv[i] = tails[lo - 1];
+      tails[lo] = i;
+    }
+    const keep = []; let k = tails.length ? tails[tails.length - 1] : -1;
+    while (k >= 0) { keep.push(k); k = prv[k]; }
+    return keep.reverse();
+  }
+  function buildMaint(D, S, asOf) {
+    const X = ctx(D.vehicles || []), today = todayStr(), cut = asOf || today, logRows = D.maint_log || [];
+    const pool = {}, apool = {};
+    const push = (P, k, d, v) => {
+      if (!(k && d && d >= '2015-01-01' && isFinite(v) && v > 0 && v < 3e6)) return;
+      if (d <= cut) (P[k] = P[k] || []).push([d, v, 'ລົດກັບ']); else if (asOf) (apool[k] = apool[k] || []).push([d, v]);
+    };
+    // ເລກໄມຕອນ "ລົດກັບ" (odo_in ຂອງຖ້ຽວ) ເປັນຈຸດວັດດຽວ
+    (D.trips || []).forEach(r => push(pool, X.keyOf(r.plate, String(r.code || '').trim()), day_(r.depart_date), Number(r.odo_in)));
+    const voided = {}; logRows.forEach(r => { if (r.kind === 'void') voided[Number(r.ref_id)] = 1; });
+    const last = {}, hist = [];
+    logRows.forEach(r => {
+      const row = r.id, type = r.kind; if (voided[row] || (type !== 'done' && type !== 'init')) return;
+      const pk = String(r.pk || ''), tid = String(r.tier_id || ''), odo = Number(r.odo), date = day_(r.done_date) || '';
+      (last[pk] = last[pk] || {})[tid] = [odo, date, String(r.confirmed_by || ''), row, type === 'init' ? 1 : 0];
+      if (type === 'done') {
+        let it = {}; try { it = JSON.parse(r.items || '{}'); } catch (e) {}
+        hist.push({ row, ts: String(r.ts || '').slice(0, 19).replace('T', ' '), pk, pl: String(r.plate || ''), br: String(r.branch || ''), tid, tn: String(r.tier_name || ''), odo, d: date,
+                    by: String(r.confirmed_by || ''), nd: (it.done || []).length, skip: it.skip || [], note: String(r.note || '') });
+      }
+    });
+    hist.reverse(); hist.length = Math.min(hist.length, 800);
+    const est = (P, k) => {
+      const a = (P[k] || []).slice().sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]); if (!a.length) return null;
+      const keep = lisNd(a.map(x => x[1])), z = a[keep[keep.length - 1]];
+      return { cur: z[1], cd: z[0], cs: z[2], dr: a.length - keep.length, nr: a.length };
+    };
+    const vehicles = Object.keys(X.byPlate).map(k => {
+      const c = X.byPlate[k], e = est(pool, k);
+      const nx0 = (apool[k] || []).slice().sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1])[0], nx = e ? null : nx0;
+      return { pk: k, pl: c.plate, id: c.code, ty: c.type, md: c.model, br: c.branch, nx: nx ? nx[1] : null, nd: nx ? nx[0] : '',
+               cur: e ? e.cur : null, cd: e ? e.cd : '', cs: e ? e.cs : '', dr: e ? e.dr : 0, nr: e ? e.nr : 0, fb: 0 };
+    });
+    const set = JSON.parse(JSON.stringify(S)); set.hasPin = 1; set.bcSet = {};
+    return { ver: CODE_VER, ptsT: Date.now(), sheetName: 'Supabase', updated: nowStr(), today, settings: set, vehicles, last, hist, logReady: 1 };
+  }
+  async function getMaint(force, tok) {
+    const D = await load(tok, ['vehicles', 'trips', 'maint_log'], !!force), S = await readSettings(tok);
+    const res = buildMaint(D, S);
+    if (SESS_ROLE === 'admin') {
+      try { const bc = await rpc('app_codes_list', { p_token: tok }); (bc || []).forEach(b => { res.settings.bcSet[b] = 1; }); } catch (e) {}
+      return Object.assign({}, res, { role: 'admin' });
+    }
+    const br = SESS_BR, out = Object.assign({}, res), keep = {};
+    out.vehicles = res.vehicles.filter(v => v.br === br); out.vehicles.forEach(v => { keep[v.pk] = 1; });
+    out.last = {}; Object.keys(res.last).forEach(k => { if (keep[k]) out.last[k] = res.last[k]; });
+    out.hist = res.hist.filter(h => keep[h.pk]);
+    out.settings = Object.assign({}, res.settings); delete out.settings.bcSet;
+    out.sheetName = ''; out.role = 'branch'; out.myBr = br;
+    return out;
+  }
+  async function maintConfirm(p, tok) {
+    const t0 = Date.now(), D = await load(tok, ['vehicles'], true), X = ctx(D.vehicles), S = await readSettings(tok), today = todayStr();
+    p = p || {};
+    const car = X.byPlate[String(p.pk || '')]; if (!car) throw new Error('ບໍ່ພົບທະບຽນລົດນີ້');
+    const odo = Math.round(Number(p.odo)); if (!isFinite(odo) || odo <= 0 || odo > 3e6) throw new Error('ເລກກົງເຕີບໍ່ຖືກຕ້ອງ');
+    const date = String(p.date || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today || date < '2010-01-01') throw new Error('ວັນທີ່ບໍ່ຖືກຕ້ອງ (ຕ້ອງບໍ່ເກີນມື້ນີ້)');
+    const by = san(p.by, 60); if (by.length < 2) throw new Error('ກະລຸນາໃສ່ຊື່ຜູ້ຢືນຢັນ');
+    const tiers = (p.tiers || []).map(String).filter(id => S.tiers.some(t => t.id === id && t.on)); if (!tiers.length) throw new Error('ກະລຸນາເລືອກຂັ້ນບຳລຸງຮັກສາຢ່າງໜ້ອຍ 1 ຂັ້ນ');
+    const rows = tiers.map(id => {
+      const t = S.tiers.filter(x => x.id === id)[0], d = (p.done && p.done[id]) || {};
+      const done = (d.done || []).map(x => san(x, 120)).slice(0, 40), skip = (d.skip || []).map(x => san(x, 120)).slice(0, 40);
+      return { kind: 'done', pk: car.plate.replace(/\s+/g, ''), plate: car.plate, branch: car.branch, tier_id: id, tier_name: t.name, odo, done_date: date, confirmed_by: by,
+               items: JSON.stringify({ done, skip }), note: san(p.note, 300), ref_id: null };
+    });
+    const r = await rpc('app_maint_add', { p_token: tok, p_rows: rows }); delete DB.maint_log;
+    return { ok: 1, n: tiers.length, row: r.first, ms: Date.now() - t0 };
+  }
+  async function maintUndo(row, by, tok) {
+    by = san(by, 60); if (by.length < 2) throw new Error('ກະລຸນາໃສ່ຊື່ຜູ້ດຳເນີນການ');
+    await rpc('app_maint_void', { p_token: tok, p_id: Number(row), p_by: by }); delete DB.maint_log;
+    return { ok: 1 };
+  }
+  async function maintSaveSettings(s, pin, newPin, tok) {
+    s = s || {};
+    const num_ = (v, lo, hi, nm) => { const n = Math.round(Number(v)); if (!isFinite(n) || n < lo || n > hi) throw new Error(nm + ' ຕ້ອງຢູ່ລະຫວ່າງ ' + lo + ' ຫາ ' + hi); return n; };
+    if (!Array.isArray(s.tiers) || s.tiers.length < 1 || s.tiers.length > 20) throw new Error('ຈຳນວນຂັ້ນຕ້ອງ 1–20');
+    const seen = {}, tiers = s.tiers.map(t => {
+      const id = String(t.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 12); if (!id || seen[id]) throw new Error('ລະຫັດຂັ້ນຊ້ຳ/ວ່າງ'); seen[id] = 1;
+      const from = num_(t.from, 1, 1e6, 'ກິໂລເມັດເລີ່ມ'), to = num_(t.to, 1, 1e6, 'ກິໂລເມັດສູງສຸດ'); if (from > to) throw new Error('"ເລີ່ມ" ຕ້ອງບໍ່ໃຫຍ່ກວ່າ "ສູງສຸດ" (' + String(t.name || id) + ')');
+      return { id, name: san(t.name, 60) || ('ເກນ ' + from + ' km'), from, to, lead: num_(t.lead, 0, 100000, 'ເຕືອນລ່ວງໜ້າ'), on: t.on ? 1 : 0,
+               items: (t.items || []).map(x => san(x, 120)).filter(Boolean).slice(0, 40) };
+    });
+    const out = { v: 1, tiers, types: (s.types || []).map(x => san(x, 30)).filter(Boolean).slice(0, 12), grace: num_(s.grace, 0, 50000, 'ເກີນກຳນົດທີ່ຍອມໃຫ້'), staleDays: num_(s.staleDays, 1, 365, 'ເລກໄມເກົ່າ (ວັນ)') };
+    if (newPin != null && String(newPin) !== '' && String(newPin).length < 4) throw new Error('ລະຫັດ Admin ຕ້ອງຢ່າງໜ້ອຍ 4 ຕົວ');
+    await rpc('app_save_setting', { p_token: tok, p_key: 'maint', p_value: JSON.stringify(out) });
+    if (newPin != null && String(newPin) !== '') { await rpc('app_change_admin_pin', { p_token: tok, p_pin: String(newPin) }); localStorage.removeItem('maint_tok'); }
+    return { ok: 1 };
+  }
+  async function maintInit(mode, branches, by, pin, startDate, onlyMissing, tok) {
+    by = san(by, 60); if (by.length < 2) throw new Error('ກະລຸນາໃສ່ຊື່ຜູ້ດຳເນີນການ');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(startDate || '')) || startDate > todayStr() || startDate < '2015-01-01') throw new Error('ວັນທີ່ເລີ່ມນັບບໍ່ຖືກຕ້ອງ (ຕ້ອງບໍ່ເກີນມື້ນີ້)');
+    const NEW_CAR_KM = 3000;
+    const D = await load(tok, ['vehicles', 'trips', 'maint_log'], true), S = await readSettings(tok);
+    const M = buildMaint(D, S), MD = buildMaint(D, S, startDate), types = {}; S.types.forEach(t => { types[t] = 1; });
+    const want = (branches && branches.length) ? branches.reduce((a, b) => (a[b] = 1, a), {}) : null;
+    const rows = []; let cars = 0, noData = 0, cleared = 0, fallback = 0, newCars = 0;
+    const asOfCur = {}, nextOf = {}; MD.vehicles.forEach(x => { asOfCur[x.pk] = x.cur; if (x.nx != null) nextOf[x.pk] = [x.nx, x.nd]; });
+    M.vehicles.forEach(v => {
+      if ((S.types.length && !types[v.ty]) || (want && !want[v.br])) return;
+      const nxr = nextOf[v.pk], isFb = asOfCur[v.pk] == null && !!nxr, isNew = isFb && nxr[0] <= NEW_CAR_KM,
+            base = asOfCur[v.pk] != null ? asOfCur[v.pk] : (isNew ? 0 : (nxr ? nxr[0] : null)), has = base != null; let any = 0;
+      if (!has) noData++; else if (isNew) newCars++; else if (isFb) fallback++;
+      S.tiers.forEach(t => {
+        if (!t.on) return;
+        const L = M.last[v.pk] && M.last[v.pk][t.id];
+        if (onlyMissing && L) return;
+        if (!has) {
+          if (L) { rows.push({ kind: 'void', pk: v.pk, plate: v.pl, branch: v.br, tier_id: t.id, tier_name: t.name, odo: L[0], done_date: L[1], confirmed_by: by, items: '', note: 'ຍົກເລີກແຖວ ' + L[3] + ' (ຄັນນີ້ບໍ່ມີເລກໄມເລີຍ)', ref_id: L[3] }); cleared++; }
+          return;
+        }
+        rows.push({ kind: 'init', pk: v.pk, plate: v.pl, branch: v.br, tier_id: t.id, tier_name: t.name, odo: base, done_date: isFb ? nxr[1] : startDate, confirmed_by: by, items: '{}',
+          note: (onlyMissing ? 'ຕັ້ງຖານສະເພາະຄັນທີ່ຍັງບໍ່ມີ: ເລີ່ມນັບຈາກ ' : 'ຕັ້ງຖານໃໝ່: ເລີ່ມນັບຈາກ ') + startDate + (isNew ? ' (ລົດໃໝ່ ນັບຈາກ 0 km; ເລກໄມທຳອິດ ' + nxr[0] + ' km ວັນທີ່ ' + nxr[1] + ')' : isFb ? ' (ບໍ່ມີເລກໄມຮອດວັນນັ້ນ ໃຊ້ເລກໄມທຳອິດຫຼັງວັນນັ້ນ: ' + nxr[1] + ')' : ''), ref_id: null });
+        any = 1;
+      });
+      cars += any;
+    });
+    if (rows.length) {   // ແບ່ງສົ່ງເປັນກ້ອນ ກັນ payload ໃຫຍ່ເກີນ
+      for (let i = 0; i < rows.length; i += 500) await rpc('app_maint_add', { p_token: tok, p_rows: rows.slice(i, i + 500) });
+      delete DB.maint_log;
+    }
+    return { ok: 1, rows: rows.length, cars, noData, cleared, fallback, newCars };
+  }
+  // =====================================================================
+  //  ຟອມ Add (ນໍ້າມັນ / ສ້ອມແປງ), ຈອງລົດ, ຮູບ, ຂໍ້ມູນລົດ, ລາຍການສ້ອມແປງ
+  // =====================================================================
+  const ADDS = {
+    FTYPES: ['ກາຊວນ', 'ແອັດຊັງ'], PARTIES: ['LDB', 'AGL', 'LDB ແລະ AGL'], ACC: 'ອຸບັດຕິເຫດ',
+    CATS: ['ບໍາລຸງຮັກສາ', 'ປ່ຽນອາໄຫລ່', 'ສ້ອມແປງທົ່ວໄປ', 'ອຸບັດຕິເຫດ', 'ອື່ນໆ']
+  };
+  const BOOK = {
+    TERRAIN: TERR, MODE: ['ຂັບເອງ', 'ໂຊເຟີ້'], ACC: ['ມີ', 'ບໍ່ມີ'],
+    DEPTS: ['ຝ່າຍບໍລິການ', 'ຝ່າຍສິນເຊື່ອ', 'ຝ່າຍບຸກຄະລາກອນ', 'ຝ່າຍຄຸ້ມຄອງສາຂາ', 'ຝ່າຍບໍລິການຕ່າງປະເທດ', 'ຝ່າຍບໍລິຫານທຶນ',
+            'ຝ່າຍຕ້ານການຟອກເງິນ ແລະ ຄຸ້ມຄອງຄວາມສ່ຽງ', 'ຝ່າຍບໍລິຫານ', 'ຝ່າຍບັນຊີການເງິນ', 'ຝ່າຍເຕັກໂນໂລຊີຂໍ້ມູນຂ່າວສານ',
+            'ຝ່າຍການຕະຫຼາດ', 'ຝ່າຍນິຕິກຳ', 'ຝ່າຍກວດສອບພາຍໃນ'],
+    PURPOSE: ['ບຳລຸງຮັກສາຕູ້ ATM', 'ເຄື່ອນຍ້າຍວັດຖຸ', 'ຊື້ເຄື່ອງຮັບໃຊ້ຫ້ອງການ', 'ເຕີມເງິນຕູ້ ATM',
+              'ຂົນຍ້າຍອຸປະກອນ (ເຄື່ອງມື, ອຸປະກອນ, ເຟີນິເຈີ້ ອື່ນໆ)', 'ປະຊຸມນອກສະຖານທີ່ (ພິທີເຊັນສັນຍາ, ພິທີການຕ່າງໆ)',
+              'ພົບລູກຄ້ານອກສະຖານທີ່ (ພາຍໃນແຂວງ)', 'ລົງເຄື່ອນໄຫວວຽກງານປູພົມ (ວຽກງານການຕະຫຼາດ)', 'ຮັບ-ສົ່ງພະນັກງານ/ຜູ້ບໍລິຫານ', 'ຈຸດປະສົງອື່ນໆ'],
+    OTHER: 'ຈຸດປະສົງອື່ນໆ', ST: { B: 'ຈອງແລ້ວ', O: 'ລົດອອກ', D: 'ລົດກັບແລ້ວ', C: 'ຍົກເລີກ' }
+  };
+  const canBr = br => SESS_ROLE === 'admin' || SESS_BR === br;
+  const hhmm = v => { const m = /^([01]?\d|2[0-3]):([0-5]\d)/.exec(String(v == null ? '' : v).trim()); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : null; };
+  const nowHM = () => { const d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  const ordB = b => { const m = /^\s*(\d+)/.exec(b || ''); return m ? +m[1] : 999; };
+  const cmpB = (a, b) => ordB(a) - ordB(b) || String(a).localeCompare(String(b));
+  function carList(X) {
+    const brSet = {}, cars = [];
+    Object.keys(X.byPlate).forEach(k => {
+      const c = X.byPlate[k]; if (!c.branch || !c.plate || !canBr(c.branch)) return;
+      brSet[c.branch] = 1; cars.push({ pk: k, pl: c.plate, md: c.model, ty: c.type, br: c.branch });
+    });
+    cars.sort((a, b) => cmpB(a.br, b.br) || a.pl.localeCompare(b.pl));
+    return { branches: Object.keys(brSet).sort(cmpB), cars };
+  }
+  function repItems(D) {
+    const out = {}; ADDS.CATS.forEach(c => { out[c] = []; });
+    (D.repair_items || []).slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0)).forEach(r => {
+      const c = String(r.category || '').trim(), it = String(r.item || '').trim(); if (it && out[c]) out[c].push(it);
+    });
+    return out;
+  }
+  async function carsMeta(tok) {
+    const D = await load(tok, ['vehicles', 'repair_items']), X = ctx(D.vehicles), cl = carList(X);
+    return { role: SESS_ROLE, today: todayStr(), branches: cl.branches, cars: cl.cars, cats: ADDS.CATS.slice(), ftypes: ADDS.FTYPES.slice(), items: repItems(D),
+             depts: BOOK.DEPTS.slice(), parties: ADDS.PARTIES.slice(), acc: ADDS.ACC };
+  }
+  async function addCommon(p, tok) {
+    p = p || {};
+    const D = await load(tok, ['vehicles']), X = ctx(D.vehicles), today = todayStr(), br = String(p.br || '').trim();
+    if (!br) throw new Error('ກະລຸນາເລືອກສາຂາ');
+    if (!canBr(br)) throw new Error('ບໍ່ມີສິດ (ສາຂາອື່ນ)');
+    const car = X.byPlate[String(p.pk || '')]; if (!car) throw new Error('ກະລຸນາເລືອກລົດ');
+    if (car.branch !== br) throw new Error('ລົດຄັນນີ້ບໍ່ຢູ່ໃນສາຂາທີ່ເລືອກ');
+    const date = String(p.date || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('ກະລຸນາເລືອກວັນທີ');
+    if (date > today) throw new Error('ວັນທີຕ້ອງບໍ່ເກີນມື້ນີ້'); if (date < '2000-01-01') throw new Error('ວັນທີບໍ່ຖືກຕ້ອງ');
+    return { car, br, date, today };
+  }
+  const addNum = (v, lo, hi, msg, dec) => { const x = Number(v); if (!isFinite(x) || x < lo || x > hi) throw new Error(msg); return dec ? Math.round(x * 100) / 100 : Math.round(x); };
+
+  async function fuelAdd(p, tok) {
+    const c = await addCommon(p, tok);
+    const ft = String(p.ft || '').trim(); if (ADDS.FTYPES.indexOf(ft) < 0) throw new Error('ກະລຸນາເລືອກປະເພດນໍ້າມັນ');
+    const dp = String(p.dp || '').trim(); if (dp && BOOK.DEPTS.indexOf(dp) < 0) throw new Error('ຝ່າຍ/ໜ່ວຍບໍລິການ ບໍ່ຖືກຕ້ອງ');
+    const L = addNum(p.liters, 0.01, 2000, 'ກະລຸນາໃສ່ຈຳນວນລິດ (ຫຼາຍກວ່າ 0)', 1), cost = addNum(p.cost, 0, 1e10, 'ມູນຄ່າບໍ່ຖືກຕ້ອງ'), odo = addNum(p.odo, 1, 3e6, 'ກະລຸນາໃສ່ເລກໄມ (km)');
+    const r = await rpc('app_fill_add', { p_token: tok, p: { branch: c.br, type: c.car.type, model: c.car.model, plate: c.car.plate, code: c.car.ids[0], fill_date: c.date, liters: L, cost, odo, fuel_type: ft, dept: dp } });
+    delete DB.fills; return { ok: 1, id: r.id };
+  }
+  function repCost(p, optional, cat, rp) {
+    const acc = cat === ADDS.ACC, both = ADDS.PARTIES[2];
+    let lb = 0, ag = 0, g = 0, pa = 0, m = 0, l = 0, total;
+    if (acc && ADDS.PARTIES.indexOf(rp) < 0) throw new Error('ກະລຸນາເລືອກພາກສ່ວນຮັບຜິດຊອບ (LDB / AGL / LDB ແລະ AGL)');
+    if (acc && rp === both) {
+      lb = addNum(p.lb || 0, 0, 1e10, 'ມູນຄ່າ LDB ບໍ່ຖືກຕ້ອງ'); ag = addNum(p.ag || 0, 0, 1e10, 'ມູນຄ່າ AGL ບໍ່ຖືກຕ້ອງ'); total = lb + ag; g = total;
+    } else {
+      if (p.amt != null && p.amt !== '') {
+        const a = addNum(p.amt, 0, 1e10, 'ມູນຄ່າບໍ່ຖືກຕ້ອງ');
+        if (cat === ADDS.CATS[0]) m = a; else if (cat === ADDS.CATS[1]) pa = a; else g = a;
+      } else {
+        g = addNum(p.g || 0, 0, 1e10, 'ຄ່າທົ່ວໄປບໍ່ຖືກຕ້ອງ'); pa = addNum(p.p || 0, 0, 1e10, 'ຄ່າອາໄຫຼ່ບໍ່ຖືກຕ້ອງ');
+        m = addNum(p.m || 0, 0, 1e10, 'ຄ່າບຳລຸງບໍ່ຖືກຕ້ອງ'); l = addNum(p.l || 0, 0, 1e10, 'ຄ່າແຮງງານບໍ່ຖືກຕ້ອງ');
+      }
+      total = g + pa + m + l;
+      if (acc) { lb = rp === ADDS.PARTIES[0] ? total : 0; ag = rp === ADDS.PARTIES[1] ? total : 0; }
+    }
+    if (!(total > 0) && !optional) throw new Error(acc && rp === both ? 'ກະລຸນາໃສ່ມູນຄ່າຂອງ LDB ຫຼື AGL ຢ່າງໜ້ອຍ 1 ຝ່າຍ' : 'ກະລຸນາໃສ່ມູນຄ່າ');
+    return { g, p: pa, m, l, total, lb, ag };
+  }
+  function billBlob(data) {
+    if (!data) return null;
+    const m = /^data:(image\/jpeg|image\/png|image\/webp|application\/pdf);base64,([A-Za-z0-9+\/=]+)$/.exec(String(data));
+    if (!m) throw new Error('ໄຟລ໌ໃບບິນຕ້ອງເປັນ JPG, PNG, WEBP ຫຼື PDF');
+    if (m[2].length * 0.75 > 4 * 1024 * 1024) throw new Error('ໄຟລ໌ໃບບິນໃຫຍ່ເກີນ 4 MB');
+    return { mime: m[1], data: m[2] };
+  }
+  async function repairAdd(p, tok) {
+    const c = await addCommon(p, tok);
+    if (ADDS.CATS.indexOf(p.cat) < 0) throw new Error('ກະລຸນາເລືອກໝວດສ້ອມແປງ');
+    const item = san(p.item, 120); if (item.length < 2) throw new Error('ກະລຸນາເລືອກ ຫຼື ໃສ່ລາຍການສ້ອມແປງ');
+    const content = san(p.content, 250), status = san(p.st, 40), loc = san(p.loc, 60), shop = san(p.shop, 120);
+    if (!status) throw new Error('ກະລຸນາເລືອກສະຖານະ');
+    const done = /ເລັດ/.test(status), rp = p.cat === ADDS.ACC ? String(p.rp || '').trim() : '';
+    const odo = (p.odo === '' || p.odo == null) ? null : addNum(p.odo, 1, 3e6, 'ເລກໄມບໍ່ຖືກຕ້ອງ');
+    const k = repCost(p, !done, p.cat, rp);
+    const dp = String(p.dp || '').trim(); if (dp && BOOK.DEPTS.indexOf(dp) < 0) throw new Error('ຝ່າຍ/ໜ່ວຍບໍລິການ ບໍ່ຖືກຕ້ອງ');
+    const bill = billBlob(p.bill);
+    const row = { branch: c.br, type: c.car.type, model: c.car.model, plate: c.car.plate, code: c.car.ids[0], odo, repair_date: c.date, shop_type: loc, shop_detail: shop, item,
+                  category: p.cat, content, status, gen_cost: k.g, parts_cost: k.p, maint_cost: k.m, labor_cost: k.l, total: k.total, responsible: rp,
+                  ldb_amt: p.cat === ADDS.ACC ? k.lb : 0, agl_amt: p.cat === ADDS.ACC ? k.ag : 0, done_date: done ? c.date : null, dept: dp };
+    const r = await rpc('app_repair_add', { p_token: tok, p: row, p_bill: bill });
+    delete DB.repair_logs; return { ok: 1, id: r.id, total: k.total };
+  }
+  async function repairComplete(p, tok) {
+    p = p || {};
+    const rid = String(p.rid || '').trim(); if (!rid) throw new Error('ບໍ່ພົບລະຫັດລາຍການ');
+    const today = todayStr(), dn = String(p.date || today);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dn)) throw new Error('ກະລຸນາເລືອກວັນທີສຳເລັດ');
+    if (dn > today) throw new Error('ວັນທີສຳເລັດຕ້ອງບໍ່ເກີນມື້ນີ້');
+    const D = await load(tok, ['repair_logs'], true), r = D.repair_logs.filter(x => String(x.rid || '').trim() === rid)[0];
+    if (!r) throw new Error('ບໍ່ພົບລາຍການນີ້ — ປຸ່ມສຳເລັດໃຊ້ໄດ້ສະເພາະລາຍການທີ່ເພີ່ມຜ່ານປຸ່ມ Add');
+    if (!canBr(String(r.branch || '').trim())) throw new Error('ບໍ່ມີສິດ (ສາຂາອື່ນ)');
+    if (/ເລັດ/.test(String(r.status || ''))) throw new Error('ລາຍການນີ້ສຳເລັດແລ້ວ');
+    const start = day_(r.repair_date); if (start && dn < start) throw new Error('ວັນທີສຳເລັດຕ້ອງບໍ່ກ່ອນວັນທີເລີ່ມ (' + start + ')');
+    const k = repCost(p, false, String(r.category || ''), String(r.responsible || '').trim());
+    await rpc('app_repair_complete', { p_token: tok, p: { rid, done_date: dn, gen_cost: k.g, parts_cost: k.p, maint_cost: k.m, labor_cost: k.l, total: k.total, ldb_amt: k.lb, agl_amt: k.ag } });
+    delete DB.repair_logs; return { ok: 1, id: rid, total: k.total };
+  }
+  async function repairBill(rid, tok) { return rpc('app_repair_bill', { p_token: tok, p_rid: String(rid || '') }); }
+  async function repairItemsGet(tok) { const D = await load(tok, ['repair_items'], true); return { cats: ADDS.CATS.slice(), items: repItems(D) }; }
+  async function repairItemsSave(map, tok) {
+    map = map || {}; const rows = [], out = {}; let n = 0;
+    ADDS.CATS.forEach(c => {
+      const seen = {}, list = [];
+      (Array.isArray(map[c]) ? map[c] : []).forEach(x => { const t = san(x, 120); if (t.length < 2) return; const k = t.toLowerCase(); if (seen[k]) return; seen[k] = 1; list.push(t); });
+      if (list.length > 300) throw new Error('ໝວດ "' + c + '" ມີລາຍການຫຼາຍເກີນ (ສູງສຸດ 300)');
+      out[c] = list; list.forEach(t => rows.push({ category: c, item: t, sort: n++ }));
+    });
+    await rpc('app_repair_items_save', { p_token: tok, p_rows: rows }); delete DB.repair_items;
+    return { ok: 1, items: out };
+  }
+
+  // ---------- ຈອງລົດ ----------
+  async function getBooking(tok) {
+    const D = await load(tok, ['vehicles', 'bookings', 'drivers'], true), X = ctx(D.vehicles), cl = carList(X);
+    const t = v => hhmm(v) || String(v == null ? '' : v).trim(), nn = v => { if (v === '' || v == null) return null; const x = Number(v); return isFinite(x) ? x : null; };
+    const s = v => v == null ? '' : String(v).trim();
+    let all = D.bookings.map((r, i) => ({
+      row: i + 2, id: s(r.id), ts: s(r.created_at).slice(0, 19).replace('T', ' '), br: s(r.branch), dept: s(r.dept), pk: s(r.pk), pl: s(r.plate), md: s(r.model), d: day_(r.book_date) || '',
+      to: t(r.time_out), ti: t(r.time_in), place: s(r.place), terr: s(r.terrain), mode: s(r.mode), by: s(r.created_by), st: s(r.status),
+      ao: t(r.actual_out), oo: nn(r.odo_out), ai: t(r.actual_in), oi: nn(r.odo_in), dist: nn(r.distance), cby: s(r.cancelled_by),
+      pur: s(r.purpose), pax: nn(r.pax), drv: s(r.driver), terrA: s(r.terrain_act), acc: s(r.accident), aod: day_(r.out_date) || '', aid: day_(r.in_date) || ''
+    })).filter(x => x.id && canBr(x.br));
+    all.sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
+    const lastOdo = {};
+    all.forEach(r => { if (r.st === BOOK.ST.D && r.oi > 0) lastOdo[r.pk] = Math.max(lastOdo[r.pk] || 0, r.oi); });
+    all.reverse();
+    const open = all.filter(r => r.st === BOOK.ST.B || r.st === BOOK.ST.O), rest = all.filter(r => r.st !== BOOK.ST.B && r.st !== BOOK.ST.O).slice(0, 500);
+    const drivers = [], seen = {};
+    D.drivers.forEach(r => { const n = s(r.name), b = s(r.branch); if (n && !seen[n + '|' + b]) { seen[n + '|' + b] = 1; drivers.push({ n, b }); } });
+    return { role: SESS_ROLE, today: todayStr(), now: nowHM(), updated: nowStr(), branches: cl.branches, cars: cl.cars, rows: open.concat(rest), lastOdo,
+             depts: BOOK.DEPTS.slice(), purposes: BOOK.PURPOSE.slice(), terrains: BOOK.TERRAIN.slice(), drivers: drivers.filter(x => !x.b || canBr(x.b)) };
+  }
+  async function bookCreate(p, tok) {
+    p = p || {};
+    const D = await load(tok, ['vehicles', 'drivers']), X = ctx(D.vehicles), today = todayStr();
+    const br = String(p.br || '').trim(), dept = san(p.dept, 80), place = san(p.place, 150);
+    if (!br) throw new Error('ກະລຸນາເລືອກສາຂາ');
+    if (!canBr(br)) throw new Error('ບໍ່ມີສິດ (ສາຂາອື່ນ)');
+    if (BOOK.DEPTS.indexOf(dept) < 0) throw new Error('ກະລຸນາເລືອກຝ່າຍ');
+    const car = X.byPlate[String(p.pk || '')]; if (!car) throw new Error('ກະລຸນາເລືອກລົດ');
+    if (car.branch !== br) throw new Error('ລົດຄັນນີ້ບໍ່ຢູ່ໃນສາຂາທີ່ເລືອກ');
+    const date = String(p.date || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('ກະລຸນາເລືອກວັນທີຈອງ');
+    if (date < today) throw new Error('ວັນທີຈອງຕ້ອງບໍ່ກ່ອນມື້ນີ້'); if (date > '2100-01-01') throw new Error('ວັນທີຈອງບໍ່ຖືກຕ້ອງ');
+    const tOut = hhmm(p.to), tIn = hhmm(p.ti); if (!tOut) throw new Error('ກະລຸນາໃສ່ໂມງອອກ'); if (!tIn) throw new Error('ກະລຸນາໃສ່ໂມງກັບ');
+    if (tIn <= tOut) throw new Error('ໂມງກັບຕ້ອງຫຼັງໂມງອອກ');
+    if (place.length < 2) throw new Error('ກະລຸນາໃສ່ສະຖານທີ');
+    if (BOOK.TERRAIN.indexOf(p.terr) < 0) throw new Error('ກະລຸນາເລືອກພູມສັນຖານ: ພູພຽງ, ທົ່ງພຽງ ຫຼື ປະສົມ (ບັງຄັບ)');
+    if (BOOK.MODE.indexOf(p.mode) < 0) throw new Error('ກະລຸນາເລືອກສະຖານະຜູ້ຂັບຂີ່: ຂັບເອງ ຫຼື ໂຊເຟີ້');
+    if (BOOK.PURPOSE.indexOf(p.purpose) < 0) throw new Error('ກະລຸນາເລືອກຈຸດປະສົງການນຳໃຊ້');
+    let purpose = String(p.purpose);
+    if (purpose === BOOK.OTHER) { const note = san(p.pnote, 120); if (note) purpose = BOOK.OTHER + ': ' + note; }
+    const pax = Math.round(Number(p.pax)); if (!isFinite(pax) || pax < 1 || pax > 100) throw new Error('ກະລຸນາໃສ່ຈຳນວນຜູ້ໂດຍສານ (1–100 ຄົນ)');
+    let driver = '';
+    if (p.mode === 'ໂຊເຟີ້') {
+      const list = D.drivers.filter(x => !x.branch || x.branch === br);
+      if (list.length) { driver = String(p.drv || '').trim(); if (!list.some(x => String(x.name).trim() === driver)) throw new Error('ກະລຸນາເລືອກຊື່ໂຊເຟີ'); }
+      else { driver = san(p.drv, 60); if (driver.length < 2) throw new Error('ກະລຸນາໃສ່ຊື່ໂຊເຟີ'); }
+    } else driver = san(p.drv, 60);
+    const r = await rpc('app_book_create', { p_token: tok, p: { branch: br, dept, pk: String(p.pk), plate: car.plate, model: car.model, book_date: date, time_out: tOut, time_in: tIn,
+      place, terrain: p.terr, mode: p.mode, purpose, pax, driver } });
+    delete DB.bookings; return { ok: 1, id: r.id, row: r.row };
+  }
+  function bookActDate(v, label) {
+    const d = String(v || '').trim(), x = new Date(d + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(x) || x.toISOString().slice(0, 10) !== d) throw new Error('ກະລຸນາເລືອກ' + label);
+    if (d > todayStr()) throw new Error(label + 'ເປັນວັນໃນອະນາຄົດບໍ່ໄດ້');
+    return d;
+  }
+  async function bookOut(p, tok) {
+    p = p || {};
+    const time = hhmm(p.time); if (!time) throw new Error('ເວລາອອກບໍ່ຖືກຕ້ອງ');
+    const date = bookActDate(p.date, 'ວັນທີອອກ');
+    const odo = Math.round(Number(p.odo)); if (!isFinite(odo) || odo <= 0 || odo > 3e6) throw new Error('ເລກໄມຕອນອອກບໍ່ຖືກຕ້ອງ');
+    await rpc('app_book_out', { p_token: tok, p: { id: String(p.id), time, odo, date } }); delete DB.bookings; return { ok: 1 };
+  }
+  async function bookIn(p, tok) {
+    p = p || {};
+    const time = hhmm(p.time); if (!time) throw new Error('ເວລາກັບບໍ່ຖືກຕ້ອງ');
+    const date = bookActDate(p.date, 'ວັນທີກັບ');
+    const odo = Math.round(Number(p.odo)); if (!isFinite(odo) || odo <= 0 || odo > 3e6) throw new Error('ເລກໄມຕອນກັບບໍ່ຖືກຕ້ອງ');
+    const acc = String(p.acc || '').trim(); if (BOOK.ACC.indexOf(acc) < 0) throw new Error('ກະລຸນາເລືອກລາຍງານອຸບັດຕິເຫດ: ມີ ຫຼື ບໍ່ມີ');
+    const terr = p.terr ? String(p.terr).trim() : ''; if (terr && BOOK.TERRAIN.indexOf(terr) < 0) throw new Error('ກະລຸນາເລືອກພູມສັນຖານ: ພູພຽງ, ທົ່ງພຽງ ຫຼື ປະສົມ');
+    const r = await rpc('app_book_in', { p_token: tok, p: { id: String(p.id), time, odo, date, acc, terr } }); delete DB.bookings; delete DB.trips;
+    return { ok: 1, dist: r.dist };
+  }
+  async function bookCancel(id, tok) { await rpc('app_book_cancel', { p_token: tok, p_id: String(id) }); delete DB.bookings; return { ok: 1 }; }
+
+  // ---------- ຮູບລົດ (ເກັບເປັນຮູບຫຍໍ້ ≤ 800px ໃນຖານຂໍ້ມູນ) ----------
+  function shrinkImage(dataUrl) {
+    return new Promise(resolve => {
+      try {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const mx = 800, k = Math.min(1, mx / Math.max(img.width, img.height)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          } catch (e) { resolve(dataUrl); }
+        };
+        img.onerror = () => resolve(dataUrl);
+        setTimeout(() => resolve(dataUrl), 5000);
+        img.src = dataUrl;
+      } catch (e) { resolve(dataUrl); }
+    });
+  }
+  async function getPhotos(tok) { return (await rpc('app_photos', { p_token: tok })) || {}; }
+  async function photoSave(p, tok) {
+    p = p || {}; const pk = String(p.pk || '').replace(/\s+/g, ''); if (!pk) throw new Error('ບໍ່ພົບທະບຽນ');
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+\/=]+)$/.exec(String(p.data || ''));
+    if (!m) throw new Error('ໄຟລ໌ຮູບບໍ່ຖືກຕ້ອງ (ຮອງຮັບ JPG / PNG / WEBP)');
+    if (m[2].length * 0.75 > 12 * 1024 * 1024) throw new Error('ຮູບໃຫຍ່ເກີນໄປ');
+    const small = await shrinkImage(String(p.data));
+    const r = await rpc('app_photo_save', { p_token: tok, p_pk: pk, p_plate: san(p.pl, 60), p_data: small });
+    return { ok: 1, id: r.id || small };
+  }
+  async function photoDelete(pk, tok) { await rpc('app_photo_delete', { p_token: tok, p_pk: String(pk || '').replace(/\s+/g, '') }); return { ok: 1 }; }
+
+  // ---------- ເພີ່ມ / ແກ້ໄຂ ຂໍ້ມູນລົດ ----------
+  const VF = {   // key ໜ້າເວັບ → [ຖັນໃນຖານຂໍ້ມູນ, ຊະນິດ (t/d/n), ຊື່ສະແດງ]
+    ty: ['type', 't', 'ປະເພດລົດ'], bd: ['brand', 't', 'ຍີ່ຫໍ້'], md: ['model', 't', 'ລຸ້ນ'], en: ['engine', 't', 'ເລກຈັກ'], ch: ['chassis', 't', 'ເລກຖັງ'],
+    cc: ['cc', 'n', 'ຄວາມແຮງ'], co: ['color', 't', 'ສີ'], insp: ['inspect_date', 'd', 'ວັນໝົດເຕັກນິກ'], val: ['value', 'n', 'ມູນຄ່າລົດ'], st: ['status', 't', 'ສະຖານະ'],
+    lim: ['credit_limit', 'n', 'ວົງເງິນຄຸ້ມຄອງ'], start: ['start_date', 'd', 'ວັນເລີ່ມນຳໃຊ້'], ins: ['insurance', 't', 'ປະກັນໄພ'], insBuy: ['ins_buy', 'd', 'ວັນທີຊື້ປະກັນໄພ'],
+    insExp: ['ins_exp', 'd', 'ວັນໝົດອາຍຸປະກັນໄພ'], insCo: ['ins_company', 't', 'ບໍລິສັດປະກັນ'], insTy: ['ins_type', 't', 'ປະເພດປະກັນ'], insPrem: ['ins_premium', 'n', 'ເບ້ຍປະກັນ'],
+    rem: ['remark', 't', 'ໝາຍເຫດ']
+  };
+  function vehDate(v, label, opt) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s) { if (opt) return ''; throw new Error('ກະລຸນາໃສ່' + label); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) !== s) throw new Error(label + ' ບໍ່ຖືກຕ້ອງ');
+    const y = +s.slice(0, 4), cy = new Date().getFullYear();
+    if (y < 1990 || y > cy + 15) throw new Error(label + ' ບໍ່ຖືກຕ້ອງ (ປີ ' + y + ')');
+    return s;
+  }
+  function vehNum(v, label, lo, hi) {
+    if (v === '' || v == null) return '';
+    const x = Number(v); if (!isFinite(x) || x < lo || x > hi) throw new Error(label + ' ບໍ່ຖືກຕ້ອງ');
+    return Math.round(x * 100) / 100;
+  }
+  function vehFields(src, skipEmpty) {
+    const out = {};
+    Object.keys(VF).forEach(k => {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) return;
+      const d = VF[k], s = String(src[k] == null ? '' : src[k]).trim();
+      if (k === 'val' && SESS_ROLE !== 'admin') { if (s) throw new Error('ບໍ່ມີສິດແກ້ມູນຄ່າລົດ (ສະເພາະ Admin)'); return; }
+      if (skipEmpty && !s) return;
+      let v;
+      if (d[1] === 'd') { const ds = vehDate(s, d[2], 1); v = ds || null; }
+      else if (d[1] === 'n') { v = vehNum(s, d[2], 0, 1e12); if (v === '') v = null; }
+      else v = san(s, k === 'rem' ? 250 : 100);
+      out[k] = { col: d[0], v, label: d[2] };
+    });
+    return out;
+  }
+  function vehChkIns(buy, exp) {
+    const b = String(buy || '').trim(), e = String(exp || '').trim();
+    if (b && e && e < b) throw new Error('ວັນໝົດອາຍຸປະກັນໄພຕ້ອງບໍ່ກ່ອນວັນທີຊື້');
+  }
+  async function vehicleAdd(p, tok) {
+    p = p || {}; const isA = SESS_ROLE === 'admin';
+    const pl = san(p.pl, 40), pk = pl.replace(/\s+/g, ''); if (!pk) throw new Error('ກະລຸນາໃສ່ທະບຽນລົດ');
+    const br = isA ? san(p.br, 80) : String(SESS_BR || ''); if (!br) throw new Error('ກະລຸນາເລືອກສາຂາ');
+    if (!String(p.md || '').trim()) throw new Error('ກະລຸນາໃສ່ລຸ້ນລົດ');
+    vehChkIns(p.insBuy, p.insExp);
+    const F = vehFields(p, true);
+    let yrs = null; if (p.yrs != null && String(p.yrs).trim() !== '') { if (!isA) throw new Error('ອາຍຸຫຼຸ້ຍຫ້ຽນ ຕັ້ງໄດ້ສະເພາະ Admin'); yrs = vehNum(p.yrs, 'ອາຍຸຫຼຸ້ຍຫ້ຽນ (ປີ)', 1, 50); }
+    if (!F.ins) F.ins = { col: 'insurance', v: F.insExp ? 'ຊື້ແລ້ວ' : 'ບໍ່ໄດ້ຊື້' };
+    const data = { plate: pl, code: san(p.id, 40) || pk, branch: br }; Object.keys(F).forEach(k => { data[F[k].col] = F[k].v; });
+    if (yrs != null) data.life_years = yrs;
+    const r = await rpc('app_vehicle_add', { p_token: tok, p: data }); bust();
+    return { ok: 1, row: r.id, pk, skipped: [] };
+  }
+  async function vehicleUpdate(p, tok) {
+    p = p || {}; const isA = SESS_ROLE === 'admin';
+    const pk = String(p.pk || '').replace(/\s+/g, ''); if (!pk) throw new Error('ບໍ່ພົບທະບຽນ');
+    const src = p.f || {}; vehChkIns(src.insBuy, src.insExp);
+    const F = vehFields(src, false), newBr = (p.br == null ? '' : san(p.br, 80));
+    if (newBr && !isA) throw new Error('ການຍ້າຍສາຂາ ເຮັດໄດ້ສະເພາະ Admin');
+    const yIn = src.yrs != null && String(src.yrs).trim() !== '';
+    if (!Object.keys(F).length && !newBr && !yIn) throw new Error('ບໍ່ມີຂໍ້ມູນໃຫ້ແກ້ໄຂ');
+    if (F.md && !String(F.md.v).trim()) throw new Error('ລຸ້ນລົດຫ້າມຫວ່າງ');
+    const data = {}; Object.keys(F).forEach(k => { data[F[k].col] = F[k].v; });
+    if (newBr) data.branch = newBr;
+    if (yIn) { if (!isA) throw new Error('ອາຍຸຫຼຸ້ຍຫ້ຽນ ແກ້ໄດ້ສະເພາະ Admin'); data.life_years = vehNum(src.yrs, 'ອາຍຸຫຼຸ້ຍຫ້ຽນ (ປີ)', 1, 50); }
+    if (F.insExp && F.insExp.v && !F.ins) data.insurance = '__auto_bought__';   // server: ຕັ້ງ "ຊື້ແລ້ວ" ຖ້າຍັງບໍ່ເປັນ
+    await rpc('app_vehicle_update', { p_token: tok, p_pk: pk, p: data }); bust();
+    return { ok: 1, skipped: [] };
+  }
+  // ---------- ຟັງຊັນ server (ທັງໝົດ) ----------
+  let SESS_ROLE = '', SESS_BR = '';
+  const setSess = r => { if (r && (r.ok === undefined || r.ok)) { SESS_ROLE = r.role || ''; SESS_BR = r.br || ''; } };
+  const SERVER = {
+    loginOptions: async () => rpc('app_login_options'),
+    login: async (u, c) => { const r = await rpc('app_login', { p_user: u == null ? null : u, p_code: c == null ? '' : c }); bust(); setSess(r); return r; },
+    whoami: async t => { const r = await rpc('app_whoami', { p_token: t || '' }); setSess(r); return r; },
+    logout: async t => { bust(); SESS_ROLE = ''; SESS_BR = ''; try { return await rpc('app_logout', { p_token: t || '' }); } catch (e) { return { ok: 1 }; } },
+    maintSetBranchCodes: async (map, t) => rpc('app_set_branch_codes', { p_token: t, p_map: map || {} }),
+    getDashboard: async (f, t, pf, pt, force, tok) => {
+      const D = await load(tok, ['vehicles', 'trips', 'fills', 'bookings', 'branch_terrain'], !!force);
+      return build(D, f, t, pf || '', pt || '');
+    },
+    getFills: async (id, tok) => {
+      const D = await load(tok, ['vehicles', 'fills']), X = ctx(D.vehicles);
+      const all = readFuel(D, null, X).filter(f => f.id === String(id)); annotate(all);
+      return all.map(f => {
+        const kml = f.st === 'ok' && f.effL > 0 ? f.dist / f.effL : null;
+        return { d: f.d, odo: isFinite(f.odo) ? f.odo : null, dist: f.dist, L: round_(f.L, 2), effL: round_(f.effL, 2), code: f.code, flag: f.flag, cost: Math.round(f.cost),
+                 kml: kml == null ? null : round_(kml, 2), l100: kml ? round_(100 / kml, 2) : null, st: f.st, dp: (f.row && f.row._dp) || '' };
+      });
+    },
+    getRepairs: async (force, tok) => buildRepairs(await load(tok, ['vehicles', 'repair_logs'], !!force)),
+    getVehicleInfo: async (force, tok) => buildVehicleInfo(await load(tok, ['vehicles'], !!force), SESS_ROLE),
+    getMaint, maintConfirm, maintUndo, maintSaveSettings, maintInit,
+    carsMeta, fuelAdd, repairAdd, repairComplete, repairBill, repairItemsGet, repairItemsSave,
+    getBooking, bookCreate, bookOut, bookIn, bookCancel,
+    getPhotos, photoSave, photoDelete,
+    vehicleAdd, vehicleUpdate,
+    mergeCells: async () => ({ ok: 1 })
+  };
+
+  // ---------- ຈຳລອງ google.script.run ----------
+  function mkRun(ok, fail, uo) {
+    const r = {};
+    r.withSuccessHandler = f => mkRun(f, fail, uo);
+    r.withFailureHandler = f => mkRun(ok, f, uo);
+    r.withUserObject = o => mkRun(ok, fail, o);
+    Object.keys(SERVER).forEach(k => {
+      r[k] = (...a) => {
+        Promise.resolve().then(() => SERVER[k](...a)).then(
+          res => { if (ok) ok(res, uo); },
+          err => { if (fail) fail(err, uo); else console.error(k, err); });
+      };
+    });
+    return r;
+  }
+  window.google = { script: { run: mkRun() } };
 })();
 </script>
 <script>
@@ -667,7 +1431,7 @@ function load(silent,force,manual){
   if(st.page==='repair'){if(silent||force||manual||!rs.data)loadRepairs(silent,force,manual);else renderRepair();return}
   const my=++reqId,ck=[f,t,pf,pt].join('|'),mc=st.mc=st.mc||{},hit=mc[ck];
   if(hit&&!force&&!manual){st.data=hit.d;setStatus('');$('#app').classList.remove('loading');render(false);lastLoad=Date.now();if(Date.now()-hit.t<60000)return;silent=true}
-  if(!silent){$('#app').classList.add('loading');setStatus('ກຳລັງໂຫຼດຂໍ້ມູນຈາກ Sheet… (ຄັ້ງທຳອິດອາດໃຊ້ 5–20 ວິນາທີ)')}
+  if(!silent){$('#app').classList.add('loading');setStatus('ກຳລັງໂຫຼດຂໍ້ມູນ… (ຄັ້ງທຳອິດອາດໃຊ້ 5–20 ວິນາທີ)')}
   if(typeof google==='undefined'||!google.script){setStatus('ໜ້ານີ້ຕ້ອງເປີດຜ່ານ link Web app (…/exec ຫຼື …/dev) ເທົ່ານັ້ນ',true);return}
   GSR().withSuccessHandler(d=>{if(my!==reqId)return;$('#app').classList.remove('loading');
     if(!d){setStatus('Server ສົ່ງຂໍ້ມູນກັບມາເປັນຄ່າຫວ່າງ — ກວດ Executions ໃນ Apps Script',true);return}
@@ -726,7 +1490,7 @@ function brTree(o){const k=o.key;
      return`<div class="mt-item${x.on?' on':''}${x.n?'':' z'}" data-${k}b="${esc(x.b)}"><span class="mt-ar${op?' open':''}" data-${k}x="${esc(x.b)}">▸</span><span class="mt-nm">${esc(x.b)}</span><span class="ct">${x.n}</span></div>`
      +(true?`<div class="mt-cars${op?'':' col'}">${x.cars.map(c=>`<div class="mt-car" data-${k}c="${esc(c.id)}"><span>${esc(c.pl)} · ${esc(c.md)}</span><span class="n">${c.tag}</span></div>`).join('')||'<div class="mt-car">–</div>'}</div>`:'')}).join('')}
 function render(anim){
-  const d=st.data;if(!d)return;applyTerr();$('#upd').textContent='ອັບເດດ '+d.updated+' · ຂໍ້ມູນຈາກ Sheet: '+d.sheetName+' · UI '+UI_VER+' · Code '+(d.ver||'ເກົ່າ');if(!d.flags)setStatus('⚠ Code.gs ຍັງເປັນຊຸດເກົ່າ (ບໍ່ມີຂໍ້ມູນໝາຍສີຈາກ server) — ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy → Manage deployments → New version',true);$('#upd').title='ID: '+d.sheetId;
+  const d=st.data;if(!d)return;applyTerr();$('#upd').textContent='ອັບເດດ '+d.updated+' · ຂໍ້ມູນຈາກ '+d.sheetName+' · UI '+UI_VER+' · Code '+(d.ver||'ເກົ່າ');if(!d.flags)setStatus('⚠ Code.gs ຍັງເປັນຊຸດເກົ່າ (ບໍ່ມີຂໍ້ມູນໝາຍສີຈາກ server) — ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy → Manage deployments → New version',true);$('#upd').title='ID: '+d.sheetId;
   renderFilters();
   const vs=d.vehicles.filter(passes),tot=sum(vs),pt=d.hasPrev&&!st.terr.length?psum(vs,d.prev):null;
   const K=[['ຖ້ຽວ','trips','',0,0,0],['ໄລຍະທາງ','km','km',0,0,1],['ນໍ້າມັນທີ່ເຕີມ','liters','L',1,-1,2],['ມູນຄ່ານໍ້າມັນ','cost','ກີບ',0,-1,3],['ອັດຕາສິ້ນເປືອງ','kml','km/L',2,1,-1],['ລາຄາເຉລີ່ຍ/ລິດ','price','ກີບ/L',0,-1,-1]];
@@ -1119,7 +1883,7 @@ const rSave=()=>RFIL.forEach(f=>store.set('roff_'+f.k,[...rs.off[f.k]]));
 const ronly=(k,v)=>{rs.off[k]=new Set(ropts(k).filter(x=>x!==v));rSave()};
 function renderRepair(){
   const d=rs.data;if(!d)return;
-  $('#upd').textContent='ອັບເດດ '+d.updated+' · ຂໍ້ມູນຈາກ Sheet: '+d.sheetName+' · UI '+UI_VER+' · Code '+(d.ver||'ເກົ່າ');
+  $('#upd').textContent='ອັບເດດ '+d.updated+' · ຂໍ້ມູນຈາກ '+d.sheetName+' · UI '+UI_VER+' · Code '+(d.ver||'ເກົ່າ');
   const[f,t,l,pf,pt]=rng();rFilters();
   const all=d.rows.filter(rpass),cur=all.filter(r=>r.d>=f&&r.d<=t),prev=pt?all.filter(r=>r.d>=pf&&r.d<=pt):null,S=ragg(cur),P=prev?ragg(prev):null;
   {const tBs=ropts('br'),tOn=tBs.filter(x=>!rs.off.br.has(x)),tSel=tOn.length===1&&tBs.length>1?tOn[0]:'',tRows=d.rows.filter(r=>RFIL.filter(q=>q.k!=='br').every(q=>!rs.off[q.k].has(rval(r,q.k)))&&r.d>=f&&r.d<=t),tm={};
@@ -1424,7 +2188,7 @@ function mTree(items,all,title){
      +`<div class="mt-cars${open?'':' col'}">${L.map(i=>`<div class="mt-car${ms.mp===i.pk?' on':''}" data-tp="${esc(i.pk)}" data-tbr="${esc(b)}"><span>${esc(i.pl)} · ${esc(i.md)}</span><span class="n">${i.tag}</span></div>`).join('')||'<div class="mt-car">ບໍ່ມີ</div>'}</div>`}).join('')+`</aside>`}
 function renderMaint(anim){
   const d=ms.data;if(!d)return;
-  $('#upd').textContent='ອັບເດດ '+d.updated+' · ຂໍ້ມູນຈາກ Sheet: '+d.sheetName+' · UI '+UI_VER+' · Code '+(d.ver||'ເກົ່າ');
+  $('#upd').textContent='ອັບເດດ '+d.updated+' · ຂໍ້ມູນຈາກ '+d.sheetName+' · UI '+UI_VER+' · Code '+(d.ver||'ເກົ່າ');
   $$('#mview button').forEach(b=>b.classList.toggle('on',b.dataset.v===ms.view));
   const brs=[...new Set(ms.calc.map(r=>r.v.br).filter(Boolean))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
   if(ms.br&&!brs.includes(ms.br))ms.br='';
@@ -1657,7 +2421,7 @@ const insState=r=>{if(!(/ຊື້ແລ້ວ/.test(r.ins)&&!/ບໍ່/.test(r
 function insBadge(r){const s=insState(r),il=r.insLeft;return s==='exp'?'<span class="bd2 r">ໝົດອາຍຸແລ້ວ</span>':s==='soon'?`<span class="bd2 r">ເຫຼືອ ${fmt(il)} ມື້</span>`:s==='warn'?`<span class="bd2 a">ເຫຼືອ ${fmt(il)} ມື້</span>`:s==='ok'?`<span class="bd2 g">ເຫຼືອ ${fmt(il)} ມື້</span>`:s==='nodate'?'<span class="bd2 n">ບໍ່ມີວັນທີ</span>':(r.ins?`<span class="bd2 n">${esc(r.ins)}</span>`:'–')}
 function vOut(){const m={};if(bk.data)bk.data.rows.forEach(r=>{if(r.st==='ລົດອອກ')m[r.pk]=r});return m}
 const vIcon=r=>/ຈັກ/.test(r.ty)?'🏍':/ບັນທຸກ|ກະບະ/.test((r.ty||'')+(r.md||''))?'🛻':'🚙';
-const vPh=pk=>vv.photos[pk]?['https:','','drive.google.com','thumbnail'].join('\u002f')+'?id='+encodeURIComponent(vv.photos[pk])+'\u0026sz=w640':'';
+const vPh=pk=>vv.photos[pk]||'';
 const vHue=t=>{let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))%360;return h};
 function vBase(){
   const rows=(vi.data&&vi.data.rows)||[],q=vv.q.trim().toLowerCase(),out=vOut();
@@ -2049,16 +2813,17 @@ $('#bbody').addEventListener('click',e=>{const t=e.target;let x;
 // ---- ສິດ ແລະ ເຂົ້າສູ່ລະບົບ ----
 /* ໃສ່ລິ້ງຮູບພື້ນຫຼັງໜ້າເຂົ້າລະບົບ (ຮູບຖ່າຍລົດ/ພະນັກງານຂອງບໍລິສັດ) ຢູ່ບ່ອນນີ້ */
 const LOGIN_BG='';
-async function loadProfile(){const{data:{user}}=await db.auth.getUser();const{data:p}=await db.from('profiles').select('role,branch').eq('id',user.id).maybeSingle();ROLE=(p&&p.role)||'branch';MYBR=(p&&p.branch)||''}
-function showLogin(msg){const el=$('#lgn');if(!el)return;el.hidden=false;
-  el.innerHTML=`<div class="lgcard"><div class="lglogo">🚘</div><h2>ລະບົບຄຸ້ມຄອງພາຫະນະ</h2><label class="mlab">ອີເມວ<input id="lgu" class="fi" type="email" autocomplete="username"></label><label class="mlab" style="margin-top:8px">ລະຫັດຜ່ານ<input id="lgc" class="fi" type="password" autocomplete="current-password"></label><div id="lge" class="lge" style="color:#d33;min-height:18px;margin-top:6px;font-size:13px">${esc(msg||'')}</div><button id="lgb" class="btn pri" style="width:100%;margin-top:8px">ເຂົ້າສູ່ລະບົບ</button><button id="lgs" class="btn" style="width:100%;margin-top:6px">ສະໝັກບັນຊີໃໝ່</button></div>`;
-  const run=async mode=>{const e=$('#lgu').value.trim(),p=$('#lgc').value;if(!e||p.length<6){$('#lge').textContent='ໃສ່ອີເມວ ແລະ ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)';return}
-    const b=$('#lgb');b.disabled=true;$('#lge').textContent='';
-    const r=mode==='up'?await db.auth.signUp({email:e,password:p}):await db.auth.signInWithPassword({email:e,password:p});
-    b.disabled=false;if(r.error){$('#lge').textContent=r.error.message;return}
-    if(!r.data.session){$('#lge').textContent='ສະໝັກແລ້ວ — ກວດອີເມວເພື່ອຢືນຢັນ ແລ້ວເຂົ້າສູ່ລະບົບ';return}
-    await loadProfile();el.hidden=true;el.innerHTML='';startApp()};
-  $('#lgb').onclick=()=>run('in');$('#lgs').onclick=()=>run('up');$('#lgc').onkeydown=ev=>{if(ev.key==='Enter')run('in')};setTimeout(()=>{const i=$('#lgu');i&&i.focus()},30)}
+function showLogin(msg){const el=$('#lgn');if(!el)return;st.mc={};if(LOGIN_BG){el.classList.add('hasbg');el.style.setProperty('--lgbg','url("'+LOGIN_BG+'")')}tokSet('');ROLE='';
+  const last=store.get('maint_lgu','__admin__');
+  el.hidden=false;el.innerHTML=`<div class="lgcard"><div class="lglogo">🚘</div><h2>ລະບົບຄຸ້ມຄອງພາຫະນະ</h2><label class="mlab">ຜູ້ໃຊ້ / ສາຂາ<select id="lgu" class="fi"><option value="__admin__">👤 Admin</option></select></label><label class="mlab" style="margin-top:14px">ລະຫັດ<input id="lgc" class="fi" type="password" autocomplete="current-password" maxlength="40" placeholder="••••••••"></label><div id="lge" class="merr">${esc(msg||'')}</div><button class="btn pri lgbtn" id="lgb">ເຂົ້າສູ່ລະບົບ</button></div>`;
+  const fill=bs=>{const u=$('#lgu');if(!u)return;const cur=u.value||last;u.innerHTML='<option value="__admin__">👤 Admin</option>'+bs.slice().sort((a,b)=>bOrd(a)-bOrd(b)||String(a).localeCompare(b)).map(b=>`<option value="${esc(b)}">🏢 ${esc(bName(b))}</option>`).join('');u.value=[...u.options].some(o=>o.value===cur)?cur:'__admin__'};
+  gsr(google.script.run.withSuccessHandler(r=>fill((r&&r.branches)||[])).withFailureHandler(()=>{})).loginOptions();
+  const go=()=>{const u=$('#lgu').value,c=$('#lgc').value.trim();if(c.length<4){$('#lge').textContent='ລະຫັດຕ້ອງຢ່າງໜ້ອຍ 4 ຕົວ';return}
+    const b=$('#lgb');b.disabled=true;b.textContent='⏳ ກຳລັງກວດ…';$('#lge').textContent='';
+    gsr(google.script.run.withSuccessHandler(r=>{tokSet(r.token);store.set('maint_lgu',u);ROLE=r.role;MYBR=r.br||'';el.hidden=true;el.innerHTML='';startApp()}).withFailureHandler(e=>{b.disabled=false;b.textContent='ເຂົ້າສູ່ລະບົບ';$('#lge').textContent=(e&&e.message?e.message:String(e)).replace(/^Exception:\s*/,'')})).login(u,c)};
+  $('#lgb').onclick=go;$('#lgc').onkeydown=e=>{if(e.key==='Enter')go()};
+  setTimeout(()=>{const i=$('#lgc');i&&i.focus()},30);
+  const u0=$('#lgu');if(u0)u0.value=last}
 function applyRole(){const adm=ROLE==='admin';document.body.classList.toggle('ro',!adm);
   $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;
   const sfu=$('#sfuser');if(sfu)sfu.textContent=adm?'ຜູ້ບໍລິຫານ (Admin)':'ສາຂາ '+bName(MYBR);const lo=$('#lgo');if(lo)lo.title='ອອກຈາກລະບົບ ('+(adm?'Admin':'ສາຂາ '+bName(MYBR))+')';
@@ -2066,9 +2831,10 @@ function applyRole(){const adm=ROLE==='admin';document.body.classList.toggle('ro
 let started=0;
 ['#q','#rq','#mq'].forEach(s=>{const el=$(s),f=el&&el.oninput;if(f){let tm;el.oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>f.call(el,e),180)}}});
 function startApp(){applyRole();setTimeout(()=>{loadVInfo(docCalc)},4000);if(started){setPage(st.page,true);load();return}started=1;setPage(st.page,true);setAuto();load();if(ROLE==='admin')setTimeout(()=>{if(st.page!=='maint')loadMaint(true)},2500)}
-function doLogout(){db.auth.signOut();ROLE='';MYBR='';ms.data=null;st.data=null;rs.data=null;showLogin()}
+function doLogout(){gsr(google.script.run).logout(tokGet());tokSet('');ROLE='';MYBR='';ms.data=null;st.data=null;rs.data=null;showLogin()}
 $('#lgo').onclick=doLogout;{const sl=$('#sflo');if(sl){sl.onclick=doLogout;sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doLogout()}}}}
-(async function boot(){const{data}=await db.auth.getSession();if(!data.session){showLogin();return}await loadProfile();startApp()})();
+(function boot(){const t=tokGet();if(!t){showLogin();return}
+  gsr(google.script.run.withSuccessHandler(r=>{if(r&&r.ok){ROLE=r.role;MYBR=r.br||'';startApp()}else showLogin()}).withFailureHandler(()=>showLogin())).whoami(t)})();
 
 let fxRaf=0;new MutationObserver(()=>{if(fxRaf)return;fxRaf=requestAnimationFrame(()=>{fxRaf=0;if(!$('#dr').hidden&&!document.querySelector('.mt-car.fx'))fxMark()})}).observe(document.body,{childList:true,subtree:true});
 
