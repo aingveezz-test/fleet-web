@@ -539,6 +539,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 
 <script src="supabase.min.js"></script>
 <script>
+(function(){
 // ===== Supabase data layer (ແທນ google.script.run ຂອງ Apps Script) =====
 const SB_URL='https://smeqydmxluniegctzqdy.supabase.co';
 const SB_KEY='sb_publishable_mZOWWSpgHE8DCZXzf4Ef4g_q7WpgHG7';   // ຫ້າມໃຊ້ secret key
@@ -598,6 +599,9 @@ const NA=()=>{throw new Error('ຟັງຊັນນີ້ຍັງບໍ່ເ�
 window.google={script:{run:(function mk(ok,fail){const o={withSuccessHandler:f=>mk(f,fail),withFailureHandler:f=>mk(ok,f),withUserObject:()=>mk(ok,fail)};
  return new Proxy(o,{get:(t,k)=>k in t?t[k]:(...a)=>{Promise.resolve().then(()=>(API[k]||NA)(...a)).then(r=>{ok&&ok(r)}).catch(e=>{const m=(e&&e.message)||String(e);if(fail)fail({message:m});else console.error(e)})}})})()}};
 
+
+window.db=db;
+})();
 </script>
 <script>
 // ===== ເຂົ້າສູ່ລະບົບ / ສິດ: token ຖືກສົ່ງໄປກັບທຸກການເອີ້ນ server ອັດຕະໂນມັດ =====
