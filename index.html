@@ -889,6 +889,8 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     };
     // ເລກໄມຕອນ "ລົດກັບ" (odo_in ຂອງຖ້ຽວ) ເປັນຈຸດວັດດຽວ
     (D.trips || []).forEach(r => push(pool, X.keyOf(r.plate, String(r.code || '').trim()), day_(r.depart_date), Number(r.odo_in)));
+    // ເລກໄມຕອນ "ລົດກັບ" ຈາກໜ້າຈອງລົດ (bookings ສະຖານະ ລົດກັບແລ້ວ) ກໍເປັນຈຸດວັດບຳລຸງ ຄືກັນກັບ trips
+    (D.bookings || []).forEach(r => { if (r.status === BOOK_DONE) push(pool, X.keyOf(r.plate || r.pk, ''), day_(r.in_date) || day_(r.book_date), Number(r.odo_in)); });
     const voided = {}; logRows.forEach(r => { if (r.kind === 'void') voided[Number(r.ref_id)] = 1; });
     const last = {}, hist = [];
     logRows.forEach(r => {
@@ -917,7 +919,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     return { ver: CODE_VER, ptsT: Date.now(), sheetName: 'Supabase', updated: nowStr(), today, settings: set, vehicles, last, hist, logReady: 1 };
   }
   async function getMaint(force, tok) {
-    const D = await load(tok, ['vehicles', 'trips', 'maint_log'], !!force), S = await readSettings(tok);
+    const D = await load(tok, ['vehicles', 'trips', 'bookings', 'maint_log'], !!force), S = await readSettings(tok);
     const res = buildMaint(D, S);
     if (SESS_ROLE === 'admin') {
       try { const bc = await rpc('app_codes_list', { p_token: tok }); (bc || []).forEach(b => { res.settings.bcSet[b] = 1; }); } catch (e) {}
@@ -973,7 +975,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     by = san(by, 60); if (by.length < 2) throw new Error('ກະລຸນາໃສ່ຊື່ຜູ້ດຳເນີນການ');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(startDate || '')) || startDate > todayStr() || startDate < '2015-01-01') throw new Error('ວັນທີ່ເລີ່ມນັບບໍ່ຖືກຕ້ອງ (ຕ້ອງບໍ່ເກີນມື້ນີ້)');
     const NEW_CAR_KM = 3000;
-    const D = await load(tok, ['vehicles', 'trips', 'maint_log'], true), S = await readSettings(tok);
+    const D = await load(tok, ['vehicles', 'trips', 'bookings', 'maint_log'], true), S = await readSettings(tok);
     const M = buildMaint(D, S), MD = buildMaint(D, S, startDate), types = {}; S.types.forEach(t => { types[t] = 1; });
     const want = (branches && branches.length) ? branches.reduce((a, b) => (a[b] = 1, a), {}) : null;
     const rows = []; let cars = 0, noData = 0, cleared = 0, fallback = 0, newCars = 0;
