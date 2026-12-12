@@ -135,6 +135,7 @@ tbody tr{transition:background .12s}
 @media print{#tp,#toast{display:none!important}body::before{display:none}}
 
 .pl{cursor:pointer;color:var(--a)!important;font-weight:600;text-decoration:underline dotted}.pl:hover{text-decoration:underline}
+.vh{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.vh:hover{color:var(--a)}
 .vt{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}.vt button[data-vt],.vt button[data-vi]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px}.vt button.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff;border-color:transparent}
 .kvr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}.kvr:last-child{border-bottom:0}.kvr span:first-child{color:var(--mute)}.kvr b{text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}
 .tgb{width:100%;text-align:left;font-size:14px;font-weight:700}.tgb i{font-style:normal;margin-right:6px;display:inline-block;transition:transform .2s ease}.tgb.open i{transform:rotate(180deg)}.vc{margin-bottom:12px}.vc h3{margin:0 0 6px;font-size:14px}
@@ -1864,14 +1865,14 @@ function loadFills(id){
   .withFailureHandler(e=>{const el=$('#fl');if(el)el.textContent='ໂຫຼດປະຫວັດບໍ່ໄດ້: '+(e&&e.message?e.message:e)}).getFills(id);
 }
 function closeDr(){st.drawer=null;rs.drawer=null;vi.open=null;$('#dr').hidden=true}
-$('#dr').addEventListener('click',e=>{if(e.target.id==='dr'||e.target.id==='cl'){closeDr();return}const ve=e.target.closest('[data-vedit]');if(ve){vfOpen('edit',ve.dataset.pk,+ve.dataset.i);return}const tg=e.target.closest('[data-tg]');if(tg){const el=$('#'+tg.dataset.tg);if(!el)return;const op=el.style.display==='none';el.style.display=op?'':'none';tg.classList.toggle('open',op);if(op&&tg.dataset.tg==='fl'&&!el.dataset.ld&&st.drawer){el.dataset.ld=1;el.textContent='ກຳລັງໂຫຼດ…';loadFills(st.drawer)}return}const t=e.target.closest('[data-vt]');if(t){openVehicle(t.dataset.pk,t.dataset.vt);return}const x=e.target.closest('[data-vi]');if(x)vinfo(x.dataset.pk,+x.dataset.vi)});
+$('#dr').addEventListener('click',e=>{if(e.target.id==='dr'||e.target.id==='cl'){closeDr();return}const va=e.target.closest('[data-vhall]');if(va){vhGo(va.dataset.pl);return}const ve=e.target.closest('[data-vedit]');if(ve){vfOpen('edit',ve.dataset.pk,+ve.dataset.i);return}const tg=e.target.closest('[data-tg]');if(tg){const el=$('#'+tg.dataset.tg);if(!el)return;const op=el.style.display==='none';el.style.display=op?'':'none';tg.classList.toggle('open',op);if(op&&tg.dataset.tg==='fl'&&!el.dataset.ld&&st.drawer){el.dataset.ld=1;el.textContent='ກຳລັງໂຫຼດ…';loadFills(st.drawer)}return}const t=e.target.closest('[data-vt]');if(t){openVehicle(t.dataset.pk,t.dataset.vt);return}const x=e.target.closest('[data-vi]');if(x)vinfo(x.dataset.pk,+x.dataset.vi)});
 
 
 
 // ================= ຂໍ້ມູນລົດ =================
 const vi={data:null,map:{},open:null,idx:0,loading:false};
 const dfm=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'–';
-const vtabs=(pk,a)=>`<div class="vt">${[['info','ℹ️ ຂໍ້ມູນລົດ'],['fuel','⛽ ນໍ້າມັນ'],['repair','🔧 ສ້ອມແປງ']].map(t=>`<button data-vt="${t[0]}" data-pk="${esc(pk)}" class="${t[0]===a?'on':''}">${t[1]}</button>`).join('')}<span class="fxn"><button class="btn" data-fxn="-1" title="ລາຍການກ່ອນໜ້າ (←)">‹</button><span class="fxc"></span><button class="btn" data-fxn="1" title="ລາຍການຖັດໄປ (→)">›</button><button class="btn" id="cl">✕ ປິດ</button></span></div>`;
+const vtabs=(pk,a)=>`<div class="vt">${[['info','ℹ️ ຂໍ້ມູນລົດ'],['fuel','⛽ ນໍ້າມັນ'],['repair','🔧 ສ້ອມແປງ'],['book','📅 ປະຫວັດຈອງ']].map(t=>`<button data-vt="${t[0]}" data-pk="${esc(pk)}" class="${t[0]===a?'on':''}">${t[1]}</button>`).join('')}<span class="fxn"><button class="btn" data-fxn="-1" title="ລາຍການກ່ອນໜ້າ (←)">‹</button><span class="fxc"></span><button class="btn" data-fxn="1" title="ລາຍການຖັດໄປ (→)">›</button><button class="btn" id="cl">✕ ປິດ</button></span></div>`;
 function loadVInfo(cb,force){
   if(vi.data&&!force){cb();return}
   if(typeof google==='undefined'||!google.script){cb('ໜ້ານີ້ຕ້ອງເປີດຜ່ານ link Web app');return}
@@ -1899,8 +1900,30 @@ function vinfo(pk,idx){
   ${r.rem?`<div class="mut">ໝາຍເຫດ: ${esc(r.rem)}</div>`:''}</aside>`;
 }
 function vnone(pk,tab){st.drawer=null;rs.drawer=null;vi.open=null;$('#dr').hidden=false;$('#dr').innerHTML=`<aside>${vtabs(pk,tab)}<h2>${esc(pk)}</h2><div class="empty">ບໍ່ມີຂໍ້ມູນ${tab==='fuel'?'ນໍ້າມັນ':'ສ້ອມແປງ'}ຂອງລົດຄັນນີ້</div></aside>`}
+// ---- ປະຫວັດການຈອງ/ການເຄື່ອນໄຫວຂອງລົດແຕ່ລະຄັນ (ແທັບ "ປະຫວັດຈອງ" ໃນແຖບຂໍ້ມູນລົດ) ----
+const vb={cur:null};
+function vhGo(pl){closeDr();bk.q=pl||'';bk.br='';bk.mb2='';bk.mp='';const q=$('#bq');if(q)q.value=bk.q;setPage('bst')}
+function vbook(pk){
+  st.drawer=null;rs.drawer=null;vi.open=null;vb.cur=pk;$('#dr').hidden=false;
+  const draw=()=>{
+    if(vb.cur!==pk||$('#dr').hidden)return;
+    const rows=bk.data.rows.filter(r=>r.pk===pk).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.to||'').localeCompare(String(a.to||'')));
+    const pl=rows[0]?rows[0].pl:pk,done=rows.filter(r=>r.st==='ລົດກັບແລ້ວ'),open=rows.filter(r=>r.st==='ຈອງແລ້ວ'||r.st==='ລົດອອກ');
+    const km=done.reduce((a,r)=>a+(r.oi!=null&&r.oo!=null&&r.oi>=r.oo?r.oi-r.oo:0),0),last=(bk.data.lastOdo||{})[pk];
+    const chip=(a,b)=>`<div class="kvr"><span>${a}</span><b>${b}</b></div>`,MAX=200;
+    const item=r=>{const dist=r.oi!=null&&r.oo!=null?r.oi-r.oo:null;
+      return`<div class="card vc" style="margin-top:8px"><div class="mch"><b>${esc(dfm(r.d))} · ${esc(r.to||'–')}–${esc(r.ti||'–')}</b>${bBadge(r.st)}</div><div class="mut">${esc(r.br)} · ${esc(r.dept||'–')} · 📍 ${esc(r.place||'–')}</div><div class="mut">🎯 ${esc(r.pur||'–')}${r.pax?' · 👥 '+fmt(r.pax)+' ຄົນ':''}</div><div class="mut">👤 ${esc(r.drv||r.mode||'–')} · ${esc(r.id)}</div>${r.oo!=null?`<div class="modo">🚗 ${r.ao?esc(r.ao)+' · ':''}${fmt(r.oo)} km${r.oi!=null?` → 🏁 ${r.ai?esc(r.ai)+' · ':''}${fmt(r.oi)} km · <b>${fmt(dist)} km</b>`:' (ຍັງບໍ່ກັບ)'}</div>`:''}${r.acc==='ມີ'?'<div class="mut">⚠ ມີອຸບັດຕິເຫດ</div>':''}</div>`};
+    $('#dr').innerHTML=`<aside>${vtabs(pk,'book')}<h2>${esc(pl)}</h2><div class="card vc" style="margin-top:12px"><h3>📅 ສະຫຼຸບການຈອງ</h3>${chip('ການຈອງທັງໝົດ',fmt(rows.length))}${chip('ກັບແລ້ວ',fmt(done.length))}${chip('ຄ້າງ (ຈອງແລ້ວ/ລົດອອກ)',fmt(open.length))}${chip('ໄລຍະທາງລວມ',fmt(km)+' km')}${last!=null?chip('ເລກໄມກັບຄັ້ງຫຼ້າສຸດ',fmt(last)+' km'):''}</div><div style="margin-top:10px"><button class="btn" data-vhall="1" data-pl="${esc(pl)}">📋 ເບິ່ງໃນລາຍການທັງໝົດ</button></div>${rows.length?rows.slice(0,MAX).map(item).join('')+(rows.length>MAX?`<div class="mut" style="margin-top:8px">ສະແດງ ${MAX} ລາຍການລ່າສຸດ ຈາກທັງໝົດ ${fmt(rows.length)}</div>`:''):'<div class="card empty" style="margin-top:12px">ລົດຄັນນີ້ຍັງບໍ່ມີປະຫວັດການຈອງ</div>'}</aside>`};
+  if(bk.data){draw();return}
+  $('#dr').innerHTML=`<aside>${vtabs(pk,'book')}<div class="empty">ກຳລັງໂຫຼດປະຫວັດການຈອງ…</div></aside>`;
+  GSR().withSuccessHandler(d=>{if(d&&d.cars){bk.data=d;draw()}else if(vb.cur===pk)$('#dr').innerHTML=`<aside>${vtabs(pk,'book')}<div class="empty bad">ໂຫຼດຂໍ້ມູນການຈອງບໍ່ໄດ້</div></aside>`})
+   .withFailureHandler(e=>{if(vb.cur===pk)$('#dr').innerHTML=`<aside>${vtabs(pk,'book')}<div class="empty bad">${esc(e&&e.message?e.message:e)}</div></aside>`}).getBooking();
+}
+// ຄິກທະບຽນລົດບ່ອນໃດກໍໄດ້ (data-vh) → ເປີດປະຫວັດຈອງຂອງລົດຄັນນັ້ນ
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-vh]');if(!h)return;e.preventDefault();e.stopPropagation();afClose();openVehicle(h.dataset.vh,'book')},true);
 function openVehicle(pk,tab){
   vi.open=null;
+  if(tab==='book'){vbook(pk);return}
   if(tab==='info'){vinfo(pk);return}
   if(tab==='fuel'){
     const go=()=>{if(st.data.vehicles.some(v=>v.id===pk))drawer(pk);else vnone(pk,'fuel')};
@@ -2724,7 +2747,7 @@ function bSubmit(){
   .withFailureHandler(e=>{b.disabled=false;b.textContent='✔ ບັນທຶກການຈອງ';er(e&&e.message?e.message:String(e))})
   .bookCreate({br:f.br,dept:f.dept,pk:f.pk,date:f.date,to:f.to,ti:f.ti,place:f.place.trim(),terr:f.terr,mode:f.mode,purpose:f.purpose,pnote:(f.pnote||'').trim(),pax:+f.pax,drv:(f.drv||'').trim()})}
 // ---- 2) ລົດອອກ / 3) ລົດກັບ ----
-const bTop=r=>`<div class="mch"><b>${esc(r.pl)}</b>${bBadge(r.st)}</div><div class="mut">${esc(r.br)} · ${esc(r.dept)} · ${esc(r.md)}</div><div class="modo">📅 ${esc(dfm(r.d))} · ⏰ ${esc(r.to)}–${esc(r.ti)} · 📍 ${esc(r.place)}</div><div class="mut">${esc(r.terr)} · ${esc(r.mode)}${r.drv?' ('+esc(r.drv)+')':''} · ${esc(r.id)}</div>${r.pur||r.pax?`<div class="mut">🎯 ${esc(r.pur||'–')}${r.pax?' · 👥 '+fmt(r.pax)+' ຄົນ':''}</div>`:''}`;
+const bTop=r=>`<div class="mch"><b class="vh" data-vh="${esc(r.pk)}" title="ເບິ່ງປະຫວັດລົດຄັນນີ້">${esc(r.pl)}</b>${bBadge(r.st)}</div><div class="mut">${esc(r.br)} · ${esc(r.dept)} · ${esc(r.md)}</div><div class="modo">📅 ${esc(dfm(r.d))} · ⏰ ${esc(r.to)}–${esc(r.ti)} · 📍 ${esc(r.place)}</div><div class="mut">${esc(r.terr)} · ${esc(r.mode)}${r.drv?' ('+esc(r.drv)+')':''} · ${esc(r.id)}</div>${r.pur||r.pax?`<div class="mut">🎯 ${esc(r.pur||'–')}${r.pax?' · 👥 '+fmt(r.pax)+' ຄົນ':''}</div>`:''}`;
 function bCards(list,kind){
   if(!list.length)return`<div class="card empty">${kind==='out'?'ບໍ່ມີການຈອງທີ່ລໍຖ້າລົດອອກ':'ບໍ່ມີລົດທີ່ອອກຢູ່ (ລໍຖ້າລົດກັບ)'}</div>`;
   const now=bk.data.now,lo=bk.data.lastOdo,isOut=kind==='out';
@@ -2771,7 +2794,7 @@ function bTable(rows){
   return`<div class="wrap"><table style="min-width:2500px"><thead><tr>${H.map((x,i)=>`<th${NUM.includes(i)?'':' class="t"'}>${x}</th>`).join('')}</tr></thead><tbody>${(()=>{const G=new Map();rows.forEach(r=>{if(!G.has(r.pl))G.set(r.pl,[]);G.get(r.pl).push(r)});const row=r=>{
     const i=String(r.pur||'').indexOf(': '),pu=i>0?r.pur.slice(0,i):r.pur,dt=i>0?r.pur.slice(i+2):'';
     return`<tr class="afr${r.st==='ລົດກັບແລ້ວ'?' done':''}" data-bd="${esc(r.id)}" tabindex="0" style="cursor:pointer${r.st==='ຍົກເລີກ'?';opacity:.55;text-decoration:line-through':''}"><td class="t">${esc(r.id)}</td><td class="t">${esc(r.br)}</td><td class="t">${esc(r.dept)}</td><td class="t">${esc(dfm(r.d))}</td><td class="t">${esc(r.to||'–')}</td><td class="t">${esc(r.ti||'–')}</td><td class="t">${esc(pu||'–')}</td><td class="t">${esc(dt||'–')}</td><td>${r.pax==null?'–':fmt(r.pax)}</td><td class="t">${esc(r.mode||'–')}</td><td class="t">${esc(ty[r.pk]||'–')}</td><td class="t">${esc(r.md||'–')}</td><td class="t">${esc(r.pl)}</td><td class="t">${esc(r.drv||'–')}</td><td class="t">${dOut(r)}</td><td class="t">${out(r)?esc(r.ao||'–'):'–'}</td><td class="t">${dBack(r)}</td><td class="t">${back(r)?esc(r.ai||'–'):'–'}</td><td>${r.oo==null?'–':fmt(r.oo)}</td><td>${r.oi==null?'–':fmt(r.oi)}</td><td>${r.dist==null?'–':fmt(r.dist)}</td><td class="t">${r.acc==='ມີ'?'<span class="bad">⚠ ມີ</span>':esc(r.acc||'–')}</td></tr>`};
-    return[...G].map(([pl,L])=>`<tr class="afgr"><td class="t" colspan="${H.length}"><div><b>${esc(pl||'–')}</b><span>${L.length}</span></div></td></tr>`+L.map(row).join('')).join('')})()}</tbody></table></div>`}
+    return[...G].map(([pl,L])=>`<tr class="afgr"><td class="t" colspan="${H.length}"><div><b class="vh" data-vh="${esc(L[0].pk)}" title="ເບິ່ງປະຫວັດລົດຄັນນີ້">${esc(pl||'–')}</b><span>${L.length}</span></div></td></tr>`+L.map(row).join('')).join('')})()}</tbody></table></div>`}
 // ---- Monitor ລົດອອກ / ລົດກັບ: ຕົ້ນໄມ້ສາຂາ + ຈຳນວນ (ເຊັ່ນ AppSheet) ----
 bk.mb='';bk.ex={};
 function bQ(r){const q=bk.q.trim().toLowerCase();return!q||[r.pl,r.md,r.dept,r.place,r.id,r.br,r.by].join(' ').toLowerCase().includes(q)}
@@ -2832,7 +2855,7 @@ function afOpen(id){
   const done=r.st==='ລົດກັບແລ້ວ',out=done||r.st==='ລົດອອກ',v=x=>x==null||x===''?'–':esc(String(x)),n=x=>x==null?'–':fmt(x),day=x=>x?esc(dfm(x)):'–';
   const box=(h,a)=>`<section><h4>${h}</h4>${a.map(([k,x])=>`<div><span>${k}</span><b>${x}</b></div>`).join('')}</section>`;
   const m=document.createElement('div');m.id='afm';
-  m.innerHTML=`<div class="afd${done?' done':''}" role="dialog" aria-modal="true"><header><div><small>${v(r.id)}</small><h3>${v(r.pl)} · ${v(r.md)}</h3><em>${done?'✅ ສຳເລັດ':v(r.st)}</em></div><nav>${afNav(id)}${ROLE==='admin'?`<button type="button" data-bedit="${esc(r.id)}" aria-label="ແກ້ໄຂ">✏️</button>`:''}<button type="button" data-affull aria-label="ຂະຫຍາຍ">⤢</button><button type="button" data-afclose aria-label="ປິດ">✕</button></nav></header>
+  m.innerHTML=`<div class="afd${done?' done':''}" role="dialog" aria-modal="true"><header><div><small>${v(r.id)}</small><h3>${v(r.pl)} · ${v(r.md)}</h3><em>${done?'✅ ສຳເລັດ':v(r.st)}</em></div><nav>${afNav(id)}<button type="button" data-vh="${esc(r.pk)}" aria-label="ປະຫວັດລົດ" title="ປະຫວັດລົດຄັນນີ້">🕘</button>${ROLE==='admin'?`<button type="button" data-bedit="${esc(r.id)}" aria-label="ແກ້ໄຂ">✏️</button>`:''}<button type="button" data-affull aria-label="ຂະຫຍາຍ">⤢</button><button type="button" data-afclose aria-label="ປິດ">✕</button></nav></header>
   <div class="afk"><div><b>${done?n(r.dist):'–'}</b><span>ກມ ທີ່ຂັບ</span></div><div><b>${out?v(r.ao):'–'}</b><span>ໂມງລົດອອກ</span></div><div><b>${done?v(r.ai):'–'}</b><span>ໂມງກັບ</span></div></div>
   <div class="afb">${box('🏢 ການຈອງ',[['ສາຂາ',v(r.br)],['ຝ່າຍ/ໜ່ວຍບໍລິການ',v(r.dept)],['ວັນທີ່ຈອງລົດ',day(r.d)],['ໂມງອອກເດີນທາງ',v(r.to)],['ໂມງສຳເລັດ',v(r.ti)],['ຈຸດປະສົງ',v(r.pur)],['ສະຖານທີ',v(r.place)],['ຜູ້ໂດຍສານ',n(r.pax)]])}
   ${box('🚘 ລົດ ແລະ ຜູ້ຂັບ',[['ປະເພດລົດ',v(afTy(r))],['ລຸ້ນ',v(r.md)],['ປ້າຍລົດ',v(r.pl)],['ຜູ້ຂັບລົດ',v(r.drv)],['ສະຖານະຜູ້ຂັບຂີ່',v(r.mode)]])}
