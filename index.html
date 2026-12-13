@@ -204,6 +204,8 @@ tbody tr{transition:background .12s}
 .mt-cars{margin:0 0 6px 34px}.mt-car{padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer;color:var(--mute)}.mt-car:hover{background:var(--soft)}.mt-car.r{color:var(--bad)}
 .mc.hl{box-shadow:0 0 0 3px var(--a)}
 .mmain{min-width:0}
+.mon{align-items:stretch}.mon .mmain{display:flex;flex-direction:column}.mon .mmain>.wrap{flex:1 1 0;min-height:360px;max-height:none}
+@media(max-width:820px){.mon .mmain>.wrap{flex:none;min-height:0;max-height:70vh}}
 #amo input[type=date]{pointer-events:auto;position:relative;z-index:1;min-width:0;cursor:pointer;touch-action:manipulation}
 .amo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}.amo[hidden]{display:none}.amc{width:min(560px,100%);margin-bottom:4vh}.amc .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.amc .hint{font-size:13px;color:var(--mute);margin-top:6px}#addb{margin-left:auto}.mon .mt-car{display:flex;gap:8px;justify-content:space-between}.mt-car .n{font-weight:600;color:var(--ink)}.mt-item.z{opacity:.55}
 @media(max-width:820px){.mon{grid-template-columns:1fr}.mtree{position:static;max-height:none}}
@@ -424,7 +426,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 .utb td,.utb th{white-space:nowrap}.utb tr.ur{cursor:pointer}.utb tr.ur:hover td{background:color-mix(in srgb,var(--a) 8%,transparent)}.utb tr.ur.sel td{background:color-mix(in srgb,var(--a) 14%,transparent)}
 .udt>td{white-space:normal!important;padding:12px!important}.ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .ugrid h4{margin:0 0 6px;font-size:13px}.urow{display:grid;grid-template-columns:minmax(80px,1.3fr) minmax(60px,1fr) auto;gap:8px;align-items:center;padding:3px 0;font-size:13px}
-#u-br{width:auto!important;flex:0 0 auto!important;max-width:240px}.ulab{font-weight:700;padding:0 6px}.ucr{color:#f5b301}
+.ufp{margin-bottom:12px}.ufg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.ufg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.ufg .fi{width:100%}.btn.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff}.ulab{font-weight:700;padding:0 6px}.ucr{color:#f5b301}
 </style>
 </head>
 <body>
@@ -1928,16 +1930,18 @@ function vinfo(pk,idx){
 }
 function vnone(pk,tab){st.drawer=null;rs.drawer=null;vi.open=null;$('#dr').hidden=false;$('#dr').innerHTML=`<aside>${vtabs(pk,tab)}<h2>${esc(pk)}</h2><div class="empty">ບໍ່ມີຂໍ້ມູນ${tab==='fuel'?'ນໍ້າມັນ':'ສ້ອມແປງ'}ຂອງລົດຄັນນີ້</div></aside>`}
 // ===================== ສະຖິຕິການໃຊ້ລົດ: ຜູ້ໃຊ້ລົດຫຼາຍສຸດ + ຈຸດປະສົງ (ອາທິດ/ເດືອນ/ໄຕມາດ/ປີ) =====================
-const us={mode:'month',a:new Date(),view:'drv',sort:'n',inc:false,br:'',sel:''};
+const us={mode:'month',a:new Date(),view:'drv',sort:'n',inc:false,sel:'',fo:false,f:{}};
 const U_SELF='(ຂັບເອງ — ບໍ່ລະບຸຊື່)',U_NODEPT='(ບໍ່ລະບຸຝ່າຍ)',U_NOPUR='(ບໍ່ລະບຸ)';
 const uy=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function uRange(mode,a){
   const y=a.getFullYear(),m=a.getMonth();let f,t,pf,pt,lab;
+  if(mode==='all')return{f:'0000-01-01',t:'9999-12-31',pf:null,pt:null,lab:'ທັງໝົດ'};
   if(mode==='week'){const mon=new Date(y,m,a.getDate()-((a.getDay()+6)%7));f=mon;t=new Date(y,m,mon.getDate()+6);pf=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7);pt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-1);lab='ອາທິດ '+dfm(uy(f))+' – '+dfm(uy(t))}
   else if(mode==='quarter'){const q=Math.floor(m/3);f=new Date(y,q*3,1);t=new Date(y,q*3+3,0);pf=new Date(y,q*3-3,1);pt=new Date(y,q*3,0);lab='ໄຕມາດ '+(q+1)+' / '+y}
   else if(mode==='year'){f=new Date(y,0,1);t=new Date(y,11,31);pf=new Date(y-1,0,1);pt=new Date(y-1,11,31);lab='ປີ '+y}
   else{f=new Date(y,m,1);t=new Date(y,m+1,0);pf=new Date(y,m-1,1);pt=new Date(y,m,0);lab='ເດືອນ '+(m+1)+' / '+y}
   return{f:uy(f),t:uy(t),pf:uy(pf),pt:uy(pt),lab}}
+function uEff(){const F=us.f;if(F.from||F.to)return{f:F.from||'0000-01-01',t:F.to||'9999-12-31',pf:null,pt:null,lab:(F.from?dfm(F.from):'…')+' – '+(F.to?dfm(F.to):'…'),custom:true};return uRange(us.mode,us.a)}
 function uShift(dir){const a=us.a,y=a.getFullYear(),m=a.getMonth(),d=a.getDate();
   us.a=us.mode==='week'?new Date(y,m,d+7*dir):us.mode==='quarter'?new Date(y,m+3*dir,1):us.mode==='year'?new Date(y+dir,0,1):new Date(y,m+dir,1)}
 const uUsed=r=>r.st==='ລົດອອກ'||r.st==='ລົດກັບແລ້ວ'||(us.inc&&r.st==='ຈອງແລ້ວ');
@@ -1946,10 +1950,12 @@ const uKm=r=>r.st==='ລົດກັບແລ້ວ'&&r.oi!=null&&r.oo!=null&&r.
 function uHrs(r){if(r.st!=='ລົດກັບແລ້ວ'||!r.ao||!r.ai)return 0;const a=new Date((r.aod||r.d)+'T'+r.ao),b=new Date((r.aid||r.aod||r.d)+'T'+r.ai),h=(b-a)/36e5;return isFinite(h)&&h>0&&h<240?h:0}
 const uName=r=>us.view==='dept'?(r.dept||U_NODEPT):((r.mode==='ຂັບເອງ'||!r.drv)?U_SELF:r.drv);
 const uSub=r=>us.view==='dept'?((r.mode==='ຂັບເອງ'||!r.drv)?U_SELF:r.drv):(r.dept||U_NODEPT);
+const uTerr=r=>r.terrA||r.terr||'';
+const uPass=r=>{const F=us.f;return(!F.br||r.br===F.br)&&(!F.dept||r.dept===F.dept)&&(!F.pur||afPur(r)===F.pur)&&(!F.drv||r.drv===F.drv)&&(!F.mode||r.mode===F.mode)&&(!F.terr||uTerr(r)===F.terr)};
 function uAgg(f,t){
   const M=new Map(),P=new Map();let tot={n:0,km:0,h:0};
   (bk.data.rows||[]).forEach(r=>{
-    if(!uUsed(r)||(us.br&&r.br!==us.br))return;const d=uDate(r);if(!d||d<f||d>t)return;
+    if(!uUsed(r)||!uPass(r))return;const d=uDate(r);if(!d||d<f||d>t)return;
     const k=uName(r),pu=afPur(r)||U_NOPUR,km=uKm(r),h=uHrs(r);
     let o=M.get(k);if(!o){o={name:k,n:0,km:0,h:0,pur:new Map(),veh:new Map(),sub:new Map()};M.set(k,o)}
     o.n++;o.km+=km;o.h+=h;o.pur.set(pu,(o.pur.get(pu)||0)+1);o.veh.set(r.pl,(o.veh.get(r.pl)||0)+1);const sb=uSub(r);o.sub.set(sb,(o.sub.get(sb)||0)+1);
@@ -1960,40 +1966,45 @@ const uTop=m=>[...m].sort((a,b)=>b[1]-a[1]);
 function usageDraw(){
   const box=$('#u-body');if(!box)return;
   if(!bk.data){box.innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';return}
-  const adm=ROLE==='admin',R=uRange(us.mode,us.a),cur=uAgg(R.f,R.t),prv=uAgg(R.pf,R.pt);
+  const adm=ROLE==='admin',R=uEff(),cur=uAgg(R.f,R.t),prv=R.pf?uAgg(R.pf,R.pt):null,F=us.f;
   const key={n:'n',km:'km',h:'h'}[us.sort]||'n',rows=[...cur.M.values()].sort((a,b)=>b[key]-a[key]||b.n-a.n);
-  const mx=rows.length?Math.max(1,rows[0][key]):1,named=rows.filter(r=>r.name!==U_SELF&&r.name!==U_NODEPT);
-  const dlt=(a,b)=>{const d=a-b;return d===0?'<span class="mut">= ເທົ່າກັບຊ່ວງກ່ອນ</span>':`<span class="${d>0?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span> <span class="mut">ທຽບຊ່ວງກ່ອນ</span>`};
-  const avg=rows.length?cur.tot.n/rows.length:0,top=rows[0];
+  const mx=rows.length?Math.max(1,rows[0][key]):1,named=rows.filter(r=>r.name!==U_SELF&&r.name!==U_NODEPT),top=rows[0];
+  const dlt=(a,b)=>{if(!prv)return'';const d=a-b;return d===0?'<span class="mut">= ເທົ່າກັບຊ່ວງກ່ອນ</span>':`<span class="${d>0?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span> <span class="mut">ທຽບຊ່ວງກ່ອນ</span>`};
   const seg=(id,arr,v)=>`<div class="seg" id="${id}">${arr.map(([k,l])=>`<button data-k="${k}"${k===v?' class="on"':''}>${l}</button>`).join('')}</div>`;
-  const brs=[...new Set((bk.data.rows||[]).map(r=>r.br).filter(Boolean))].sort();
-  let h=`<div class="bar">${seg('u-mode',[['week','ອາທິດ'],['month','ເດືອນ'],['quarter','ໄຕມາດ'],['year','ປີ']],us.mode)}
-   <button class="btn" data-u="prev">‹</button><span class="ulab">${esc(R.lab)}</span><button class="btn" data-u="next">›</button><button class="btn" data-u="today">ມື້ນີ້</button>
+  const RW=bk.data.rows||[],uniq=g=>[...new Set(RW.map(g).filter(Boolean))].sort();
+  const opt=(arr,v)=>'<option value="">ທັງໝົດ</option>'+arr.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  const fs=(k,l,arr)=>`<label>${l}<select class="fi${F[k]?' on':''}" data-uf="${k}">${opt(arr,F[k])}</select></label>`;
+  const nAct=['from','to','br','dept','pur','drv','mode','terr'].filter(k=>F[k]).length+(us.inc?1:0);
+  let h=`<div class="bar">${seg('u-mode',[['week','ອາທິດ'],['month','ເດືອນ'],['quarter','ໄຕມາດ'],['year','ປີ'],['all','ທັງໝົດ']],R.custom?'':us.mode)}
+   ${(us.mode==='all'||R.custom)?'':`<button class="btn" data-u="prev">‹</button><span class="ulab">${esc(R.lab)}</span><button class="btn" data-u="next">›</button><button class="btn" data-u="today">ມື້ນີ້</button>`}
+   ${R.custom?`<span class="ulab">${esc(R.lab)}</span>`:''}
    ${seg('u-view',[['drv','👤 ຕາມຜູ້ຂັບ'],['dept','🏢 ຕາມຝ່າຍ']],us.view)}
    ${seg('u-sort',[['n','ຈຳນວນຄັ້ງ'],['km','ໄລຍະທາງ'],['h','ຊົ່ວໂມງ']],us.sort)}
-   ${adm?`<select class="fi" id="u-br"><option value="">ທຸກສາຂາ</option>${brs.map(b=>`<option value="${esc(b)}"${b===us.br?' selected':''}>${esc(b)}</option>`).join('')}</select>`:''}
-   <label class="mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="u-inc"${us.inc?' checked':''}> ລວມທີ່ຈອງແລ້ວ (ຍັງບໍ່ອອກ)</label></div>`;
+   <button class="btn${nAct?' on':''}" data-u="fo">☰ Filter${nAct?` (${nAct})`:''}</button></div>`;
+  if(us.fo)h+=`<div class="card ufp"><div class="ufg"><label>ຈາກວັນທີ<input type="date" class="fi" data-uf="from" value="${esc(F.from||'')}"></label><label>ຫາວັນທີ<input type="date" class="fi" data-uf="to" value="${esc(F.to||'')}"></label>
+   ${adm?fs('br','ສາຂາ',uniq(r=>r.br)):''}${fs('dept','ຝ່າຍ/ໜ່ວຍບໍລິການ',uniq(r=>r.dept))}${fs('pur','ຈຸດປະສົງ',uniq(afPur))}${fs('drv','ຜູ້ຂັບລົດ',uniq(r=>r.drv))}${fs('mode','ສະຖານະຜູ້ຂັບຂີ່',['ຂັບເອງ','ໂຊເຟີ້'])}${fs('terr','ພູມສັນຖານ',uniq(uTerr))}
+   <label>ການນັບ<select class="fi${us.inc?' on':''}" data-uf="inc"><option value="">ລົດອອກ/ກັບແລ້ວ</option><option value="1"${us.inc?' selected':''}>ລວມທີ່ຈອງແລ້ວ (ຍັງບໍ່ອອກ)</option></select></label></div>
+   <div style="margin-top:8px"><button class="btn" data-u="clr">✕ ລ້າງ filter</button> <span class="mut" style="font-size:12px">ຖ້າເລືອກຊ່ວງວັນທີ ຈະໃຊ້ແທນ ອາທິດ/ເດືອນ/ໄຕມາດ/ປີ</span></div></div>`;
   if(!cur.tot.n){box.innerHTML=h+'<div class="card empty">ບໍ່ມີການໃຊ້ລົດໃນຊ່ວງນີ້</div>';return}
   const kp=(l,v,u,d)=>`<div><small>${l}</small><b>${v}${u?` <i>${u}</i>`:''}</b><div class="dl">${d||'&nbsp;'}</div></div>`;
-  h+=`<div class="ukp">${kp('ການໃຊ້ລົດທັງໝົດ',fmt(cur.tot.n),'ຄັ້ງ',dlt(cur.tot.n,prv.tot.n))}${kp('ໄລຍະທາງລວມ',fmt(cur.tot.km),'km',dlt(cur.tot.km,prv.tot.km))}${kp('ຊົ່ວໂມງໃຊ້ງານລວມ',fmt(cur.tot.h,1),'ຊມ.','')}${kp(us.view==='dept'?'ຈຳນວນຝ່າຍທີ່ໃຊ້':'ຈຳນວນຜູ້ຂັບທີ່ໃຊ້',fmt(named.length),'','ສະເລ່ຍ '+fmt(avg,1)+' ຄັ້ງ/ຄົນ')}${top?kp('👑 ໃຊ້ຫຼາຍສຸດ',`<span style="font-size:17px">${esc(top.name)}</span>`,'',`${fmt(top.n)} ຄັ້ງ · ${fmt(top.n/cur.tot.n*100,0)}% ຂອງທັງໝົດ${avg>0?' · '+fmt(top.n/avg,1)+'× ຂອງສະເລ່ຍ':''}`):''}</div>`;
-  const pv=n=>prv.M.get(n)?prv.M.get(n).n:0,val=r=>key==='n'?fmt(r.n):key==='km'?fmt(r.km):fmt(r.h,1);
-  h+=`<div class="card"><h3 style="margin:0 0 8px">🏆 ອັນດັບ${us.view==='dept'?'ຝ່າຍ':'ຜູ້ຂັບ'}ທີ່ໃຊ້ລົດຫຼາຍສຸດ · ${esc(R.lab)}</h3><div class="wrap"><table class="utb"><thead><tr><th>#</th><th class="t">${us.view==='dept'?'ຝ່າຍ/ໜ່ວຍບໍລິການ':'ຜູ້ຂັບລົດ'}</th><th>ຄັ້ງ</th><th class="t">ສັດສ່ວນ</th><th>ໄລຍະທາງ (km)</th><th>ຊົ່ວໂມງ</th><th class="t">ຈຸດປະສົງຫຼັກ</th><th class="t">ທຽບຊ່ວງກ່ອນ</th></tr></thead><tbody>`;
+  h+=`<div class="ukp">${kp('ການໃຊ້ລົດທັງໝົດ',fmt(cur.tot.n),'ຄັ້ງ',prv?dlt(cur.tot.n,prv.tot.n):'')}${kp('ໄລຍະທາງລວມ',fmt(cur.tot.km),'km',prv?dlt(cur.tot.km,prv.tot.km):'')}${kp('ຊົ່ວໂມງໃຊ້ງານລວມ',fmt(cur.tot.h,1),'ຊມ.','')}${kp(us.view==='dept'?'ຈຳນວນຝ່າຍທີ່ໃຊ້':'ຈຳນວນຜູ້ຂັບທີ່ໃຊ້',fmt(named.length),'','')}${top?kp('👑 ໃຊ້ຫຼາຍສຸດ',`<span style="font-size:17px">${esc(top.name)}</span>`,'',''):''}</div>`;
+  h+=`<div class="card"><h3 style="margin:0 0 8px">🏆 ອັນດັບ${us.view==='dept'?'ຝ່າຍ':'ຜູ້ຂັບ'}ທີ່ໃຊ້ລົດຫຼາຍສຸດ · ${esc(R.lab)}</h3><div class="wrap"><table class="utb"><thead><tr><th>#</th><th class="t">${us.view==='dept'?'ຝ່າຍ/ໜ່ວຍບໍລິການ':'ຜູ້ຂັບລົດ'}</th><th>ຄັ້ງ</th><th class="t">ສັດສ່ວນ</th><th>ໄລຍະທາງ (km)</th><th>ຊົ່ວໂມງ</th><th class="t">ຈຸດປະສົງຫຼັກ</th></tr></thead><tbody>`;
   rows.forEach((r,i)=>{
-    const tp=uTop(r.pur)[0],dd=r.n-pv(r.name),sel=us.sel===r.name;
-    h+=`<tr class="ur${sel?' sel':''}" data-un="${esc(r.name)}"><td>${i===0?'<span class="ucr">👑</span>':i+1}</td><td class="t"><b>${esc(r.name)}</b></td><td>${fmt(r.n)}</td><td class="t"><div class="ubw"><div class="ub" style="width:${Math.max(3,r[key]/mx*100)}%"></div></div></td><td>${fmt(r.km)}</td><td>${fmt(r.h,1)}</td><td class="t">${tp?esc(tp[0])+' <span class="mut">('+fmt(tp[1]/r.n*100,0)+'%)</span>':'–'}</td><td class="t">${pv(r.name)?`<span class="${dd>0?'good':dd<0?'bad':'mut'}">${dd>0?'▲ +':dd<0?'▼ ':'= '}${fmt(dd)}</span>`:'<span class="mut">ໃໝ່</span>'}</td></tr>`;
+    const tp=uTop(r.pur)[0],sel=us.sel===r.name;
+    h+=`<tr class="ur${sel?' sel':''}" data-un="${esc(r.name)}"><td>${i===0?'<span class="ucr">👑</span>':i+1}</td><td class="t"><b>${esc(r.name)}</b></td><td>${fmt(r.n)}</td><td class="t"><div class="ubw"><div class="ub" style="width:${Math.max(3,r[key]/mx*100)}%"></div></div></td><td>${fmt(r.km)}</td><td>${fmt(r.h,1)}</td><td class="t">${tp?esc(tp[0])+' <span class="mut">('+fmt(tp[1]/r.n*100,0)+'%)</span>':'–'}</td></tr>`;
     if(sel){const list=(m,n)=>uTop(m).slice(0,n).map(([k,c])=>`<div class="urow"><span>${esc(k)}</span><div class="ubw"><div class="ub" style="width:${c/r.n*100}%"></div></div><b>${fmt(c)}</b></div>`).join('');
-      h+=`<tr class="udt"><td colspan="8"><div class="ugrid"><div><h4>🎯 ນຳໃຊ້ໄປໃນຈຸດປະສົງໃດ</h4>${list(r.pur,10)}</div><div><h4>🚘 ລົດທີ່ໃຊ້</h4>${list(r.veh,8)}</div><div><h4>${us.view==='dept'?'👤 ຜູ້ຂັບ':'🏢 ຝ່າຍ/ໜ່ວຍບໍລິການ'}</h4>${list(r.sub,8)}</div></div></td></tr>`}});
-  h+=`</tbody></table></div><div class="mut" style="font-size:12px;margin-top:6px">ຄິດຈາກການຈອງທີ່ລົດອອກ/ກັບແລ້ວ ຕາມວັນທີອອກຈິງ. ໄລຍະທາງ ແລະຊົ່ວໂມງນັບສະເພາະລາຍການທີ່ກັບແລ້ວ. ຄິກແຖວເພື່ອເບິ່ງລາຍລະອຽດ.${us.view==='drv'?' ການຈອງແບບ "ຂັບເອງ" ລະບົບບໍ່ໄດ້ເກັບຊື່ຜູ້ໃຊ້ ຈຶ່ງລວມເປັນແຖວດຽວ — ເບິ່ງ "ຕາມຝ່າຍ" ເພື່ອເຫັນທຸກການຈອງ.':''}</div></div>`;
+      h+=`<tr class="udt"><td colspan="7"><div class="ugrid"><div><h4>🎯 ນຳໃຊ້ໄປໃນຈຸດປະສົງໃດ</h4>${list(r.pur,10)}</div><div><h4>🚘 ລົດທີ່ໃຊ້</h4>${list(r.veh,8)}</div><div><h4>${us.view==='dept'?'👤 ຜູ້ຂັບ':'🏢 ຝ່າຍ/ໜ່ວຍບໍລິການ'}</h4>${list(r.sub,8)}</div></div></td></tr>`}});
+  h+=`</tbody></table></div></div>`;
   const pr=[...cur.P.values()].sort((a,b)=>b.n-a.n),pm=pr[0].n;
   h+=`<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">🎯 ຈຸດປະສົງການນຳໃຊ້ · ${esc(R.lab)}</h3><div class="wrap"><table class="utb"><thead><tr><th>#</th><th class="t">ຈຸດປະສົງ</th><th>ຄັ້ງ</th><th class="t">ສັດສ່ວນ</th><th>ໄລຍະທາງ (km)</th><th class="t">${us.view==='dept'?'ຝ່າຍ':'ຜູ້ຂັບ'}ທີ່ໃຊ້ຫຼາຍສຸດ</th></tr></thead><tbody>${pr.map((q,i)=>{const w=uTop(q.who)[0];return`<tr><td>${i+1}</td><td class="t"><b>${esc(q.name)}</b></td><td>${fmt(q.n)} <span class="mut">(${fmt(q.n/cur.tot.n*100,0)}%)</span></td><td class="t"><div class="ubw"><div class="ub" style="width:${Math.max(3,q.n/pm*100)}%"></div></div></td><td>${fmt(q.km)}</td><td class="t">${w?esc(w[0])+' <span class="mut">('+fmt(w[1])+' ຄັ້ງ)</span>':'–'}</td></tr>`}).join('')}</tbody></table></div></div>`;
   box.innerHTML=h}
 $('#u-body').addEventListener('click',e=>{
   const sg=e.target.closest('.seg button');
-  if(sg){const id=sg.parentElement.id,k=sg.dataset.k;if(id==='u-mode'){us.mode=k;us.sel=''}else if(id==='u-view'){us.view=k;us.sel=''}else if(id==='u-sort')us.sort=k;usageDraw();return}
+  if(sg){const id=sg.parentElement.id,k=sg.dataset.k;if(id==='u-mode'){us.mode=k;us.f.from=us.f.to='';us.sel=''}else if(id==='u-view'){us.view=k;us.sel=''}else if(id==='u-sort')us.sort=k;usageDraw();return}
   const b=e.target.closest('[data-u]');
-  if(b){const k=b.dataset.u;if(k==='today')us.a=new Date();else uShift(k==='prev'?-1:1);us.sel='';usageDraw();return}
+  if(b){const k=b.dataset.u;if(k==='fo')us.fo=!us.fo;else if(k==='clr'){us.f={};us.inc=false;us.sel=''}else{if(k==='today')us.a=new Date();else uShift(k==='prev'?-1:1);us.sel=''}usageDraw();return}
   const r=e.target.closest('tr[data-un]');if(r){us.sel=us.sel===r.dataset.un?'':r.dataset.un;usageDraw()}});
-$('#u-body').addEventListener('change',e=>{if(e.target.id==='u-br'){us.br=e.target.value;us.sel='';usageDraw()}else if(e.target.id==='u-inc'){us.inc=e.target.checked;us.sel='';usageDraw()}});
+$('#u-body').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.uf;if(!k)return;if(k==='inc')us.inc=e.target.value==='1';else us.f[k]=e.target.value;us.sel='';usageDraw()});
 // ---- ປະຫວັດການຈອງ/ການເຄື່ອນໄຫວຂອງລົດແຕ່ລະຄັນ (ແທັບ "ປະຫວັດຈອງ" ໃນແຖບຂໍ້ມູນລົດ) ----
 const vb={cur:null};
 function vhGo(pl){closeDr();bk.q=pl||'';bk.br='';bk.mb2='';bk.mp='';const q=$('#bq');if(q)q.value=bk.q;setPage('bst')}
