@@ -445,6 +445,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   <button data-p="repair"><i>🔧</i><span>ສ້ອມແປງ</span></button>
   <button data-p="maint"><i>🛠</i><span>ບຳລຸງ</span><em class="nb" id="nb" hidden></em></button>
   <button data-p="rset" id="rsetnav" hidden><i>⚙️</i><span>ຕັ້ງຄ່າສ້ອມແປງ</span></button>
+  <button type="button" id="orgnav" hidden><i>🏢</i><span>ສາຂາ ແລະ ຝ່າຍ</span></button>
   <div class="sfoot"><div class="sfu"><i>👤</i><div><b id="sfuser">–</b><small>ຜູ້ໃຊ້ປັດຈຸບັນ</small></div></div><div class="sflo" id="sflo" role="button" tabindex="0">🚪 ອອກຈາກລະບົບ</div></div>
 </nav>
 <div class="content">
@@ -1417,7 +1418,12 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   // ---------- ຟັງຊັນ server (ທັງໝົດ) ----------
   let SESS_ROLE = '', SESS_BR = '';
   const setSess = r => { if (r && (r.ok === undefined || r.ok)) { SESS_ROLE = r.role || ''; SESS_BR = r.br || ''; } };
+  const DEF_DEPTS = BOOK.DEPTS.slice();
+  window.ORG = { branches: [], depts: DEF_DEPTS.slice() };
+  const orgApply = o => { ORG.branches = (o && o.branches) || []; ORG.depts = o && o.depts ? o.depts : DEF_DEPTS.slice(); BOOK.DEPTS.splice(0, BOOK.DEPTS.length, ...ORG.depts); return ORG; };
   const SERVER = {
+    orgGet: async t => orgApply(await rpc('app_org_get', { p_token: t })),
+    orgSave: async (o, t) => orgApply(await rpc('app_org_save', { p_token: t, p: o })),
     loginOptions: async () => rpc('app_login_options'),
     login: async (u, c) => { const r = await rpc('app_login', { p_user: u == null ? null : u, p_code: c == null ? '' : c }); bust(); setSess(r); return r; },
     whoami: async t => { const r = await rpc('app_whoami', { p_token: t || '' }); setSess(r); return r; },
@@ -1467,7 +1473,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 </script>
 <script>
 // ===== ເຂົ້າສູ່ລະບົບ / ສິດ: token ຖືກສົ່ງໄປກັບທຸກການເອີ້ນ server ອັດຕະໂນມັດ =====
-const ARITY={getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:0,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
+const ARITY={orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:0,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
 const AUTHK='maint_tok';let ROLE='',MYBR='';
 const tokGet=()=>{try{return localStorage.getItem(AUTHK)||''}catch(e){return ''}},tokSet=v=>{try{v?localStorage.setItem(AUTHK,v):localStorage.removeItem(AUTHK)}catch(e){}};
 function gsr(base){return new Proxy(base,{get(t,p){const v=t[p];if(typeof v!=='function')return v;
@@ -2444,7 +2450,7 @@ function mSettings(){
   <div class="card" style="margin-bottom:14px"><div class="hd"><h3>🔐 ລະຫັດ Admin ແລະ ບັນທຶກ</h3></div><div class="mrow"><input id="mpin" type="hidden"><label class="mlab">ລະຫັດ Admin ໃໝ່ (ຫວ່າງ = ບໍ່ປ່ຽນ, ຢ່າງໜ້ອຍ 4 ຕົວ)<input id="mnpin" class="fi" type="password" autocomplete="off"></label></div>
   <div id="merr" class="merr"></div><button class="btn pri" data-saveset="1">💾 ບັນທຶກການຕັ້ງຄ່າ</button></div>
   <div class="card" style="margin-bottom:14px"><div class="hd"><h3>🔑 ລະຫັດເຂົ້າຂອງສາຂາ</h3></div><div class="mut">ຕອນເຂົ້າລະບົບ ສາຂາເລືອກຊື່ສາຂາຕົນ ແລ້ວໃສ່ລະຫັດນີ້ ຈະເຫັນສະເພາະລົດຂອງສາຂາຕົນ ແລະ ເບິ່ງໄດ້ຢ່າງດຽວ. ຫວ່າງ = ບໍ່ປ່ຽນ · ພິມ - ເພື່ອລຶບລະຫັດ · ຢ່າງໜ້ອຍ 4 ຕົວ.</div>
-  ${[...new Set(d.vehicles.map(v=>v.br).filter(Boolean))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b)).map(br=>`<label class="mlab" style="margin-top:8px">${esc(bName(br))} · <span class="mut">${(d.settings.bcSet||{})[br]?'✓ ມີລະຫັດແລ້ວ':'ຍັງບໍ່ມີລະຫັດ'}</span><input class="fi" data-bc="${esc(br)}" type="text" autocomplete="off" placeholder="ລະຫັດໃໝ່"></label>`).join('')}
+  ${[...new Set(d.vehicles.map(v=>v.br).concat(ORG.branches).filter(Boolean))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b)).map(br=>`<label class="mlab" style="margin-top:8px">${esc(bName(br))} · <span class="mut">${(d.settings.bcSet||{})[br]?'✓ ມີລະຫັດແລ້ວ':'ຍັງບໍ່ມີລະຫັດ'}</span><input class="fi" data-bc="${esc(br)}" type="text" autocomplete="off" placeholder="ລະຫັດໃໝ່"></label>`).join('')}
   <div id="mbcerr" class="merr"></div><button class="btn pri" data-savebc="1">💾 ບັນທຶກລະຫັດສາຂາ</button></div>
   <div class="card"><div class="hd"><h3>🧱 ຕັ້ງມື້ເລີ່ມນັບໃໝ່</h3></div><div class="mut">ທຸກຄັນຈະເລີ່ມນັບໃໝ່ຈາກວັນທີ່ທີ່ເລືອກ (ໃຊ້ເລກໄມຫຼ້າສຸດຂອງແຕ່ລະຄັນ ໃນ ຫຼື ກ່ອນວັນນັ້ນ). ຖານເກົ່າ ແລະ ການຢືນຢັນເກົ່າຈະຖືກຕັດອອກ. ລົດທີ່ບໍ່ມີເລກໄມຮອດວັນນັ້ນ ຈະໃຊ້ເລກໄມທຳອິດທີ່ມີຫຼັງວັນນັ້ນ (ໃກ້ວັນທີ່ເລືອກທີ່ສຸດ); ຖ້າບໍ່ມີເລກໄມເລີຍ ຈະຂຶ້ນ "ຍັງບໍ່ຕັ້ງຖານ". ໃຊ້ກັບ${ms.br?'ສາຂາ '+esc(bName(ms.br)):'ທຸກສາຂາ'} (ປ່ຽນໄດ້ທີ່ຕົວເລືອກສາຂາດ້ານເທິງ).</div>
   <div class="mrow"><label class="mlab" id="minitdw">ວັນທີ່ເລີ່ມນັບ<input id="minitd" class="fi" type="date" max="${d.today}" value="${store.get('mstart','2026-09-01')}"></label></div><div class="mrow"><label class="mlab">ຊື່ຜູ້ດຳເນີນການ<input id="minitby" class="fi" value="${esc(store.get('mby','Admin'))}"></label></div>
@@ -2700,6 +2706,7 @@ function vfOpen(mode,pk,idx){
   const V=k=>mode==='edit'?vf.orig[k]:'';
   const I=(id,lab,o)=>{o=o||{};return`<label class="mlab">${lab}${o.req?' <span class="req">*</span>':''}<input id="vf-${id}" class="fi" type="${o.t||'text'}" value="${esc(V(id))}" placeholder="${esc(o.ph||'')}"${o.l?` list="vfl-${o.l}"`:''}${o.x?' '+o.x:''}></label>`};
   const NUM='min="0" inputmode="numeric"',brs=uq('brn').sort((a,b)=>bOrd(a)-bOrd(b)||String(a).localeCompare(b));
+  ORG.branches.forEach(b=>{if(!brs.includes(b))brs.push(b)});
   const brSel=(adm||mode==='new'&&adm)?`<label class="mlab">ສາຂາ${mode==='new'?' <span class="req">*</span>':''}<select id="vf-br" class="fi">${mode==='new'?'<option value="">— ເລືອກສາຂາ —</option>':''}${brs.map(b=>`<option value="${esc(b)}"${b===vf.orig.br?' selected':''}>${esc(bName(b))}</option>`).join('')}</select></label>`
     :`<div class="mlab">ສາຂາ<div class="fi" style="background:var(--bg)">${esc(bName(mode==='new'?MYBR:R.brn))}</div></div>`;
   const insCur=V('ins'),insOpts=['ຊື້ແລ້ວ','ບໍ່ໄດ້ຊື້'];if(insCur&&!insOpts.includes(insCur))insOpts.push(insCur);
@@ -3141,12 +3148,13 @@ function showLogin(msg){const el=$('#lgn');if(!el)return;st.mc={};if(LOGIN_BG){e
   setTimeout(()=>{const i=$('#lgc');i&&i.focus()},30);
   const u0=$('#lgu');if(u0)u0.value=last}
 function applyRole(){const adm=ROLE==='admin';document.body.classList.toggle('ro',!adm);
-  $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;
+  $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;$('#orgnav').hidden=!adm;
   const sfu=$('#sfuser');if(sfu)sfu.textContent=adm?'ຜູ້ບໍລິຫານ (Admin)':'ສາຂາ '+bName(MYBR);const lo=$('#lgo');if(lo)lo.title='ອອກຈາກລະບົບ ('+(adm?'Admin':'ສາຂາ '+bName(MYBR))+')';
   if(adm){ms.br=store.get('mbr','')||''}else{ms.br=MYBR;ms.view=ms.view==='settings'?'alerts':ms.view;if(!['vehicle','fuel','repair','maint','book','bout','bin','bst','usage'].includes(st.page))st.page='maint'}}
 let started=0;
 ['#q','#rq','#mq'].forEach(s=>{const el=$(s),f=el&&el.oninput;if(f){let tm;el.oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>f.call(el,e),180)}}});
-function startApp(){applyRole();setTimeout(()=>{loadVInfo(docCalc)},4000);if(started){setPage(st.page,true);load();return}started=1;setPage(st.page,true);setAuto();load();if(ROLE==='admin')setTimeout(()=>{if(st.page!=='maint')loadMaint(true)},2500)}
+function startApp(){const go=()=>startApp2();GSR().withSuccessHandler(go).withFailureHandler(go).orgGet()}
+function startApp2(){applyRole();setTimeout(()=>{loadVInfo(docCalc)},4000);if(started){setPage(st.page,true);load();return}started=1;setPage(st.page,true);setAuto();load();if(ROLE==='admin')setTimeout(()=>{if(st.page!=='maint')loadMaint(true)},2500)}
 function doLogout(){gsr(google.script.run).logout(tokGet());tokSet('');ROLE='';MYBR='';ms.data=null;st.data=null;rs.data=null;showLogin()}
 $('#lgo').onclick=doLogout;{const sl=$('#sflo');if(sl){sl.onclick=doLogout;sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doLogout()}}}}
 (function boot(){const t=tokGet();if(!t){showLogin();return}
@@ -3194,6 +3202,39 @@ document.addEventListener('keydown',e=>{if($('#dr').hidden||!/^Arrow(Left|Right)
   document.body.classList.toggle('sbc',!!store.get('sbc',0));tg.title=document.body.classList.contains('sbc')?'ຂະຫຍາຍເມນູ':'ຫຍໍ້ເມນູ';
   tg.onclick=()=>apply(!document.body.classList.contains('sbc'));
   tg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg.click()}};
+})();
+</script>
+<style>#orgdlg{width:min(520px,94vw);max-height:88vh;border:0;border-radius:14px;padding:18px;background:#fff;color:#16202e}#orgdlg::backdrop{background:#0008}
+#orgdlg h4{margin:16px 0 6px}#orgdlg .or{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e5eaf1}#orgdlg .add{display:flex;gap:8px;margin-top:8px}#orgdlg .add input{flex:1;min-width:0}</style>
+<dialog id="orgdlg"></dialog>
+<script>
+// ===== ຕັ້ງຄ່າ ສາຂາ ແລະ ຝ່າຍ/ໜ່ວຍບໍລິການ (Admin) =====
+(function(){
+  const d=$('#orgdlg');let all=[],busy=false;
+  const err=e=>{busy=false;const m=$('#orgerr');const t=e&&e.message?e.message:String(e);if(m)m.textContent=t;else toast(t)};
+  const row=(x,k)=>`<div class="or"><span>${esc(x)}</span>${k?`<button type="button" class="btn sm" data-del="${k}" data-v="${esc(x)}">ລຶບ</button>`:'<small>ມີລົດແລ້ວ</small>'}</div>`;
+  const add=(k,ph)=>`<div class="add"><input class="fi" id="org-${k}" maxlength="120" placeholder="${ph}"><button type="button" class="btn pri" data-add="${k}">ເພີ່ມ</button></div>`;
+  function draw(){
+    const br=[...new Set(all.concat(ORG.branches))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
+    d.innerHTML=`<div class="or"><h3 style="margin:0">ສາຂາ ແລະ ຝ່າຍ/ໜ່ວຍບໍລິການ</h3><button type="button" class="btn" data-x>ປິດ</button></div><div id="orgerr" class="merr"></div>
+    <h4>ສາຂາ (${br.length})</h4>${br.map(b=>row(b,ORG.branches.includes(b)&&!all.veh.has(b)?'branches':'')).join('')}${add('branches','ຊື່ສາຂາໃໝ່ (ຮູບແບບດຽວກັບສາຂາເກົ່າ)')}
+    <h4>ຝ່າຍ/ໜ່ວຍບໍລິການ (${ORG.depts.length})</h4>${ORG.depts.map(x=>row(x,'depts')).join('')}${add('depts','ຊື່ຝ່າຍ/ໜ່ວຍບໍລິການໃໝ່')}`}
+  function save(k,list){
+    if(busy)return;busy=true;
+    const o={branches:ORG.branches,depts:ORG.depts};o[k]=list;
+    GSR().withSuccessHandler(()=>{busy=false;bk.data=null;if(typeof am!=='undefined')am.meta=null;toast('✓ ບັນທຶກແລ້ວ');draw()}).withFailureHandler(err).orgSave(o)}
+  $('#orgnav').onclick=()=>{
+    GSR().withSuccessHandler(()=>loadVInfo(e=>{if(e)return toast(e);
+      const veh=new Set(vi.data.rows.map(r=>r.brn).filter(Boolean));all=[...veh];all.veh=veh;draw();d.showModal()},true)).withFailureHandler(err).orgGet()};
+  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.hasAttribute('data-x'))return d.close();
+    if(t.dataset.del){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='ກົດອີກເທື່ອເພື່ອລຶບ';return}
+      return save(t.dataset.del,ORG[t.dataset.del].filter(x=>x!==t.dataset.v))}
+    const k=t.dataset.add;if(!k)return;const v=$('#org-'+k).value.trim(),cur=k==='depts'?ORG.depts:ORG.branches.concat(all);
+    if(v.length<2)return err('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ');
+    if(cur.some(x=>x.trim().toLowerCase()===v.toLowerCase()))return err('ມີຊື່ນີ້ແລ້ວ');
+    save(k,ORG[k].concat(v))});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('org-'))d.querySelector(`[data-add="${e.target.id.slice(4)}"]`).click()});
 })();
 </script>
 </body>
