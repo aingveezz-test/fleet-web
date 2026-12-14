@@ -445,7 +445,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   <button data-p="repair"><i>🔧</i><span>ສ້ອມແປງ</span></button>
   <button data-p="maint"><i>🛠</i><span>ບຳລຸງ</span><em class="nb" id="nb" hidden></em></button>
   <button data-p="rset" id="rsetnav" hidden><i>⚙️</i><span>ຕັ້ງຄ່າສ້ອມແປງ</span></button>
-  <button type="button" id="orgnav" hidden><i>🏢</i><span>ສາຂາ ແລະ ຝ່າຍ</span></button>
+  <button type="button" id="orgnav" hidden><i>🏢</i><span>ສາຂາ, ຝ່າຍ, ໜ່ວຍ</span></button>
   <div class="sfoot"><div class="sfu"><i>👤</i><div><b id="sfuser">–</b><small>ຜູ້ໃຊ້ປັດຈຸບັນ</small></div></div><div class="sflo" id="sflo" role="button" tabindex="0">🚪 ອອກຈາກລະບົບ</div></div>
 </nav>
 <div class="content">
@@ -1419,8 +1419,11 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   let SESS_ROLE = '', SESS_BR = '';
   const setSess = r => { if (r && (r.ok === undefined || r.ok)) { SESS_ROLE = r.role || ''; SESS_BR = r.br || ''; } };
   const DEF_DEPTS = BOOK.DEPTS.slice();
-  window.ORG = { branches: [], depts: DEF_DEPTS.slice() };
-  const orgApply = o => { ORG.branches = (o && o.branches) || []; ORG.depts = o && o.depts ? o.depts : DEF_DEPTS.slice(); BOOK.DEPTS.splice(0, BOOK.DEPTS.length, ...ORG.depts); return ORG; };
+  window.ORG = { branches: [], depts: DEF_DEPTS.slice(), units: {} };
+  const orgApply = o => { o = o || {}; ORG.branches = o.branches || []; ORG.depts = o.depts || DEF_DEPTS.slice(); ORG.units = o.units || {};
+    BOOK.DEPTS.splice(0, BOOK.DEPTS.length, ...new Set(ORG.depts.concat(...Object.values(ORG.units)))); return ORG; };
+  // ຝ່າຍ/ໜ່ວຍບໍລິການຂອງສາຂາ (ສາຂາທີ່ຍັງບໍ່ໄດ້ຕັ້ງ ໃຊ້ລາຍການເກົ່າ)
+  window.orgDepts = br => { const u = ORG.units[br]; return (u && u.length ? u : ORG.depts).slice(); };
   const SERVER = {
     orgGet: async t => orgApply(await rpc('app_org_get', { p_token: t })),
     orgSave: async (o, t) => orgApply(await rpc('app_org_save', { p_token: t, p: o })),
@@ -1686,7 +1689,7 @@ function amDraw(){
   const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(t)}</option>`,inp=(id,lab,ty,ph,ex)=>`<label class="mlab">${lab}<input id="af-${id}" class="fi" type="${ty}" ${ex||''} value="${esc(f[id]==null?'':f[id])}" placeholder="${ph||''}"></label>`;
   const head=`<div class="hd"><h3>${k==='repair'?'🔧 ເພີ່ມການສ້ອມແປງ':'⛽ ເພີ່ມການເຕີມນໍ້າມັນ'}</h3><button class="btn" id="amx">✕ ປິດ</button></div>`
    +`<label class="mlab">ສາຂາ <span class="req">*</span><select id="af-br" class="fi"${adm?'':' disabled'}>${adm?opt('','— ເລືອກສາຂາ —',!f.br):''}${m.branches.map(b=>opt(b,b,b===f.br)).join('')}</select></label>`
-   +`<label class="mlab">ຝ່າຍ/ໜ່ວຍບໍລິການ<select id="af-dp" class="fi">${opt('','— ເລືອກຝ່າຍ/ໜ່ວຍບໍລິການ —',!f.dp)}${(m.depts||[]).map(x=>opt(x,x,x===f.dp)).join('')}</select></label>`
+   +`<label class="mlab">ຝ່າຍ/ໜ່ວຍບໍລິການ<select id="af-dp" class="fi">${opt('','— ເລືອກຝ່າຍ/ໜ່ວຍບໍລິການ —',!f.dp)}${orgDepts(f.br).map(x=>opt(x,x,x===f.dp)).join('')}</select></label>`
    +`<label class="mlab">ທະບຽນລົດ <span class="req">*</span><select id="af-pk" class="fi">${opt('',f.br?(cars.length?'— ເລືອກລົດ —':'ສາຂານີ້ບໍ່ມີລົດ'):'ເລືອກສາຂາກ່ອນ',!f.pk)}${cars.map(c=>opt(c.pk,c.pl+' · '+c.md+(c.ty?' ('+c.ty+')':''),c.pk===f.pk)).join('')}</select></label>`;
   let body;
   if(k==='fuel'){
@@ -1774,7 +1777,7 @@ $('#addb').onclick=amOpen;
 $('#amo').addEventListener('click',e=>{if(e.target.id==='amo'||e.target.closest('#amx'))amClose();else if(e.target.closest('#afs'))amSave()});
 $('#amo').addEventListener('input',e=>{const t=e.target;if(!t.id||t.id.indexOf('af-')!==0)return;am.f[t.id.slice(3)]=t.value;amHint()});
 $('#amo').addEventListener('change',e=>{const t=e.target;
-  if(t.id==='af-br'){am.f.br=t.value;am.f.pk='';amDraw()}
+  if(t.id==='af-br'){am.f.br=t.value;am.f.pk='';am.f.dp='';amDraw()}
   else if(t.id==='af-cat'){am.f.cat=t.value;am.f.item='';am.f.isel='';if(t.value!==(am.meta.acc||'ອຸບັດຕິເຫດ'))am.f.rp='';amDraw()}
   else if(t.id==='af-isel'){am.f.isel=t.value;am.f.item=t.value==='__other'?'':t.value;amDraw()}
   else if(t.id==='af-rp'||t.id==='af-st'){am.f[t.id.slice(3)]=t.value;amDraw()}});
@@ -2828,7 +2831,7 @@ function bForm(){
   const TI={'ພູພຽງ':'⛰ ','ທົ່ງພຽງ':'🌾 ','ປະສົມ':'🔀 '};
   return`<div class="card bform"><div class="hd"><h3>📝 ຈອງລົດ</h3><span class="mut"><span class="req">*</span> ຕ້ອງໃສ່ທຸກຊ່ອງ</span></div>
   <label class="mlab">ສາຂາ <span class="req">*</span><select id="bf-br" class="fi"${adm?'':' disabled'}>${adm?opt('','— ເລືອກສາຂາ —',!f.br):''}${d.branches.map(b=>opt(b,b,b===f.br)).join('')}</select></label>
-  <label class="mlab">ຝ່າຍ <span class="req">*</span><select id="bf-dept" class="fi">${opt('','— ເລືອກຝ່າຍ —',!f.dept)}${d.depts.map(x=>opt(x,x,x===f.dept)).join('')}</select></label>
+  <label class="mlab">ຝ່າຍ <span class="req">*</span><select id="bf-dept" class="fi">${opt('','— ເລືອກຝ່າຍ —',!f.dept)}${orgDepts(f.br).map(x=>opt(x,x,x===f.dept)).join('')}</select></label>
   <label class="mlab">ທະບຽນລົດ <span class="req">*</span><select id="bf-pk" class="fi">${opt('',f.br?(cars.length?'— ເລືອກລົດ —':'ສາຂານີ້ບໍ່ມີລົດ'):'ເລືອກສາຂາກ່ອນ',!f.pk)}${cars.map(c=>opt(c.pk,c.pl+' · '+c.md+(c.ty?' ('+c.ty+')':''),c.pk===f.pk)).join('')}</select></label>
   <div id="bhint"></div>
   <div class="mrow"><label class="mlab">ວັນທີຈອງ <span class="req">*</span><input id="bf-date" class="fi" type="date" min="${d.today}" value="${esc(f.date)}"></label>
@@ -2993,7 +2996,7 @@ function bEdit(id){
   const terrs=d.terrains||['ພູພຽງ','ທົ່ງພຽງ','ປະສົມ'];
   const body=`<div class="hd"><h3>✏️ ແກ້ໄຂການຈອງ</h3><button class="btn" id="amx">✕ ປິດ</button></div>`
    +`<div class="mut" style="margin:6px 0 10px"><b>${esc(r.pl)}</b> · ${esc(r.id)} · ${esc(r.st)}</div>`
-   +sel('branch','ສາຂາ',d.branches,r.br)+sel('dept','ຝ່າຍ/ໜ່ວຍບໍລິການ',d.depts,r.dept)
+   +sel('branch','ສາຂາ',d.branches,r.br)+sel('dept','ຝ່າຍ/ໜ່ວຍບໍລິການ',orgDepts(r.br),r.dept)
    +`<div class="mrow">${inp('book_date','ວັນທີຈອງ','date',r.d)}${inp('time_out','ໂມງອອກ (ຈອງ)','time',r.to)}${inp('time_in','ໂມງກັບ (ຈອງ)','time',r.ti)}</div>`
    +inp('place','ສະຖານທີ່','text',r.place,'maxlength="150"')
    +sel('purpose','ຈຸດປະສົງການນຳໃຊ້',d.purposes,base)
@@ -3034,7 +3037,7 @@ function feOpen(id){if(ROLE!=='admin')return;const r=FLROWS.find(x=>String(x.fid
      +`<div class="mut" style="margin:6px 0 10px"><b>${esc(st.drawer||'')}</b> · ${esc(r.code||'')}</div>`
      +`<div class="mrow">${edInp('fe','fill_date','ວັນທີເຕີມ','date',r.d,'max="'+esc(m.today||'')+'"')}${edInp('fe','odo','ເລກໄມ (km)','number',r.odo,'min="1" inputmode="numeric"')}</div>`
      +`<div class="mrow">${edInp('fe','liters','ລິດເຕີມ','number',r.L,'min="0" step="0.01" inputmode="decimal"')}${edInp('fe','cost','ມູນຄ່າ (ກີບ)','number',r.cost,'min="0" inputmode="numeric"')}</div>`
-     +edSel('fe','fuel_type','ປະເພດນໍ້າມັນ',m.ftypes,(FLTYPE(r)))+edSel('fe','dp','ຝ່າຍ/ໜ່ວຍບໍລິການ',m.depts,r.dp||'',1)
+     +edSel('fe','fuel_type','ປະເພດນໍ້າມັນ',m.ftypes,(FLTYPE(r)))+edSel('fe','dp','ຝ່າຍ/ໜ່ວຍບໍລິການ',orgDepts((((st.data&&st.data.vehicles)||[]).find(v=>v.id===st.drawer)||{}).branch),r.dp||'',1)
      +`<div id="fe-err" class="merr"></div><div class="mca"><button class="btn pri" id="fes" data-id="${esc(r.fid)}">✔ ບັນທຶກ</button></div>`;
     $('#amo').hidden=false})}
 function FLTYPE(r){return r.ft||''}
@@ -3051,7 +3054,7 @@ function reOpen(id){if(ROLE!=='admin')return;const r=((rs.data&&rs.data.rows)||[
      +`<div class="mrow">${edInp('re','repair_date','ວັນທີເລີ່ມ','date',r.d,'max="'+esc(m.today||'')+'"')}${edInp('re','odo','ເລກໄມ (km)','number',r.odo,'min="1" inputmode="numeric"')}</div>`
      +edSel('re','category','ໝວດສ້ອມແປງ',m.cats,r.cat)+edInp('re','item','ລາຍການ','text',r.it,'maxlength="120"')+edInp('re','content','ລາຍລະອຽດ','text',r.ct,'maxlength="250"')
      +`<div class="mrow">${edInp('re','shop_type','ສະຖານທີ່','text',r.loc,'maxlength="60"')}${edInp('re','shop_detail','ຮ້ານ / ລາຍລະອຽດສະຖານທີ່','text',r.shop,'maxlength="120"')}</div>`
-     +edSel('re','dp','ຝ່າຍ/ໜ່ວຍບໍລິການ',m.depts,r.dp||'',1)
+     +edSel('re','dp','ຝ່າຍ/ໜ່ວຍບໍລິການ',orgDepts(r.br),r.dp||'',1)
      +`<div class="mrow">${edSel('re','status','ສະຖານະ',['ກຳລັງສ້ອມ','ສຳເລັດ'],r.st)}<label class="mlab" id="re-dnw">ວັນທີສຳເລັດ<input id="re-done_date" class="fi" type="date" value="${esc(r.dn||'')}" max="${esc(m.today||'')}"></label></div>`
      +`<div id="re-rpw">${edSel('re','responsible','ພາກສ່ວນຮັບຜິດຊອບ (ອຸບັດຕິເຫດ)',ps,r.rp||'',1)}</div>`
      +`<div class="mlab" style="margin-top:12px"><b>ມູນຄ່າ (ກີບ)</b></div>`
@@ -3116,7 +3119,7 @@ $('#bq').oninput=e=>{bk.q=e.target.value;if(bk.data)renderBook()};
 $('#bbody').addEventListener('input',e=>{const t=e.target;
   if(t.id&&t.id.indexOf('bf-')===0){bk.f[t.id.slice(3)]=t.value;if(t.id==='bf-pk'||t.id==='bf-date')bHint()}
   else if(t.dataset&&t.dataset.f){const c=t.closest('[data-bid]');if(c)(bk.dr[c.dataset.bid]=bk.dr[c.dataset.bid]||{})[t.dataset.f]=t.value}});
-$('#bbody').addEventListener('change',e=>{if(e.target.id==='bf-br'){bk.f.br=e.target.value;bk.f.pk='';renderBook()}else if(e.target.id==='bf-purpose'){bk.f.purpose=e.target.value;renderBook()}});
+$('#bbody').addEventListener('change',e=>{if(e.target.id==='bf-br'){bk.f.br=e.target.value;bk.f.pk='';bk.f.dept='';renderBook()}else if(e.target.id==='bf-purpose'){bk.f.purpose=e.target.value;renderBook()}});
 $('#bbody').addEventListener('click',e=>{const t=e.target;let x;
   if(x=t.closest('[data-bt]')){bk.f.terr=x.dataset.bt;$$('#bf-terr button').forEach(b=>b.classList.toggle('on',b===x))}
   else if(x=t.closest('[data-bm]')){const pm=bk.f.mode;bk.f.mode=x.dataset.bm;if(pm!==bk.f.mode)bk.f.drv='';renderBook()}
@@ -3209,31 +3212,49 @@ document.addEventListener('keydown',e=>{if($('#dr').hidden||!/^Arrow(Left|Right)
 <dialog id="orgdlg"></dialog>
 <script>
 // ===== ຕັ້ງຄ່າ ສາຂາ ແລະ ຝ່າຍ/ໜ່ວຍບໍລິການ (Admin) =====
+document.addEventListener('change',e=>{if(e.target.id!=='be-branch')return;const s=$('#be-dept');if(s)s.innerHTML=orgDepts(e.target.value).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')});
 (function(){
   const d=$('#orgdlg');let all=[],busy=false;
   const err=e=>{busy=false;const m=$('#orgerr');const t=e&&e.message?e.message:String(e);if(m)m.textContent=t;else toast(t)};
   const row=(x,k)=>`<div class="or"><span>${esc(x)}</span>${k?`<button type="button" class="btn sm" data-del="${k}" data-v="${esc(x)}">ລຶບ</button>`:'<small>ມີລົດແລ້ວ</small>'}</div>`;
-  const add=(k,ph)=>`<div class="add"><input class="fi" id="org-${k}" maxlength="120" placeholder="${ph}"><button type="button" class="btn pri" data-add="${k}">ເພີ່ມ</button></div>`;
+  const F='ຝ່າຍ',U='ໜ່ວຍບໍລິການ';let cur='';
+  const add=(k,ph)=>`<div class="add"><input class="fi" id="org-${k}" maxlength="100" placeholder="${ph}"><button type="button" class="btn pri" data-add="${k}">ເພີ່ມ</button></div>`;
+  const list=(title,k,items,ph)=>`<h4>${title} (${items.length})</h4>${items.map(x=>row(x,'units')).join('')}${add(k,ph)}`;
   function draw(){
     const br=[...new Set(all.concat(ORG.branches))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
-    d.innerHTML=`<div class="or"><h3 style="margin:0">ສາຂາ ແລະ ຝ່າຍ/ໜ່ວຍບໍລິການ</h3><button type="button" class="btn" data-x>ປິດ</button></div><div id="orgerr" class="merr"></div>
-    <h4>ສາຂາ (${br.length})</h4>${br.map(b=>row(b,ORG.branches.includes(b)&&!all.veh.has(b)?'branches':'')).join('')}${add('branches','ຊື່ສາຂາໃໝ່ (ຮູບແບບດຽວກັບສາຂາເກົ່າ)')}
-    <h4>ຝ່າຍ/ໜ່ວຍບໍລິການ (${ORG.depts.length})</h4>${ORG.depts.map(x=>row(x,'depts')).join('')}${add('depts','ຊື່ຝ່າຍ/ໜ່ວຍບໍລິການໃໝ່')}`}
-  function save(k,list){
+    if(!br.includes(cur))cur=br[0]||'';
+    const own=ORG.units[cur]||[];
+    d.innerHTML=`<div class="or"><h3 style="margin:0">ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ</h3><button type="button" class="btn" data-x>ປິດ</button></div><div id="orgerr" class="merr"></div>
+    <h4>ເລືອກສາຂາ</h4><select class="fi" id="org-sel" style="width:100%">${br.map(b=>`<option value="${esc(b)}"${b===cur?' selected':''}>${esc(b)} (${(ORG.units[b]||[]).length})</option>`).join('')}</select>
+    ${ORG.branches.includes(cur)&&!all.veh.has(cur)?row(cur,'branches'):''}
+    ${own.length?'':`<p><small>ສາຂານີ້ຍັງບໍ່ໄດ້ຕັ້ງ, ຟອມຍັງໃຊ້ລາຍການເກົ່າ ${ORG.depts.length} ຝ່າຍ. ເມື່ອເພີ່ມລາຍການທຳອິດ ຟອມຈະສະແດງສະເພາະລາຍການຂອງສາຂານີ້.</small></p><button type="button" class="btn" data-copy>ຄັດລອກລາຍການເກົ່າມາໃສ່ສາຂານີ້</button>`}
+    ${list(F,'f',own.filter(x=>!x.startsWith(U)),'ຊື່ຝ່າຍ ເຊັ່ນ: ບໍລິການ')}
+    ${list(U,'u',own.filter(x=>x.startsWith(U)),'ຊື່ໜ່ວຍບໍລິການ ເຊັ່ນ: ສີຫອມ')}
+    <h4>ເພີ່ມສາຂາໃໝ່</h4>${add('branches','ຊື່ສາຂາ (ຮູບແບບດຽວກັບສາຂາເກົ່າ)')}`}
+  function save(change){
     if(busy)return;busy=true;
-    const o={branches:ORG.branches,depts:ORG.depts};o[k]=list;
-    GSR().withSuccessHandler(()=>{busy=false;bk.data=null;if(typeof am!=='undefined')am.meta=null;toast('✓ ບັນທຶກແລ້ວ');draw()}).withFailureHandler(err).orgSave(o)}
+    const o=Object.assign({branches:ORG.branches,depts:ORG.depts,units:ORG.units},change);
+    GSR().withSuccessHandler(()=>{busy=false;bk.data=null;am.meta=null;toast('✓ ບັນທຶກແລ້ວ');draw()}).withFailureHandler(err).orgSave(o)}
+  const setUnits=l=>save({units:Object.assign({},ORG.units,{[cur]:l})});
   $('#orgnav').onclick=()=>{
     GSR().withSuccessHandler(()=>loadVInfo(e=>{if(e)return toast(e);
       const veh=new Set(vi.data.rows.map(r=>r.brn).filter(Boolean));all=[...veh];all.veh=veh;draw();d.showModal()},true)).withFailureHandler(err).orgGet()};
+  d.addEventListener('change',e=>{if(e.target.id==='org-sel'){cur=e.target.value;draw()}});
   d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.hasAttribute('data-x'))return d.close();
+    if(t.hasAttribute('data-copy'))return setUnits(ORG.depts.slice());
+    const v0=t.dataset.v;
     if(t.dataset.del){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='ກົດອີກເທື່ອເພື່ອລຶບ';return}
-      return save(t.dataset.del,ORG[t.dataset.del].filter(x=>x!==t.dataset.v))}
-    const k=t.dataset.add;if(!k)return;const v=$('#org-'+k).value.trim(),cur=k==='depts'?ORG.depts:ORG.branches.concat(all);
+      if(t.dataset.del==='units')return setUnits(ORG.units[cur].filter(x=>x!==v0));
+      const u=Object.assign({},ORG.units);delete u[v0];return save({branches:ORG.branches.filter(x=>x!==v0),units:u})}
+    const k=t.dataset.add;if(!k)return;let v=$('#org-'+k).value.trim();
     if(v.length<2)return err('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ');
-    if(cur.some(x=>x.trim().toLowerCase()===v.toLowerCase()))return err('ມີຊື່ນີ້ແລ້ວ');
-    save(k,ORG[k].concat(v))});
+    const low=x=>x.replace(/\s+/g,'').toLowerCase();
+    if(k==='branches'){if(ORG.branches.concat(all).some(x=>low(x)===low(v)))return err('ມີສາຂານີ້ແລ້ວ');cur=v;return save({branches:ORG.branches.concat(v)})}
+    if(!cur)return err('ກະລຸນາເລືອກສາຂາ');
+    const pre=k==='f'?F:U;v=pre+' '+(v.startsWith(pre)?v.slice(pre.length).trim():v);
+    const own=ORG.units[cur]||[];if(own.some(x=>low(x)===low(v)))return err('ມີຊື່ນີ້ແລ້ວ');
+    setUnits(own.concat(v))});
   d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('org-'))d.querySelector(`[data-add="${e.target.id.slice(4)}"]`).click()});
 })();
 </script>
