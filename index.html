@@ -3207,55 +3207,97 @@ document.addEventListener('keydown',e=>{if($('#dr').hidden||!/^Arrow(Left|Right)
   tg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg.click()}};
 })();
 </script>
-<style>#orgdlg{width:min(520px,94vw);max-height:88vh;border:0;border-radius:14px;padding:18px;background:#fff;color:#16202e}#orgdlg::backdrop{background:#0008}
-#orgdlg h4{margin:16px 0 6px}#orgdlg .or{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e5eaf1}#orgdlg .add{display:flex;gap:8px;margin-top:8px}#orgdlg .add input{flex:1;min-width:0}</style>
-<dialog id="orgdlg"></dialog>
+<style>
+#orgdlg{width:min(860px,96vw);height:min(620px,92vh);padding:0;border:0;border-radius:16px;background:#fff;color:#16202e;overflow:hidden}
+#orgdlg[open]{display:flex;flex-direction:column}#orgdlg::backdrop{background:#0b1a3088}
+#orgdlg header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #e3e9f2;position:static;margin:0}
+#orgdlg h3,#orgdlg h4{margin:0}#orgmsg{min-height:20px;padding:4px 16px 0;font-size:13px;color:#15803d}#orgmsg.bad{color:#c62828}
+#orgdlg .body{flex:1;min-height:0;display:grid;grid-template-columns:240px 1fr}
+#orgdlg nav{display:flex;flex-direction:column;gap:8px;min-height:0;padding:12px;background:#f4f7fc;border-right:1px solid #e3e9f2}
+#orgbrs{flex:1;overflow:auto}
+#orgdlg .br{display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#orgdlg .br.on{background:#2f7df0;color:#fff;font-weight:700}#orgdlg .br small{opacity:.75;white-space:nowrap}
+#orgdlg main{overflow:auto;padding:14px 16px;min-width:0}
+#orgdlg .sec{margin-top:18px}#orgdlg .li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #edf1f7}#orgdlg .li span,#orgdlg .li input{flex:1;min-width:0}
+#orgdlg .add{display:flex;gap:6px;margin:8px 0}#orgdlg .add input{flex:1;min-width:0}
+#orgdlg .note{padding:10px 12px;border-radius:10px;background:#fff6e0;font-size:13px;margin-top:12px}
+@media(max-width:640px){#orgdlg .body{grid-template-columns:1fr;grid-template-rows:38% 1fr}#orgdlg nav{border-right:0;border-bottom:1px solid #e3e9f2}}
+</style>
+<dialog id="orgdlg">
+<header><h3>🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ</h3><button type="button" class="btn" data-x>✕ ປິດ</button></header>
+<div id="orgmsg" role="status"></div>
+<div class="body">
+<nav><input class="fi" id="org-q" type="search" placeholder="🔍 ຄົ້ນຫາສາຂາ"><div id="orgbrs"></div>
+<div class="add" style="margin:0"><input class="fi" id="org-b" maxlength="100" placeholder="ຊື່ສາຂາໃໝ່"><button type="button" class="btn pri" data-add="b">ເພີ່ມ</button></div></nav>
+<main id="orgmain"></main></div>
+</dialog>
 <script>
 // ===== ຕັ້ງຄ່າ ສາຂາ ແລະ ຝ່າຍ/ໜ່ວຍບໍລິການ (Admin) =====
 document.addEventListener('change',e=>{if(e.target.id!=='be-branch')return;const s=$('#be-dept');if(s)s.innerHTML=orgDepts(e.target.value).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')});
 (function(){
-  const d=$('#orgdlg');let all=[],busy=false;
-  const err=e=>{busy=false;const m=$('#orgerr');const t=e&&e.message?e.message:String(e);if(m)m.textContent=t;else toast(t)};
-  const row=(x,k)=>`<div class="or"><span>${esc(x)}</span>${k?`<button type="button" class="btn sm" data-del="${k}" data-v="${esc(x)}">ລຶບ</button>`:'<small>ມີລົດແລ້ວ</small>'}</div>`;
-  const F='ຝ່າຍ',U='ໜ່ວຍບໍລິການ';let cur='';
-  const add=(k,ph)=>`<div class="add"><input class="fi" id="org-${k}" maxlength="100" placeholder="${ph}"><button type="button" class="btn pri" data-add="${k}">ເພີ່ມ</button></div>`;
-  const list=(title,k,items,ph)=>`<h4>${title} (${items.length})</h4>${items.map(x=>row(x,'units')).join('')}${add(k,ph)}`;
+  const d=$('#orgdlg'),F='ຝ່າຍ',U='ໜ່ວຍບໍລິການ';
+  let veh=new Set(),cur='',edit=null,busy=false;
+  const say=(t,bad)=>{const m=$('#orgmsg');m.textContent=t||'';m.className=bad?'bad':''};
+  const fail=e=>{busy=false;const t=e&&e.message?e.message:String(e);if(d.open)say(t,1);else toast(t)};
+  const low=x=>x.replace(/\s+/g,'').toLowerCase();
+  const branches=()=>[...new Set([...veh,...ORG.branches])].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
+  const own=()=>ORG.units[cur]||[];
+  function drawList(){
+    const q=low($('#org-q').value);
+    $('#orgbrs').innerHTML=branches().filter(b=>low(b).includes(q)).map(b=>{const n=(ORG.units[b]||[]).length;
+      return`<button type="button" class="br${b===cur?' on':''}" data-br="${esc(b)}"><span>${esc(b)}</span><small>${n?n+' ລາຍການ':'ຍັງບໍ່ຕັ້ງ'}</small></button>`}).join('')||'<small>ບໍ່ພົບສາຂາ</small>'}
+  const item=x=>x===edit
+    ?`<div class="li"><input class="fi" id="org-e" maxlength="120" value="${esc(x)}"><button type="button" class="btn pri" data-ok>ບັນທຶກ</button><button type="button" class="btn" data-no>ຍົກເລີກ</button></div>`
+    :`<div class="li"><span>${esc(x)}</span><button type="button" class="btn sm" data-ed="${esc(x)}" title="ແກ້ຊື່">✏️</button><button type="button" class="btn sm" data-del="${esc(x)}" title="ລຶບ">🗑</button></div>`;
+  function sec(title,k,items,ph){
+    return`<div class="sec"><h4>${title} (${items.length})</h4><div class="add"><input class="fi" id="org-${k}" maxlength="100" placeholder="${ph}"><button type="button" class="btn pri" data-add="${k}">＋ ເພີ່ມ</button></div>${items.map(item).join('')}</div>`}
   function draw(){
-    const br=[...new Set(all.concat(ORG.branches))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
-    if(!br.includes(cur))cur=br[0]||'';
-    const own=ORG.units[cur]||[];
-    d.innerHTML=`<div class="or"><h3 style="margin:0">ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ</h3><button type="button" class="btn" data-x>ປິດ</button></div><div id="orgerr" class="merr"></div>
-    <h4>ເລືອກສາຂາ</h4><select class="fi" id="org-sel" style="width:100%">${br.map(b=>`<option value="${esc(b)}"${b===cur?' selected':''}>${esc(b)} (${(ORG.units[b]||[]).length})</option>`).join('')}</select>
-    ${ORG.branches.includes(cur)&&!all.veh.has(cur)?row(cur,'branches'):''}
-    ${own.length?'':`<p><small>ສາຂານີ້ຍັງບໍ່ໄດ້ຕັ້ງ, ຟອມຍັງໃຊ້ລາຍການເກົ່າ ${ORG.depts.length} ຝ່າຍ. ເມື່ອເພີ່ມລາຍການທຳອິດ ຟອມຈະສະແດງສະເພາະລາຍການຂອງສາຂານີ້.</small></p><button type="button" class="btn" data-copy>ຄັດລອກລາຍການເກົ່າມາໃສ່ສາຂານີ້</button>`}
-    ${list(F,'f',own.filter(x=>!x.startsWith(U)),'ຊື່ຝ່າຍ ເຊັ່ນ: ບໍລິການ')}
-    ${list(U,'u',own.filter(x=>x.startsWith(U)),'ຊື່ໜ່ວຍບໍລິການ ເຊັ່ນ: ສີຫອມ')}
-    <h4>ເພີ່ມສາຂາໃໝ່</h4>${add('branches','ຊື່ສາຂາ (ຮູບແບບດຽວກັບສາຂາເກົ່າ)')}`}
-  function save(change){
-    if(busy)return;busy=true;
+    const br=branches();if(!br.includes(cur))cur=br[0]||'';
+    drawList();
+    const l=own();
+    $('#orgmain').innerHTML=!cur?'<p>ເພີ່ມສາຂາກ່ອນ</p>':`<div class="li"><span><b style="font-size:18px">${esc(cur)}</b></span>${veh.has(cur)?'':'<button type="button" class="btn sm" data-delbr>ລຶບສາຂານີ້</button>'}</div>
+    ${l.length?'':`<div class="note">ສາຂານີ້ຍັງໃຊ້ລາຍການເກົ່າ ${ORG.depts.length} ຝ່າຍ. ເມື່ອເພີ່ມລາຍການທຳອິດ ຟອມຈະສະແດງສະເພາະລາຍການຂອງສາຂານີ້.<br><button type="button" class="btn" data-copy style="margin-top:8px">ຄັດລອກລາຍການເກົ່າມາໃສ່</button></div>`}
+    ${sec(F,'f',l.filter(x=>!x.startsWith(U)),'ພິມຊື່ຝ່າຍ ແລ້ວກົດ Enter')}
+    ${sec(U,'u',l.filter(x=>x.startsWith(U)),'ພິມຊື່ໜ່ວຍບໍລິການ ແລ້ວກົດ Enter')}`}
+  function save(change,done,focus){
+    if(busy)return;busy=true;say('⏳ ກຳລັງບັນທຶກ…');
     const o=Object.assign({branches:ORG.branches,depts:ORG.depts,units:ORG.units},change);
-    GSR().withSuccessHandler(()=>{busy=false;bk.data=null;am.meta=null;toast('✓ ບັນທຶກແລ້ວ');draw()}).withFailureHandler(err).orgSave(o)}
-  const setUnits=l=>save({units:Object.assign({},ORG.units,{[cur]:l})});
+    GSR().withSuccessHandler(()=>{busy=false;edit=null;bk.data=null;am.meta=null;draw();say('✓ '+done);if(focus){const i=$('#org-'+focus);if(i){i.value='';i.focus()}}}).withFailureHandler(fail).orgSave(o)}
+  const setUnits=(l,done,focus)=>save({units:Object.assign({},ORG.units,{[cur]:l})},done,focus);
+  const named=(v,pre)=>{v=v.trim();if(v.startsWith(pre))v=v.slice(pre.length).trim();return v.length<2?'':pre+' '+v};
+  function add(k){
+    const raw=$('#org-'+k).value.trim();
+    if(raw.length<2)return say('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ',1);
+    if(k==='b'){if(branches().some(x=>low(x)===low(raw)))return say('ມີສາຂານີ້ແລ້ວ',1);
+      cur=raw;return save({branches:ORG.branches.concat(raw)},'ເພີ່ມສາຂາ '+raw+' ແລ້ວ','b')}
+    const v=named(raw,k==='f'?F:U);
+    if(!v)return say('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ',1);
+    if(own().some(x=>low(x)===low(v)))return say('ມີ '+v+' ແລ້ວ',1);
+    setUnits(own().concat(v),'ເພີ່ມ '+v+' ແລ້ວ',k)}
+  function rename(){
+    const v=named($('#org-e').value,edit.startsWith(U)?U:F);
+    if(!v)return say('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ',1);
+    if(own().some(x=>x!==edit&&low(x)===low(v)))return say('ມີ '+v+' ແລ້ວ',1);
+    setUnits(own().map(x=>x===edit?v:x),'ແກ້ຊື່ແລ້ວ')}
   $('#orgnav').onclick=()=>{
     GSR().withSuccessHandler(()=>loadVInfo(e=>{if(e)return toast(e);
-      const veh=new Set(vi.data.rows.map(r=>r.brn).filter(Boolean));all=[...veh];all.veh=veh;draw();d.showModal()},true)).withFailureHandler(err).orgGet()};
-  d.addEventListener('change',e=>{if(e.target.id==='org-sel'){cur=e.target.value;draw()}});
-  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-    if(t.hasAttribute('data-x'))return d.close();
-    if(t.hasAttribute('data-copy'))return setUnits(ORG.depts.slice());
-    const v0=t.dataset.v;
-    if(t.dataset.del){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='ກົດອີກເທື່ອເພື່ອລຶບ';return}
-      if(t.dataset.del==='units')return setUnits(ORG.units[cur].filter(x=>x!==v0));
-      const u=Object.assign({},ORG.units);delete u[v0];return save({branches:ORG.branches.filter(x=>x!==v0),units:u})}
-    const k=t.dataset.add;if(!k)return;let v=$('#org-'+k).value.trim();
-    if(v.length<2)return err('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ');
-    const low=x=>x.replace(/\s+/g,'').toLowerCase();
-    if(k==='branches'){if(ORG.branches.concat(all).some(x=>low(x)===low(v)))return err('ມີສາຂານີ້ແລ້ວ');cur=v;return save({branches:ORG.branches.concat(v)})}
-    if(!cur)return err('ກະລຸນາເລືອກສາຂາ');
-    const pre=k==='f'?F:U;v=pre+' '+(v.startsWith(pre)?v.slice(pre.length).trim():v);
-    const own=ORG.units[cur]||[];if(own.some(x=>low(x)===low(v)))return err('ມີຊື່ນີ້ແລ້ວ');
-    setUnits(own.concat(v))});
-  d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('org-'))d.querySelector(`[data-add="${e.target.id.slice(4)}"]`).click()});
+      veh=new Set(vi.data.rows.map(r=>r.brn).filter(Boolean));edit=null;$('#org-q').value='';say('');draw();d.showModal()},true)).withFailureHandler(fail).orgGet()};
+  d.addEventListener('input',e=>{if(e.target.id==='org-q')drawList()});
+  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset;
+    if('x'in a)return d.close();
+    if(busy)return;
+    if('br'in a){cur=a.br;edit=null;say('');return draw()}
+    if(a.add)return add(a.add);
+    if('copy'in a)return setUnits(ORG.depts.slice(),'ຄັດລອກແລ້ວ');
+    if('ed'in a){edit=a.ed;draw();return $('#org-e').focus()}
+    if('no'in a){edit=null;return draw()}
+    if('ok'in a)return rename();
+    if(!('del'in a)&&!('delbr'in a))return;
+    if(!a.sure){a.sure=1;t.textContent='ຢືນຢັນລຶບ?';return}
+    if('del'in a)return setUnits(own().filter(x=>x!==a.del),'ລຶບ '+a.del+' ແລ້ວ');
+    const u=Object.assign({},ORG.units);delete u[cur];save({branches:ORG.branches.filter(x=>x!==cur),units:u},'ລຶບສາຂາແລ້ວ')});
+  d.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT'||e.target.id==='org-q')return;e.preventDefault();
+    const k=e.target.id.slice(4);if(k==='e')rename();else add(k)});
 })();
 </script>
 </body>
