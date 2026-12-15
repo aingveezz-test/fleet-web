@@ -445,7 +445,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   <button data-p="repair"><i>🔧</i><span>ສ້ອມແປງ</span></button>
   <button data-p="maint"><i>🛠</i><span>ບຳລຸງ</span><em class="nb" id="nb" hidden></em></button>
   <button data-p="rset" id="rsetnav" hidden><i>⚙️</i><span>ຕັ້ງຄ່າສ້ອມແປງ</span></button>
-  <button type="button" id="orgnav" hidden><i>🏢</i><span>ສາຂາ, ຝ່າຍ, ໜ່ວຍ</span></button>
+  <button type="button" data-p="org" id="orgnav" hidden><i>🏢</i><span>ສາຂາ, ຝ່າຍ, ໜ່ວຍ</span></button>
   <div class="sfoot"><div class="sfu"><i>👤</i><div><b id="sfuser">–</b><small>ຜູ້ໃຊ້ປັດຈຸບັນ</small></div></div><div class="sflo" id="sflo" role="button" tabindex="0">🚪 ອອກຈາກລະບົບ</div></div>
 </nav>
 <div class="content">
@@ -504,6 +504,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     <input type="file" id="vfile" accept="image/*" hidden>
   </section>
   <section id="v-rset" hidden><div id="r-set"></div></section>
+<section id="v-org" hidden><div id="r-org"></div></section>
   <section id="v-repair" hidden>
     <div class="mon"><aside class="card mtree"><div id="rtree"></div></aside><div class="mmain">
     <section class="kpis" id="rkpis"></section>
@@ -2162,9 +2163,10 @@ function rdrawer(pk){
   <div id="rl" style="display:none">${rows.map(r=>{const s=rflag(r),fl=st.heat&&(s.red.length||s.amb.length);return`<div class="tl ${inP(r)?'':'dim'} ${fl&&s.red.length?'rr':fl?'ra':''}"><div class="tlh"><span class="cat" style="background:${CCOL[r.ci]}">${CIC[r.ci]} ${esc(CAT[r.ci])}</span><b>${esc(r.d)}</b><span class="bdg ${r.ok?'ok':'wip'}">${esc(r.st||'')}</span><span class="amt">${fmt(r.t)} ກີບ</span></div><div>${esc(r.it)}${r.ct?' — '+esc(r.ct):''}${r.bill&&r.rid?` <button type="button" class="btn sm" data-bill="${esc(r.rid)}">📎 ໃບບິນ</button>`:''}</div><div class="mut">${esc(r.loc||'')}${r.shop?' · '+esc(r.shop):''}${r.odo?' · ເລກໄມ '+fmt(r.odo):''} · ແຖວ ${r.row}</div>${r.ci===4&&(r.lb||r.ag)?`<div class="mut">LDB ${fmt(r.lb)} · AGL ${fmt(r.ag)} ກີບ${r.rp?' ('+esc(r.rp)+')':''}</div>`:''}${r.dn?`<div class="mut">✔ ສຳເລັດ ${esc(r.dn)}</div>`:''}${(!r.ok&&r.rid)?`<div style="margin-top:6px"><button class="btn pri" data-rdone="${esc(r.rid)}">✔ ສຳເລັດ</button></div>`:''}${ROLE==='admin'&&r.row!=null?`<div style="margin-top:6px"><button type="button" class="btn sm" data-redit="${esc(r.row)}">✏️ ແກ້ໄຂ</button></div>`:''}${fl?`<div class="mut">${s.red.map(m=>'🔴 '+esc(m)).concat(s.amb.map(m=>'🟡 '+esc(m))).join('<br>')}</div>`:''}</div>`}).join('')}</div>
   <div class="foot">ແຖວຈາງ = ນອກຊ່ວງທີ່ເລືອກ.</div></aside>`;
 }
-function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
-  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#datebar').hidden=p==='usage'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
+function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ',org:'🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#datebar').hidden=p==='usage'||p==='org'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
   if(p==='rset'){rsetDraw();return}
+  if(p==='org'){if(typeof oxDraw==='function')oxDraw();return}
   if(!init){if(isBk(p)){if(bk.data)renderBook();else loadBook()}else if(p==='usage'){if(bk.data)usageDraw();else{$('#u-body').innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';loadBook()}}else if(p==='vehicle'){renderVehicle()}else if(p==='maint'){if(ms.data)renderMaint(true);else loadMaint()}else if(p==='fuel'&&st.data)render();else if(p==='repair'&&rs.data)renderRepair();else load()}}
 
 // ---------- events ----------
@@ -3207,98 +3209,77 @@ document.addEventListener('keydown',e=>{if($('#dr').hidden||!/^Arrow(Left|Right)
   tg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg.click()}};
 })();
 </script>
-<style>
-#orgdlg{width:min(860px,96vw);height:min(620px,92vh);padding:0;border:0;border-radius:16px;background:#fff;color:#16202e;overflow:hidden}
-#orgdlg[open]{display:flex;flex-direction:column}#orgdlg::backdrop{background:#0b1a3088}
-#orgdlg header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #e3e9f2;position:static;margin:0}
-#orgdlg h3,#orgdlg h4{margin:0}#orgmsg{min-height:20px;padding:4px 16px 0;font-size:13px;color:#15803d}#orgmsg.bad{color:#c62828}
-#orgdlg .body{flex:1;min-height:0;display:grid;grid-template-columns:240px 1fr}
-#orgdlg nav{display:flex;flex-direction:column;gap:8px;min-height:0;padding:12px;background:#f4f7fc;border-right:1px solid #e3e9f2}
-#orgbrs{flex:1;overflow:auto}
-#orgdlg .br{display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-#orgdlg .br.on{background:#2f7df0;color:#fff;font-weight:700}#orgdlg .br small{opacity:.75;white-space:nowrap}
-#orgdlg main{overflow:auto;padding:14px 16px;min-width:0}
-#orgdlg .sec{margin-top:18px}#orgdlg .li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #edf1f7}#orgdlg .li span,#orgdlg .li input{flex:1;min-width:0}
-#orgdlg .add{display:flex;gap:6px;margin:8px 0}#orgdlg .add input{flex:1;min-width:0}
-#orgdlg .note{padding:10px 12px;border-radius:10px;background:#fff6e0;font-size:13px;margin-top:12px}
-@media(max-width:640px){#orgdlg .body{grid-template-columns:1fr;grid-template-rows:38% 1fr}#orgdlg nav{border-right:0;border-bottom:1px solid #e3e9f2}}
-</style>
-<dialog id="orgdlg">
-<header><h3>🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ</h3><button type="button" class="btn" data-x>✕ ປິດ</button></header>
-<div id="orgmsg" role="status"></div>
-<div class="body">
-<nav><input class="fi" id="org-q" type="search" placeholder="🔍 ຄົ້ນຫາສາຂາ"><div id="orgbrs"></div>
-<div class="add" style="margin:0"><input class="fi" id="org-b" maxlength="100" placeholder="ຊື່ສາຂາໃໝ່"><button type="button" class="btn pri" data-add="b">ເພີ່ມ</button></div></nav>
-<main id="orgmain"></main></div>
-</dialog>
 <script>
-// ===== ຕັ້ງຄ່າ ສາຂາ ແລະ ຝ່າຍ/ໜ່ວຍບໍລິການ (Admin) =====
+// ===== ໜ້າຕັ້ງຄ່າ ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ (Admin) =====
 document.addEventListener('change',e=>{if(e.target.id!=='be-branch')return;const s=$('#be-dept');if(s)s.innerHTML=orgDepts(e.target.value).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')});
-(function(){
-  const d=$('#orgdlg'),F='ຝ່າຍ',U='ໜ່ວຍບໍລິການ';
-  let veh=new Set(),cur='',edit=null,busy=false;
-  const say=(t,bad)=>{const m=$('#orgmsg');m.textContent=t||'';m.className=bad?'bad':''};
-  const fail=e=>{busy=false;const t=e&&e.message?e.message:String(e);if(d.open)say(t,1);else toast(t)};
-  const low=x=>x.replace(/\s+/g,'').toLowerCase();
-  const branches=()=>[...new Set([...veh,...ORG.branches])].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
-  const own=()=>ORG.units[cur]||[];
-  function drawList(){
-    const q=low($('#org-q').value);
-    $('#orgbrs').innerHTML=branches().filter(b=>low(b).includes(q)).map(b=>{const n=(ORG.units[b]||[]).length;
-      return`<button type="button" class="br${b===cur?' on':''}" data-br="${esc(b)}"><span>${esc(b)}</span><small>${n?n+' ລາຍການ':'ຍັງບໍ່ຕັ້ງ'}</small></button>`}).join('')||'<small>ບໍ່ພົບສາຂາ</small>'}
-  const item=x=>x===edit
-    ?`<div class="li"><input class="fi" id="org-e" maxlength="120" value="${esc(x)}"><button type="button" class="btn pri" data-ok>ບັນທຶກ</button><button type="button" class="btn" data-no>ຍົກເລີກ</button></div>`
-    :`<div class="li"><span>${esc(x)}</span><button type="button" class="btn sm" data-ed="${esc(x)}" title="ແກ້ຊື່">✏️</button><button type="button" class="btn sm" data-del="${esc(x)}" title="ລຶບ">🗑</button></div>`;
-  function sec(title,k,items,ph){
-    return`<div class="sec"><h4>${title} (${items.length})</h4><div class="add"><input class="fi" id="org-${k}" maxlength="100" placeholder="${ph}"><button type="button" class="btn pri" data-add="${k}">＋ ເພີ່ມ</button></div>${items.map(item).join('')}</div>`}
-  function draw(){
-    const br=branches();if(!br.includes(cur))cur=br[0]||'';
-    drawList();
-    const l=own();
-    $('#orgmain').innerHTML=!cur?'<p>ເພີ່ມສາຂາກ່ອນ</p>':`<div class="li"><span><b style="font-size:18px">${esc(cur)}</b></span>${veh.has(cur)?'':'<button type="button" class="btn sm" data-delbr>ລຶບສາຂານີ້</button>'}</div>
-    ${l.length?'':`<div class="note">ສາຂານີ້ຍັງໃຊ້ລາຍການເກົ່າ ${ORG.depts.length} ຝ່າຍ. ເມື່ອເພີ່ມລາຍການທຳອິດ ຟອມຈະສະແດງສະເພາະລາຍການຂອງສາຂານີ້.<br><button type="button" class="btn" data-copy style="margin-top:8px">ຄັດລອກລາຍການເກົ່າມາໃສ່</button></div>`}
-    ${sec(F,'f',l.filter(x=>!x.startsWith(U)),'ພິມຊື່ຝ່າຍ ແລ້ວກົດ Enter')}
-    ${sec(U,'u',l.filter(x=>x.startsWith(U)),'ພິມຊື່ໜ່ວຍບໍລິການ ແລ້ວກົດ Enter')}`}
-  function save(change,done,focus){
-    if(busy)return;busy=true;say('⏳ ກຳລັງບັນທຶກ…');
-    const o=Object.assign({branches:ORG.branches,depts:ORG.depts,units:ORG.units},change);
-    GSR().withSuccessHandler(()=>{busy=false;edit=null;bk.data=null;am.meta=null;draw();say('✓ '+done);if(focus){const i=$('#org-'+focus);if(i){i.value='';i.focus()}}}).withFailureHandler(fail).orgSave(o)}
-  const setUnits=(l,done,focus)=>save({units:Object.assign({},ORG.units,{[cur]:l})},done,focus);
-  const named=(v,pre)=>{v=v.trim();if(v.startsWith(pre))v=v.slice(pre.length).trim();return v.length<2?'':pre+' '+v};
-  function add(k){
-    const raw=$('#org-'+k).value.trim();
-    if(raw.length<2)return say('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ',1);
-    if(k==='b'){if(branches().some(x=>low(x)===low(raw)))return say('ມີສາຂານີ້ແລ້ວ',1);
-      cur=raw;return save({branches:ORG.branches.concat(raw)},'ເພີ່ມສາຂາ '+raw+' ແລ້ວ','b')}
-    const v=named(raw,k==='f'?F:U);
-    if(!v)return say('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ',1);
-    if(own().some(x=>low(x)===low(v)))return say('ມີ '+v+' ແລ້ວ',1);
-    setUnits(own().concat(v),'ເພີ່ມ '+v+' ແລ້ວ',k)}
-  function rename(){
-    const v=named($('#org-e').value,edit.startsWith(U)?U:F);
-    if(!v)return say('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ',1);
-    if(own().some(x=>x!==edit&&low(x)===low(v)))return say('ມີ '+v+' ແລ້ວ',1);
-    setUnits(own().map(x=>x===edit?v:x),'ແກ້ຊື່ແລ້ວ')}
-  $('#orgnav').onclick=()=>{
-    GSR().withSuccessHandler(()=>loadVInfo(e=>{if(e)return toast(e);
-      veh=new Set(vi.data.rows.map(r=>r.brn).filter(Boolean));edit=null;$('#org-q').value='';say('');draw();d.showModal()},true)).withFailureHandler(fail).orgGet()};
-  d.addEventListener('input',e=>{if(e.target.id==='org-q')drawList()});
-  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset;
-    if('x'in a)return d.close();
-    if(busy)return;
-    if('br'in a){cur=a.br;edit=null;say('');return draw()}
-    if(a.add)return add(a.add);
-    if('copy'in a)return setUnits(ORG.depts.slice(),'ຄັດລອກແລ້ວ');
-    if('ed'in a){edit=a.ed;draw();return $('#org-e').focus()}
-    if('no'in a){edit=null;return draw()}
-    if('ok'in a)return rename();
-    if(!('del'in a)&&!('delbr'in a))return;
-    if(!a.sure){a.sure=1;t.textContent='ຢືນຢັນລຶບ?';return}
-    if('del'in a)return setUnits(own().filter(x=>x!==a.del),'ລຶບ '+a.del+' ແລ້ວ');
-    const u=Object.assign({},ORG.units);delete u[cur];save({branches:ORG.branches.filter(x=>x!==cur),units:u},'ລຶບສາຂາແລ້ວ')});
-  d.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT'||e.target.id==='org-q')return;e.preventDefault();
-    const k=e.target.id.slice(4);if(k==='e')rename();else add(k)});
-})();
+const ox={m:null,orig:'',veh:new Set(),cur:'',q:'',busy:false,loading:false};
+const OXK={f:'ຝ່າຍ',u:'ໜ່ວຍບໍລິການ'};
+const oxLow=x=>String(x).replace(/\s+/g,'').toLowerCase();
+const oxDirty=()=>JSON.stringify(ox.m)!==ox.orig;
+const oxSplit=l=>({f:l.filter(x=>!x.startsWith(OXK.u)),u:l.filter(x=>x.startsWith(OXK.u))});
+const oxName=(v,k)=>{v=v.trim();if(v.startsWith(OXK[k]))v=v.slice(OXK[k].length).trim();return v.length<2?'':OXK[k]+' '+v};
+function oxInit(){
+  const units={};Object.keys(ORG.units).forEach(b=>units[b]=oxSplit(ORG.units[b]));
+  ox.m={branches:ORG.branches.slice(),units};ox.orig=JSON.stringify(ox.m)}
+const oxBranches=()=>[...new Set([...ox.veh,...ox.m.branches])].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b));
+const oxOwn=()=>ox.m.units[ox.cur]||(ox.m.units[ox.cur]={f:[],u:[]});
+const oxCount=b=>{const u=ox.m.units[b];return u?u.f.length+u.u.length:0};
+const oxErr=t=>{const e=$('#ox-err');if(e)e.textContent=t||''};
+function oxBar(){const el=$('#ox-sb');if(!el)return;const c=oxDirty();
+  el.innerHTML=`<span class="${c?'dirty':'mut'}">${c?'● ມີການແກ້ໄຂທີ່ຍັງບໍ່ໄດ້ບັນທຶກ':'✓ ບັນທຶກແລ້ວ'}</span><div><button class="btn" data-orev${c?'':' disabled'}>↺ ຍົກເລີກການແກ້ໄຂ</button> <button class="btn pri" data-osave${c?'':' disabled'}>💾 ບັນທຶກທັງໝົດ</button></div>`}
+function oxSec(k){const l=oxOwn()[k];
+  return`<h4 style="margin:18px 0 8px">${OXK[k]} (${l.length})</h4>${l.map((x,i)=>`<div class="it"><span class="no">${i+1}</span><input data-oi="${k}:${i}" value="${esc(x)}" maxlength="120"><button class="ib" data-omv="${k}:${i}:-1" title="ຍ້າຍຂຶ້ນ"${i?'':' disabled'}>↑</button><button class="ib" data-omv="${k}:${i}:1" title="ຍ້າຍລົງ"${i<l.length-1?'':' disabled'}>↓</button><button class="ib dg" data-orm="${k}:${i}" title="ລຶບ">🗑</button></div>`).join('')||'<div class="empty2">ຍັງບໍ່ມີລາຍການ</div>'}
+  <div class="addr"><input class="fi" id="ox-${k}" maxlength="100" placeholder="＋ ພິມຊື່${OXK[k]}ໃໝ່ ແລ້ວກົດ Enter"><button class="btn pri" data-oadd="${k}">＋ ເພີ່ມ</button></div>`}
+function oxFilter(){const q=oxLow(ox.q);$$('#r-org [data-obr]').forEach(b=>b.style.display=oxLow(b.dataset.obr).includes(q)?'':'none')}
+function oxDraw(){
+  const el=$('#r-org');if(!el)return;
+  if(!ox.m){
+    el.innerHTML='<div class="card"><div class="empty">⏳ ກຳລັງໂຫຼດການຕັ້ງຄ່າ…</div></div>';
+    if(ox.loading)return;ox.loading=true;
+    const bad=e=>{ox.loading=false;el.innerHTML=`<div class="card"><div class="empty">ໂຫຼດບໍ່ໄດ້: ${esc(e&&e.message?e.message:e)} (ກວດວ່າແລ່ນ 08_org_settings.sql ແລ້ວ)</div></div>`};
+    GSR().withSuccessHandler(()=>loadVInfo(err=>{if(err)return bad(err);ox.loading=false;ox.veh=new Set(vi.data.rows.map(r=>r.brn).filter(Boolean));oxInit();if(st.page==='org')oxDraw()},true)).withFailureHandler(bad).orgGet();
+    return}
+  const br=oxBranches();if(!br.includes(ox.cur))ox.cur=br[0]||'';
+  const all=br.reduce((n,b)=>n+oxCount(b),0),n=oxCount(ox.cur);
+  el.innerHTML=`<div class="rsx-hero"><i>🏢</i><div><h2>ຕັ້ງຄ່າ ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ</h2><p>ເລືອກສາຂາ ແລ້ວເພີ່ມ, ແກ້ໄຂ, ລຶບ ຫຼື ຈັດລຳດັບລາຍການ</p></div><div class="st"><b>${br.length}</b><span>ສາຂາ</span></div><div class="st"><b>${all}</b><span>ຝ່າຍ/ໜ່ວຍ</span></div></div>
+  <div class="rsx"><div class="card cats" style="max-height:70vh;overflow:auto"><input id="ox-q" type="search" class="fi" placeholder="ຄົ້ນຫາສາຂາ…" value="${esc(ox.q)}">
+  ${br.map(b=>`<button class="cat-b${b===ox.cur?' on':''}" data-obr="${esc(b)}"><span>${esc(b)}</span><em>${oxCount(b)}</em></button>`).join('')}</div>
+  <section><div class="card pn"><div class="addr" style="margin:0 0 14px"><input class="fi" id="ox-b" maxlength="100" placeholder="＋ ຊື່ສາຂາໃໝ່ (ຮູບແບບດຽວກັບສາຂາເກົ່າ)"><button class="btn" data-oadd="b">ເພີ່ມສາຂາ</button></div>
+  ${ox.cur?`<div class="pnh"><h3 style="margin:0">⚙️ ${esc(ox.cur)}</h3>${ox.veh.has(ox.cur)?'':'<button class="btn" data-odelbr>ລຶບສາຂານີ້</button>'}</div>
+  ${n?'':`<div class="empty2">ສາຂານີ້ຍັງໃຊ້ລາຍການເກົ່າ ${ORG.depts.length} ຝ່າຍ. ເມື່ອເພີ່ມລາຍການ ຟອມຈະສະແດງສະເພາະລາຍການຂອງສາຂານີ້.<br><button class="btn" data-ocopy style="margin-top:10px">ຄັດລອກລາຍການເກົ່າມາໃສ່</button></div>`}
+  ${oxSec('f')}${oxSec('u')}`:''}<div id="ox-err" class="merr"></div></div><div class="savebar" id="ox-sb"></div></section></div>`;
+  oxFilter();oxBar()}
+function oxAdd(k){
+  const raw=$('#ox-'+k).value.trim();if(raw.length<2)return oxErr('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ');
+  if(k==='b'){if(oxBranches().some(x=>oxLow(x)===oxLow(raw)))return oxErr('ມີສາຂານີ້ແລ້ວ');ox.m.branches.push(raw);ox.cur=raw;ox.q='';return oxDraw()}
+  const v=oxName(raw,k),l=oxOwn()[k];if(!v)return oxErr('ຊື່ຕ້ອງຢ່າງໜ້ອຍ 2 ຕົວອັກສອນ');
+  if(l.some(x=>oxLow(x)===oxLow(v)))return oxErr('ມີລາຍການນີ້ແລ້ວ');
+  l.push(v);oxDraw();$('#ox-'+k).focus()}
+function oxSave(){
+  if(ox.busy)return;
+  const units={};
+  for(const b in ox.m.units){const l=[];
+    for(const k of['f','u'])for(const x of ox.m.units[b][k]){const v=oxName(x,k);
+      if(!v){ox.cur=b;oxDraw();return oxErr('ມີລາຍການທີ່ຊື່ຫວ່າງ ຫຼື ສັ້ນເກີນໄປ')}
+      if(l.some(y=>oxLow(y)===oxLow(v))){ox.cur=b;oxDraw();return oxErr('ຊື່ຊ້ຳກັນ: '+v)}
+      l.push(v)}
+    if(l.length)units[b]=l}
+  ox.busy=true;oxErr('');const bt=$('[data-osave]');if(bt){bt.disabled=true;bt.textContent='⏳ ກຳລັງບັນທຶກ…'}
+  GSR().withSuccessHandler(()=>{ox.busy=false;oxInit();bk.data=null;am.meta=null;toast('✓ ບັນທຶກການຕັ້ງຄ່າແລ້ວ');oxDraw()})
+   .withFailureHandler(e=>{ox.busy=false;oxBar();oxErr(e&&e.message?e.message:String(e))}).orgSave({branches:ox.m.branches,depts:ORG.depts,units})}
+$('#r-org').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||ox.busy)return;const a=t.dataset;
+  if('obr'in a){ox.cur=a.obr;return oxDraw()}
+  if(a.oadd)return oxAdd(a.oadd);
+  if('osave'in a)return oxSave();
+  if('orev'in a){ox.m=JSON.parse(ox.orig);return oxDraw()}
+  if('ocopy'in a){ox.m.units[ox.cur]=oxSplit(ORG.depts);return oxDraw()}
+  if(a.omv){const[k,i,s]=a.omv.split(':'),l=oxOwn()[k],j=+i+ +s;[l[+i],l[j]]=[l[j],l[+i]];return oxDraw()}
+  if(a.orm){const[k,i]=a.orm.split(':');oxOwn()[k].splice(+i,1);return oxDraw()}
+  if('odelbr'in a){ox.m.branches=ox.m.branches.filter(x=>x!==ox.cur);delete ox.m.units[ox.cur];oxDraw()}});
+$('#r-org').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='ox-q'){ox.q=t.value;oxFilter()}else if(t.dataset.oi){const[k,i]=t.dataset.oi.split(':');oxOwn()[k][+i]=t.value;oxBar()}});
+$('#r-org').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&/^ox-[bfu]$/.test(e.target.id)){e.preventDefault();oxAdd(e.target.id.slice(3))}});
+if(st.page==='org')oxDraw();
 </script>
 </body>
 </html>
