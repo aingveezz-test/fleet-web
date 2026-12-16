@@ -309,6 +309,8 @@ tr.afgr td{background:var(--soft);cursor:default;padding-top:10px;padding-bottom
 #afm.full .afd{width:100%}@media(min-width:761px){#afm.full .afb{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #afm header nav{display:flex;align-items:center;gap:6px;flex:none}#afm header nav span{font-size:12px;margin-right:4px}#afm header nav button:disabled{opacity:.35;cursor:default}
 #afm{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,28,.65);backdrop-filter:blur(6px)}
+.afx{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}.afx .btn{flex:1 1 0;min-width:110px}.afx .dng{background:#e5484d;border-color:#e5484d;color:#fff}
+.afd{display:flex;flex-direction:column}
 .afd{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
 .afd header{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1)}
 .afd header h3{margin:2px 0 8px;font-size:20px;color:#fff}.afd header em{font-style:normal;font-weight:700;background:rgba(255,255,255,.22);padding:3px 12px;border-radius:999px}
@@ -1272,6 +1274,10 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     const r = await rpc('app_book_edit', { p_token: tok, p: b }); delete DB.bookings; delete DB.trips;
     return { ok: 1, dist: r.dist };
   }
+  async function bookDelete(id, tok) {
+    if (SESS_ROLE !== 'admin') throw new Error('ບໍ່ມີສິດ (ສະເພາະ Admin)');
+    await rpc('app_book_delete', { p_token: tok, p_id: String(id) }); delete DB.bookings; delete DB.trips; return { ok: 1 };
+  }
   async function bookCancel(id, tok) { await rpc('app_book_cancel', { p_token: tok, p_id: String(id) }); delete DB.bookings; return { ok: 1 }; }
   async function fillEdit(p, tok) {
     p = p || {};
@@ -1450,7 +1456,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
     getVehicleInfo: async (force, tok) => buildVehicleInfo(await load(tok, ['vehicles'], !!force), SESS_ROLE),
     getMaint, maintConfirm, maintUndo, maintSaveSettings, maintInit,
     carsMeta, fuelAdd, repairAdd, repairComplete, repairBill, repairItemsGet, repairItemsSave,
-    getBooking, bookHistory, bookCreate, bookOut, bookIn, bookCancel, bookEdit,
+    getBooking, bookHistory, bookCreate, bookOut, bookIn, bookCancel, bookEdit, bookDelete,
     fillEdit, repairEdit,
     getPhotos, photoSave, photoDelete,
     vehicleAdd, vehicleUpdate,
@@ -1477,7 +1483,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 </script>
 <script>
 // ===== ເຂົ້າສູ່ລະບົບ / ສິດ: token ຖືກສົ່ງໄປກັບທຸກການເອີ້ນ server ອັດຕະໂນມັດ =====
-const ARITY={orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:0,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
+const ARITY={orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:0,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookDelete:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
 const AUTHK='maint_tok';let ROLE='',MYBR='';
 const tokGet=()=>{try{return localStorage.getItem(AUTHK)||''}catch(e){return ''}},tokSet=v=>{try{v?localStorage.setItem(AUTHK,v):localStorage.removeItem(AUTHK)}catch(e){}};
 function gsr(base){return new Proxy(base,{get(t,p){const v=t[p];if(typeof v!=='function')return v;
@@ -2895,6 +2901,11 @@ function bIn(id){
   if(o<r.oo)return er('ເລກໄມຕອນກັບ ('+fmt(o)+') ຕ້ອງບໍ່ຕ່ຳກວ່າເລກໄມຕອນອອກ ('+fmt(r.oo)+')');
   const dist=o-r.oo,run=()=>{const[g]=bSend(id,null,'[data-bin]','🏁 ບັນທຶກລົດກັບ',x=>'✓ ບັນທຶກລົດກັບແລ້ວ · ໄລຍະທາງ '+fmt(x&&x.dist!=null?x.dist:dist)+' km');g.bookIn({id:id,date:dt,time:t,odo:o,terr:te,acc:ac})};
   if(dist>1000)mDlg({title:'⚠ ໄລຍະທາງຫຼາຍຜິດປົກກະຕິ',msg:'ໄລຍະທາງ '+fmt(dist)+' km (ເລກໄມອອກ '+fmt(r.oo)+' → ກັບ '+fmt(o)+').\nຢືນຢັນວ່າຖືກຕ້ອງບໍ?',ok:'ຖືກຕ້ອງ ບັນທຶກເລີຍ',cancel:'ກັບໄປແກ້'}).then(y=>{if(y)run()});else run()}
+function bDel(id){
+  if(ROLE!=='admin')return;const r=bk.data.rows.find(x=>x.id===id);if(!r)return;
+  mDlg({title:'🗑 ລົບຂໍ້ມູນການຈອງນີ້?',msg:r.pl+' · '+dfm(r.d)+' '+r.to+'–'+r.ti+'\n'+r.dept+' · '+r.id+'\nສະຖານະ: '+r.st+'\n\nລຶບຖາວອນ ຍ້ອນຄືນບໍ່ໄດ້.',ok:'ລົບຂໍ້ມູນ',cancel:'ບໍ່',danger:1}).then(y=>{if(!y)return;
+    GSR().withSuccessHandler(()=>{afClose();toast('✓ ລົບຂໍ້ມູນແລ້ວ');loadBook(true,true)})
+     .withFailureHandler(e=>mDlg({title:'ລົບບໍ່ໄດ້',msg:String(e&&e.message?e.message:e).replace(/^Exception:\s*/,''),info:1})).bookDelete(id)})}
 function bCancel(id){
   const r=bk.data.rows.find(x=>x.id===id);if(!r)return;
   mDlg({title:'ຍົກເລີກການຈອງນີ້?',msg:r.pl+' · '+dfm(r.d)+' '+r.to+'–'+r.ti+'\n'+r.dept,ok:'ຍົກເລີກການຈອງ',cancel:'ບໍ່',danger:1}).then(y=>{if(!y)return;
@@ -2972,15 +2983,17 @@ function afOpen(id){
   const done=r.st==='ລົດກັບແລ້ວ',out=done||r.st==='ລົດອອກ',v=x=>x==null||x===''?'–':esc(String(x)),n=x=>x==null?'–':fmt(x),day=x=>x?esc(dfm(x)):'–';
   const box=(h,a)=>`<section><h4>${h}</h4>${a.map(([k,x])=>`<div><span>${k}</span><b>${x}</b></div>`).join('')}</section>`;
   const m=document.createElement('div');m.id='afm';
-  m.innerHTML=`<div class="afd${done?' done':''}" role="dialog" aria-modal="true"><header><div><small>${v(r.id)}</small><h3>${v(r.pl)} · ${v(r.md)}</h3><em>${done?'✅ ສຳເລັດ':v(r.st)}</em></div><nav>${afNav(id)}<button type="button" data-vh="${esc(r.pk)}" aria-label="ປະຫວັດລົດ" title="ປະຫວັດລົດຄັນນີ້">🕘</button>${ROLE==='admin'?`<button type="button" data-bedit="${esc(r.id)}" aria-label="ແກ້ໄຂ">✏️</button>`:''}<button type="button" data-affull aria-label="ຂະຫຍາຍ">⤢</button><button type="button" data-afclose aria-label="ປິດ">✕</button></nav></header>
+  m.innerHTML=`<div class="afd${done?' done':''}" role="dialog" aria-modal="true"><header><div><small>${v(r.id)}</small><h3>${v(r.pl)} · ${v(r.md)}</h3><em>${done?'✅ ສຳເລັດ':v(r.st)}</em></div><nav>${afNav(id)}<button type="button" data-vh="${esc(r.pk)}" aria-label="ປະຫວັດລົດ" title="ປະຫວັດລົດຄັນນີ້">🕘</button><button type="button" data-affull aria-label="ຂະຫຍາຍ">⤢</button><button type="button" data-afclose aria-label="ປິດ">✕</button></nav></header>
   <div class="afk"><div><b>${done?n(r.dist):'–'}</b><span>ກມ ທີ່ຂັບ</span></div><div><b>${out?v(r.ao):'–'}</b><span>ໂມງລົດອອກ</span></div><div><b>${done?v(r.ai):'–'}</b><span>ໂມງກັບ</span></div></div>
   <div class="afb">${box('🏢 ການຈອງ',[['ສາຂາ',v(r.br)],['ຝ່າຍ/ໜ່ວຍບໍລິການ',v(r.dept)],['ວັນທີ່ຈອງລົດ',day(r.d)],['ໂມງອອກເດີນທາງ',v(r.to)],['ໂມງສຳເລັດ',v(r.ti)],['ຈຸດປະສົງ',v(r.pur)],['ສະຖານທີ',v(r.place)],['ຜູ້ໂດຍສານ',n(r.pax)]])}
   ${box('🚘 ລົດ ແລະ ຜູ້ຂັບ',[['ປະເພດລົດ',v(afTy(r))],['ລຸ້ນ',v(r.md)],['ປ້າຍລົດ',v(r.pl)],['ຜູ້ຂັບລົດ',v(r.drv)],['ສະຖານະຜູ້ຂັບຂີ່',v(r.mode)]])}
-  ${box('🛣 ການເດີນທາງ',[['ວັນທີ່ອອກ',!out?'–':r.aod?day(r.aod):day(r.d)],['ວັນທີ່ກັບ',!done?'–':r.aid?day(r.aid):day(r.d)],['ເຂັມໄມອອກ',n(r.oo)],['ເຂັມໄມກັບ',n(r.oi)],['ພູມສັນຖານ',v(r.terrA||r.terr)],['ອຸບັດຕິເຫດ',v(r.acc)]])}</div></div>`;
+  ${box('🛣 ການເດີນທາງ',[['ວັນທີ່ອອກ',!out?'–':r.aod?day(r.aod):day(r.d)],['ວັນທີ່ກັບ',!done?'–':r.aid?day(r.aid):day(r.d)],['ເຂັມໄມອອກ',n(r.oo)],['ເຂັມໄມກັບ',n(r.oi)],['ພູມສັນຖານ',v(r.terrA||r.terr)],['ອຸບັດຕິເຫດ',v(r.acc)]])}</div>
+  ${ROLE==='admin'?`<div class="afx"><button type="button" class="btn" data-bedit="${esc(r.id)}">✏️ ແກ້ໄຂ</button><button type="button" class="btn dng" data-bdel="${esc(r.id)}">🗑 ລົບຂໍ້ມູນ</button></div>`:''}</div>`;
   document.body.appendChild(m);afFit();m.querySelector('[data-afclose]').focus();
   if(bk.afFull)m.classList.add('full');afFit();
   m.onclick=e=>{const g=e.target.closest('[data-afgo]');if(g)afOpen(g.dataset.afgo);
     else if(e.target.closest('[data-bedit]')){const bid=e.target.closest('[data-bedit]').dataset.bedit;afClose();bEdit(bid)}
+    else if(e.target.closest('[data-bdel]')){bDel(e.target.closest('[data-bdel]').dataset.bdel)}
     else if(e.target.closest('[data-affull]')){bk.afFull=m.classList.toggle('full');afFit()}
     else if(e.target===m||e.target.closest('[data-afclose]'))afClose()}}
 
@@ -3148,7 +3161,7 @@ function showLogin(msg){const el=$('#lgn');if(!el)return;st.mc={};if(LOGIN_BG){e
   gsr(google.script.run.withSuccessHandler(r=>fill((r&&r.branches)||[])).withFailureHandler(()=>{})).loginOptions();
   const go=()=>{const u=$('#lgu').value,c=$('#lgc').value.trim();if(c.length<4){$('#lge').textContent='ລະຫັດຕ້ອງຢ່າງໜ້ອຍ 4 ຕົວ';return}
     const b=$('#lgb');b.disabled=true;b.textContent='⏳ ກຳລັງກວດ…';$('#lge').textContent='';
-    gsr(google.script.run.withSuccessHandler(r=>{tokSet(r.token);store.set('maint_lgu',u);ROLE=r.role;MYBR=r.br||'';el.hidden=true;el.innerHTML='';startApp()}).withFailureHandler(e=>{b.disabled=false;b.textContent='ເຂົ້າສູ່ລະບົບ';$('#lge').textContent=(e&&e.message?e.message:String(e)).replace(/^Exception:\s*/,'')})).login(u,c)};
+    gsr(google.script.run.withSuccessHandler(r=>{tokSet(r.token);store.set('maint_lgu',u);ROLE=r.role;MYBR=r.br||'';if(started){location.reload();return}el.hidden=true;el.innerHTML='';startApp()}).withFailureHandler(e=>{b.disabled=false;b.textContent='ເຂົ້າສູ່ລະບົບ';$('#lge').textContent=(e&&e.message?e.message:String(e)).replace(/^Exception:\s*/,'')})).login(u,c)};
   $('#lgb').onclick=go;$('#lgc').onkeydown=e=>{if(e.key==='Enter')go()};
   setTimeout(()=>{const i=$('#lgc');i&&i.focus()},30);
   const u0=$('#lgu');if(u0)u0.value=last}
@@ -3160,7 +3173,9 @@ let started=0;
 ['#q','#rq','#mq'].forEach(s=>{const el=$(s),f=el&&el.oninput;if(f){let tm;el.oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>f.call(el,e),180)}}});
 function startApp(){const go=()=>startApp2();GSR().withSuccessHandler(go).withFailureHandler(go).orgGet()}
 function startApp2(){applyRole();setTimeout(()=>{loadVInfo(docCalc)},4000);if(started){setPage(st.page,true);load();return}started=1;setPage(st.page,true);setAuto();load();if(ROLE==='admin')setTimeout(()=>{if(st.page!=='maint')loadMaint(true)},2500)}
-function doLogout(){gsr(google.script.run).logout(tokGet());tokSet('');ROLE='';MYBR='';ms.data=null;st.data=null;rs.data=null;showLogin()}
+function doLogout(){const t=tokGet();tokSet('');ROLE='';MYBR='';const rl=()=>location.reload();setTimeout(rl,2500);
+  // ໂຫຼດໜ້າໃໝ່ທັງໝົດ ເພື່ອລ້າງຂໍ້ມູນເກົ່າ (cache) ຂອງຜູ້ໃຊ້ຄົນກ່ອນ ບໍ່ໃຫ້ປົນກັບສາຂາອື່ນ
+  try{gsr(google.script.run.withSuccessHandler(rl).withFailureHandler(rl)).logout(t)}catch(e){rl()}}
 $('#lgo').onclick=doLogout;{const sl=$('#sflo');if(sl){sl.onclick=doLogout;sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doLogout()}}}}
 (function boot(){const t=tokGet();if(!t){showLogin();return}
   gsr(google.script.run.withSuccessHandler(r=>{if(r&&r.ok){ROLE=r.role;MYBR=r.br||'';startApp()}else showLogin()}).withFailureHandler(()=>showLogin())).whoami(t)})();
