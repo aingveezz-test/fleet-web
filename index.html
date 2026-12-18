@@ -428,7 +428,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 .utb td,.utb th{white-space:nowrap}.utb tr.ur{cursor:pointer}.utb tr.ur:hover td{background:color-mix(in srgb,var(--a) 8%,transparent)}.utb tr.ur.sel td{background:color-mix(in srgb,var(--a) 14%,transparent)}
 .udt>td{white-space:normal!important;padding:12px!important}.ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .ugrid h4{margin:0 0 6px;font-size:13px}.urow{display:grid;grid-template-columns:minmax(80px,1.3fr) minmax(60px,1fr) auto;gap:8px;align-items:center;padding:3px 0;font-size:13px}
-.ufp{margin-bottom:12px}.ufg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.ufg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.ufg .fi{width:100%}.btn.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff}.uwarn{background:color-mix(in srgb,#f5b301 18%,transparent);border:1px solid color-mix(in srgb,#f5b301 50%,transparent);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}.utb th[data-sk]{cursor:pointer;user-select:none}.utb th[data-sk]:hover{color:var(--a)}.ulab{font-weight:700;padding:0 6px}.seq{color:var(--mute);text-align:center!important;min-width:36px}.seqn{font-style:normal;display:inline-grid;min-width:24px;height:24px;place-items:center;border-radius:12px;background:var(--a);color:#fff;font-size:12px;font-weight:700;padding:0 6px}.ucr{color:#f5b301}
+.ufp{margin-bottom:12px}.ufg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.ufg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.ufg .fi{width:100%}.btn.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff}.upc{min-width:46px;text-align:right;font-size:12px}.utot td{font-weight:700;border-top:2px solid var(--line)}.unr td{opacity:.85}.unr td:nth-child(2) b{font-style:italic}.uwarn{background:color-mix(in srgb,#f5b301 18%,transparent);border:1px solid color-mix(in srgb,#f5b301 50%,transparent);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}.utb th[data-sk]{cursor:pointer;user-select:none}.utb th[data-sk]:hover{color:var(--a)}.ulab{font-weight:700;padding:0 6px}.seq{color:var(--mute);text-align:center!important;min-width:36px}.seqn{font-style:normal;display:inline-grid;min-width:24px;height:24px;place-items:center;border-radius:12px;background:var(--a);color:#fff;font-size:12px;font-weight:700;padding:0 6px}.ucr{color:#f5b301}
 </style>
 </head>
 <body>
@@ -1964,8 +1964,9 @@ const uUsed=r=>r.st==='ລົດອອກ'||r.st==='ລົດກັບແລ້�
 const uDate=r=>(r.st==='ຈອງແລ້ວ'?r.d:(r.aod||r.d));
 const uKm=r=>r.st==='ລົດກັບແລ້ວ'&&r.oi!=null&&r.oo!=null&&r.oi>=r.oo?r.oi-r.oo:0;
 function uHrs(r){if(r.st!=='ລົດກັບແລ້ວ'||!r.ao||!r.ai)return 0;const a=new Date((r.aod||r.d)+'T'+r.ao),b=new Date((r.aid||r.aod||r.d)+'T'+r.ai),h=(b-a)/36e5;return isFinite(h)&&h>0&&h<240?h:0}
-const uName=r=>us.view==='dept'?(r.dept||U_NODEPT):((r.mode==='ຂັບເອງ'||!r.drv)?U_SELF:r.drv);
+const uName=r=>us.view==='br'?(r.br||'(ບໍ່ລະບຸສາຂາ)'):us.view==='car'?r.pl:us.view==='dept'?(r.dept||U_NODEPT):((r.mode==='ຂັບເອງ'||!r.drv)?U_SELF:r.drv);
 const uSub=r=>us.view==='dept'?((r.mode==='ຂັບເອງ'||!r.drv)?U_SELF:r.drv):(r.dept||U_NODEPT);
+const uDrv=r=>(r.mode==='ຂັບເອງ'||!r.drv)?U_SELF:r.drv;
 const uTerr=r=>r.terrA||r.terr||'';
 const uPass=r=>{const F=us.f;return(!F.br||r.br===F.br)&&(!F.dept||r.dept===F.dept)&&(!F.pur||afPur(r)===F.pur)&&(!F.drv||r.drv===F.drv)&&(!F.mode||r.mode===F.mode)&&(!F.terr||uTerr(r)===F.terr)};
 function uAgg(f,t){
@@ -1973,8 +1974,8 @@ function uAgg(f,t){
   (bk.data.rows||[]).forEach(r=>{
     if(!uUsed(r)||!uPass(r))return;const d=uDate(r);if(!d||d<f||d>t)return;
     const k=uName(r),pu=afPur(r)||U_NOPUR,km=uKm(r),h=uHrs(r);
-    let o=M.get(k);if(!o){o={name:k,n:0,km:0,h:0,pur:new Map(),veh:new Map(),sub:new Map()};M.set(k,o)}
-    o.n++;o.km+=km;o.h+=h;o.pur.set(pu,(o.pur.get(pu)||0)+1);o.veh.set(r.pl,(o.veh.get(r.pl)||0)+1);const sb=uSub(r);o.sub.set(sb,(o.sub.get(sb)||0)+1);
+    let o=M.get(k);if(!o){o={name:k,n:0,km:0,h:0,pur:new Map(),veh:new Map(),sub:new Map(),drv:new Map(),last:'',cid:r.pk};M.set(k,o)}
+    o.n++;o.km+=km;o.h+=h;if(d>o.last)o.last=d;{const dv=uDrv(r);o.drv.set(dv,(o.drv.get(dv)||0)+1)}o.pur.set(pu,(o.pur.get(pu)||0)+1);o.veh.set(r.pl,(o.veh.get(r.pl)||0)+1);const sb=uSub(r);o.sub.set(sb,(o.sub.get(sb)||0)+1);
     let q=P.get(pu);if(!q){q={name:pu,n:0,km:0,who:new Map()};P.set(pu,q)}q.n++;q.km+=km;q.who.set(k,(q.who.get(k)||0)+1);
     tot.n++;tot.km+=km;tot.h+=h});
   return{M,P,tot}}
@@ -1993,13 +1994,19 @@ function usageDraw(){
   if(!bk.data){box.innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';return}
   const adm=ROLE==='admin',R=uEff(),cur=uAgg(R.f,R.t),dl=uDelta(R),F=us.f;
   const key={n:'n',km:'km',h:'h',name:'name'}[us.sort]||'n',nk=key==='name'?'n':key;
-  const all=[...cur.M.values()],un=all.filter(r=>uIsUn(r.name)),nm=all.filter(r=>!uIsUn(r.name));
+  const UW={drv:['ຜູ້ຂັບ','ຄົນ'],dept:['ຝ່າຍ','ຝ່າຍ'],car:['ລົດ','ຄັນ'],br:['ສາຂາ','ສາຂາ']}[us.view]||['ຜູ້ຂັບ','ຄົນ'];
+  const CM={};(bk.data.cars||[]).forEach(c=>{CM[c.pl]=c});let carsTot=0;const carsOf=b=>(bk.data.cars||[]).filter(c=>c.br===b).length;
+  if(us.view==='car'){const noF=!F.dept&&!F.pur&&!F.drv&&!F.mode&&!F.terr,cars=(bk.data.cars||[]).filter(c=>!F.br||c.br===F.br);carsTot=cars.length;
+    if(noF)cars.forEach(c=>{if(!cur.M.has(c.pl))cur.M.set(c.pl,{name:c.pl,n:0,km:0,h:0,pur:new Map(),veh:new Map(),sub:new Map(),drv:new Map(),last:'',cid:c.pk})})}
+  if(us.view==='br'){const noF=!F.dept&&!F.pur&&!F.drv&&!F.mode&&!F.terr;if(noF)(bk.data.branches||[]).filter(b=>!F.br||b===F.br).forEach(b=>{if(!cur.M.has(b))cur.M.set(b,{name:b,n:0,km:0,h:0,pur:new Map(),veh:new Map(),sub:new Map(),drv:new Map(),last:'',cid:''})})}
+  const all=[...cur.M.values()],un=all.filter(r=>uIsUn(r.name)),nm=all.filter(r=>!uIsUn(r.name)),zeroN=nm.filter(r=>!r.n).length,usedN=nm.length-zeroN;
   const byKey=[...nm].sort((a,b)=>b[nk]-a[nk]||b.n-a.n),top=byKey[0];
   const rank=r=>1+byKey.filter(x=>x[nk]>r[nk]).length,r1=byKey.filter(x=>rank(x)===1).length;
-  const dir=us.asc?1:-1,sorted=[...nm].sort((a,b)=>key==='name'?dir*a.name.localeCompare(b.name):dir*(a[key]-b[key])||b.n-a.n);
+  const dir=us.asc?1:-1,sorted=[...nm].sort((a,b)=>key==='name'?dir*a.name.localeCompare(b.name):dir*(a[key]-b[key])||(us.view==='car'?a.name.localeCompare(b.name):b.n-a.n));
   const q=(us.q||'').trim().toLowerCase(),flt=q?sorted.filter(r=>r.name.toLowerCase().includes(q)):sorted;
-  const LIM=10,collapse=!q&&!us.all&&flt.length>LIM+2,show=collapse?flt.slice(0,LIM):flt,rest=collapse?flt.slice(LIM):[];
-  const mx=Math.max(1,byKey.length?byKey[0][nk]:1);
+  const LIM=us.view==='car'?15:10,NC=us.view==='car'?9:7,collapse=!q&&!us.all&&flt.length>LIM+2,show=collapse?flt.slice(0,LIM):flt,rest=collapse?flt.slice(LIM):[];
+  const mx=Math.max(1,byKey.length?byKey[0][nk]:1),totK=cur.tot[nk]||1;
+  const ubar=(w,v,t,op)=>`<td class="t"><div style="display:flex;align-items:center;gap:8px"><div class="ubw" style="flex:1"><div class="ub" style="width:${w}%${op?';opacity:.5':''}"></div></div><b class="upc">${fmt(v/(t||1)*100,1)}%</b></div></td>`;
   const dlt=(a,b)=>{if(!dl)return'';const d=a-b,lb=dl.full?'ທຽບຊ່ວງກ່ອນ':`ທຽບ ${dl.days} ມື້ທຳອິດຂອງຊ່ວງກ່ອນ`;return d===0?`= ເທົ່າກັນ <span class="mut">${lb}</span>`:`${d>0?'▲ +':'▼ −'}${fmt(Math.abs(d))} <span class="mut">${lb}</span>`};
   const seg=(id,arr,v)=>`<div class="seg" id="${id}">${arr.map(([k,l])=>`<button data-k="${k}"${k===v?' class="on"':''}>${l}</button>`).join('')}</div>`;
   const RW=bk.data.rows||[],uniq=g=>[...new Set(RW.map(g).filter(Boolean))].sort();
@@ -2009,7 +2016,7 @@ function usageDraw(){
   let h=`<div class="bar">${seg('u-mode',[['week','ອາທິດ'],['month','ເດືອນ'],['quarter','ໄຕມາດ'],['year','ປີ'],['all','ທັງໝົດ']],R.custom?'':us.mode)}
    ${(us.mode==='all'||R.custom)?'':`<button class="btn" data-u="prev">‹</button><span class="ulab">${esc(R.lab)}</span><button class="btn" data-u="next">›</button><button class="btn" data-u="today">ມື້ນີ້</button>`}
    ${R.custom?`<span class="ulab">${esc(R.lab)}</span>`:''}
-   ${seg('u-view',[['drv','👤 ຕາມຜູ້ຂັບ'],['dept','🏢 ຕາມຝ່າຍ']],us.view)}
+   ${seg('u-view',[['drv','👤 ຕາມຜູ້ຂັບ'],['dept','🏢 ຕາມຝ່າຍ']].concat(adm?[['br','🏬 ຕາມສາຂາ']]:[],[['car','🚘 ຕາມລົດ']]),us.view)}
    ${seg('u-sort',[['n','ຈຳນວນຄັ້ງ'],['km','ໄລຍະທາງ'],['h','ຊົ່ວໂມງ']],us.sort)}
    <button class="btn${nAct?' on':''}" data-u="fo">☰ Filter${nAct?` (${nAct})`:''}</button></div>`;
   if(us.fo)h+=`<div class="card ufp"><div class="ufg"><label>ຈາກວັນທີ<input type="date" class="fi" data-uf="from" value="${esc(F.from||'')}"></label><label>ຫາວັນທີ<input type="date" class="fi" data-uf="to" value="${esc(F.to||'')}"></label>
@@ -2018,28 +2025,34 @@ function usageDraw(){
    <div style="margin-top:8px"><button class="btn" data-u="clr">✕ ລ້າງ filter</button> <span class="mut" style="font-size:12px">ຖ້າເລືອກຊ່ວງວັນທີ ຈະໃຊ້ແທນ ອາທິດ/ເດືອນ/ໄຕມາດ/ປີ</span></div></div>`;
   if(!cur.tot.n){box.innerHTML=h+'<div class="card empty">ບໍ່ມີການໃຊ້ລົດໃນຊ່ວງນີ້</div>';us.fq=0;return}
   const kp=(l,v,u,d)=>`<div><small>${l}</small><b>${v}${u?` <i>${u}</i>`:''}</b><div class="dl">${d||'&nbsp;'}</div></div>`;
-  h+=`<div class="ukp">${kp('ການໃຊ້ລົດທັງໝົດ',fmt(cur.tot.n),'ຄັ້ງ',dl?dlt(dl.c.tot.n,dl.p.tot.n):'')}${kp('ໄລຍະທາງລວມ',fmt(cur.tot.km),'km',dl?dlt(dl.c.tot.km,dl.p.tot.km):'')}${kp('ຊົ່ວໂມງໃຊ້ງານລວມ',fmt(cur.tot.h,1),'ຊມ.','')}${kp(us.view==='dept'?'ຈຳນວນຝ່າຍທີ່ມີຊື່':'ຈຳນວນຜູ້ຂັບທີ່ມີຊື່',fmt(nm.length),'','')}${kp('👑 ໃຊ້ຫຼາຍສຸດ',top?`<span style="font-size:17px">${esc(top.name)}</span>`:'<span style="font-size:17px">–</span>','',top?`${fmt(top.n)} ຄັ້ງ`:'')}</div>`;
+  h+=`<div class="ukp">${kp('ການໃຊ້ລົດທັງໝົດ',fmt(cur.tot.n),'ຄັ້ງ',dl?dlt(dl.c.tot.n,dl.p.tot.n):'')}${kp('ໄລຍະທາງລວມ',fmt(cur.tot.km),'km',dl?dlt(dl.c.tot.km,dl.p.tot.km):'')}${kp('ຊົ່ວໂມງໃຊ້ງານລວມ',fmt(cur.tot.h,1),'ຊມ.','')}${us.view==='car'?kp('ລົດທີ່ໃຊ້ ຈາກທັງໝົດ',fmt(usedN)+' <i>/ '+fmt(Math.max(carsTot,nm.length))+'</i>','','')+kp('ລົດທີ່ບໍ່ໄດ້ໃຊ້ເລີຍ',fmt(zeroN),'ຄັນ','ໃນຊ່ວງນີ້'):kp(us.view==='br'?'ຈຳນວນສາຂາທີ່ໃຊ້':us.view==='dept'?'ຈຳນວນຝ່າຍທີ່ມີຊື່':'ຈຳນວນຜູ້ຂັບທີ່ມີຊື່',fmt(us.view==='br'?nm.filter(r=>r.n).length:nm.length),'','')+kp('👑 ໃຊ້ຫຼາຍສຸດ',top?`<span style="font-size:17px">${esc(top.name)}</span>`:'<span style="font-size:17px">–</span>','',top?`${fmt(top.n)} ຄັ້ງ`:'')}</div>`;
   const arrow=k=>key===k?(us.asc?' ▲':' ▼'):'',th=(k,l,c)=>`<th data-sk="${k}"${c?` class="${c}"`:''} title="ກົດເພື່ອຮຽງ">${l}${arrow(k)}</th>`;
-  h+=`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">🏆 ອັນດັບ${us.view==='dept'?'ຝ່າຍ':'ຜູ້ຂັບ'}ທີ່ໃຊ້ລົດຫຼາຍສຸດ · ${esc(R.lab)}</h3><input class="fi" id="u-q" placeholder="🔎 ຄົ້ນຫາຊື່…" value="${esc(us.q||'')}" style="max-width:230px"></div>`;
-  un.forEach(r=>{h+=`<div class="uwarn">⚠ <b>${esc(r.name)}</b>: ${fmt(r.n)} ຄັ້ງ (${fmt(r.n/cur.tot.n*100,0)}%) · ${fmt(r.km)} km — ບໍ່ຖືກຈັດອັນດັບ ເພາະບໍ່ມີ${us.view==='dept'?'ຊື່ຝ່າຍ':'ຊື່ຜູ້ຂັບ'} (ຂໍ້ມູນຍັງບໍ່ຄົບ).${us.view==='drv'?' ເບິ່ງ "ຕາມຝ່າຍ" ເພື່ອເຫັນທຸກການຈອງ.':''}</div>`});
-  h+=`<div class="wrap"><table class="utb"><thead><tr><th>#</th>${th('name',us.view==='dept'?'ຝ່າຍ/ໜ່ວຍບໍລິການ':'ຜູ້ຂັບລົດ','t')}${th('n','ຄັ້ງ')}<th class="t">ສັດສ່ວນ</th>${th('km','ໄລຍະທາງ (km)')}${th('h','ຊົ່ວໂມງ')}<th class="t">ຈຸດປະສົງຫຼັກ</th></tr></thead><tbody>`;
-  const row=r=>{const tp=uTop(r.pur)[0],sel=us.sel===r.name,rk=rank(r),crown=rk===1&&r1<=3;
-    let o=`<tr class="ur${sel?' sel':''}" data-un="${esc(r.name)}"><td>${crown?'<span class="ucr">👑</span>':rk}</td><td class="t"><b>${esc(r.name)}</b></td><td>${fmt(r.n)}</td><td class="t"><div class="ubw"><div class="ub" style="width:${Math.max(3,r[nk]/mx*100)}%"></div></div></td><td>${fmt(r.km)}</td><td>${fmt(r.h,1)}</td><td class="t">${tp?esc(tp[0])+' <span class="mut">('+fmt(tp[1]/r.n*100,0)+'%)</span>':'–'}</td></tr>`;
+  h+=`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">${us.view==='car'?'🚘 ລົດຕາມຈຳນວນຄັ້ງທີ່ໃຊ້ (ເລີ່ມຈາກໃຊ້ໜ້ອຍສຸດ — ກົດຫົວຖັນເພື່ອສະຫຼັບ)':'🏆 ອັນດັບ'+UW[0]+'ທີ່ໃຊ້ລົດຫຼາຍສຸດ'} · ${esc(R.lab)}</h3><input class="fi" id="u-q" placeholder="🔎 ຄົ້ນຫາ…" value="${esc(us.q||'')}" style="max-width:230px"></div>`;
+  h+=`<div class="wrap"><table class="utb"><thead><tr><th>#</th>${us.view==='car'?th('name','ທະບຽນ / ລຸ້ນ','t')+'<th class="t">ສາຂາ</th>':th('name',us.view==='dept'?'ຝ່າຍ/ໜ່ວຍບໍລິການ':us.view==='br'?'ສາຂາ':'ຜູ້ຂັບລົດ','t')}${th('n','ຄັ້ງ')}<th class="t">ສັດສ່ວນ (${key==='km'?'ຕາມ km':key==='h'?'ຕາມຊົ່ວໂມງ':'ຕາມຈຳນວນຄັ້ງ'})</th>${th('km','ໄລຍະທາງ (km)')}${th('h','ຊົ່ວໂມງ')}${us.view==='car'?'<th class="t">ໃຊ້ຄັ້ງລ່າສຸດ</th>':''}<th class="t">ຈຸດປະສົງຫຼັກ</th></tr></thead><tbody>`;
+  const crow=(r,ix)=>{const c=CM[r.name]||{},tp=uTop(r.pur)[0],sel=us.sel===r.name;
+    let o=`<tr class="ur${sel?' sel':''}" data-un="${esc(r.name)}"><td>${ix+1}</td><td class="t"><b>${esc(r.name)}</b> <span class="mut">${esc(c.md||'')}</span></td><td class="t">${esc(c.br||'–')}</td><td>${r.n?fmt(r.n):'<b class="bad">0</b>'}</td>${ubar(r[nk]?Math.max(3,r[nk]/mx*100):0,r[nk],totK)}<td>${fmt(r.km)}</td><td>${fmt(r.h,1)}</td><td class="t">${r.last?esc(dfm(r.last)):'<span class="mut">ບໍ່ໄດ້ໃຊ້</span>'}</td><td class="t">${tp?esc(tp[0])+' <span class="mut">('+fmt(tp[1]/r.n*100,0)+'%)</span>':'–'}</td></tr>`;
+    if(sel){const list=(m,n)=>uTop(m).slice(0,n).map(([k,c2])=>`<div class="urow"><span>${esc(k)}</span><div class="ubw"><div class="ub" style="width:${c2/r.n*100}%"></div></div><b>${fmt(c2)}</b></div>`).join('');
+      o+=`<tr class="udt"><td colspan="9">${r.n?`<div class="ugrid"><div><h4>🎯 ນຳໃຊ້ໄປໃນຈຸດປະສົງໃດ</h4>${list(r.pur,10)}</div><div><h4>👤 ຜູ້ຂັບ</h4>${list(r.drv,8)}</div><div><h4>🏢 ຝ່າຍ/ໜ່ວຍບໍລິການ</h4>${list(r.sub,8)}</div></div>`:'<span class="mut">ລົດຄັນນີ້ບໍ່ໄດ້ໃຊ້ໃນຊ່ວງນີ້</span>'}</td></tr>`}
+    return o};
+  const row=r=>{const tp=uTop(r.pur)[0],sel=us.sel===r.name,uu=uIsUn(r.name),rk=uu?'–':rank(r),crown=!uu&&rk===1&&r1<=3;
+    let o=`<tr class="ur${uu?' unr':''}${sel?' sel':''}" data-un="${esc(r.name)}"><td>${crown?'<span class="ucr">👑</span>':rk}</td><td class="t"><b>${esc(r.name)}</b>${uu?' <span class="mut" style="font-size:11px">· ບໍ່ຈັດອັນດັບ</span>':''}${us.view==='br'&&carsOf(r.name)?` <span class="mut" style="font-size:11px">· ໃຊ້ລົດ ${r.veh.size}/${carsOf(r.name)} ຄັນ</span>`:''}</td><td>${fmt(r.n)}</td>${ubar(r[nk]?Math.max(3,r[nk]/mx*100):0,r[nk],totK)}<td>${fmt(r.km)}</td><td>${fmt(r.h,1)}</td><td class="t">${tp?esc(tp[0])+' <span class="mut">('+fmt(tp[1]/r.n*100,0)+'%)</span>':'–'}</td></tr>`;
     if(sel){const list=(m,n)=>uTop(m).slice(0,n).map(([k,c])=>`<div class="urow"><span>${esc(k)}</span><div class="ubw"><div class="ub" style="width:${c/r.n*100}%"></div></div><b>${fmt(c)}</b></div>`).join('');
       o+=`<tr class="udt"><td colspan="7"><div class="ugrid"><div><h4>🎯 ນຳໃຊ້ໄປໃນຈຸດປະສົງໃດ</h4>${list(r.pur,10)}</div><div><h4>🚘 ລົດທີ່ໃຊ້</h4>${list(r.veh,8)}</div><div><h4>${us.view==='dept'?'👤 ຜູ້ຂັບ':'🏢 ຝ່າຍ/ໜ່ວຍບໍລິການ'}</h4>${list(r.sub,8)}</div></div></td></tr>`}
     return o};
-  h+=show.map(row).join('')||`<tr><td colspan="7" class="mut" style="padding:14px">ບໍ່ພົບຊື່ທີ່ຄົ້ນຫາ</td></tr>`;
+  h+=show.map((r,i)=>us.view==='car'?crow(r,i):row(r)).join('')||`<tr><td colspan="${NC}" class="mut" style="padding:14px">ບໍ່ພົບທີ່ຄົ້ນຫາ</td></tr>`;
   if(rest.length){const sn=rest.reduce((a,r)=>a+r.n,0),sk=rest.reduce((a,r)=>a+r.km,0),sh=rest.reduce((a,r)=>a+r.h,0);
-    h+=`<tr class="ur" data-u="exp"><td>…</td><td class="t"><b>ອື່ນໆ (${fmt(rest.length)} ${us.view==='dept'?'ຝ່າຍ':'ຄົນ'})</b> <span class="mut">· ກົດເພື່ອສະແດງທັງໝົດ</span></td><td>${fmt(sn)}</td><td class="t"><div class="ubw"><div class="ub" style="width:${Math.max(3,sn/Math.max(1,cur.tot.n)*100)}%;opacity:.5"></div></div></td><td>${fmt(sk)}</td><td>${fmt(sh,1)}</td><td class="t mut">–</td></tr>`}
-  else if(us.all&&!q&&flt.length>LIM+2)h+=`<tr class="ur" data-u="exp"><td colspan="7" class="mut" style="text-align:center;padding:10px">▲ ຍຸບເຫຼືອ Top ${LIM}</td></tr>`;
+    h+=`<tr class="ur" data-u="exp"><td>…</td><td class="t"><b>ອື່ນໆ (${fmt(rest.length)} ${UW[1]})</b> <span class="mut">· ກົດເພື່ອສະແດງທັງໝົດ</span></td>${us.view==='car'?'<td></td>':''}<td>${fmt(sn)}</td>${ubar(Math.max(3,rest.reduce((a,r)=>a+r[nk],0)/totK*100),rest.reduce((a,r)=>a+r[nk],0),totK,1)}<td>${fmt(sk)}</td><td>${fmt(sh,1)}</td>${us.view==='car'?'<td></td>':''}<td class="t mut">–</td></tr>`}
+  else if(us.all&&!q&&flt.length>LIM+2)h+=`<tr class="ur" data-u="exp"><td colspan="${NC}" class="mut" style="text-align:center;padding:10px">▲ ຍຸບເຫຼືອ Top ${LIM}</td></tr>`;
+  un.forEach(r=>{h+=row(r)});
+  h+=`<tr class="utot"><td></td><td class="t"><b>ຜົນລວມ</b> <span class="mut" style="font-weight:400">(${fmt(nm.length)} ${UW[1]}${un.length?' + ບໍ່ລະບຸຊື່':''})</span></td>${us.view==='car'?'<td></td>':''}<td>${fmt(cur.tot.n)}</td><td class="t"><b class="upc" style="text-align:left">100%</b></td><td>${fmt(cur.tot.km)}</td><td>${fmt(cur.tot.h,1)}</td>${us.view==='car'?'<td></td>':''}<td class="t"></td></tr>`;
   h+=`</tbody></table></div></div>`;
   const pr=[...cur.P.values()].sort((a,b)=>b.n-a.n),pm=pr[0].n;
-  h+=`<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">🎯 ຈຸດປະສົງການນຳໃຊ້ · ${esc(R.lab)}</h3><div class="wrap"><table class="utb"><thead><tr><th>#</th><th class="t">ຈຸດປະສົງ</th><th>ຄັ້ງ</th><th class="t">ສັດສ່ວນ</th><th>ໄລຍະທາງ (km)</th><th class="t">${us.view==='dept'?'ຝ່າຍ':'ຜູ້ຂັບ'}ທີ່ໃຊ້ຫຼາຍສຸດ</th></tr></thead><tbody>${pr.map((x,i)=>{const w=uTop(x.who).filter(([k])=>!uIsUn(k))[0];return`<tr><td>${i+1}</td><td class="t"><b>${esc(x.name)}</b></td><td>${fmt(x.n)} <span class="mut">(${fmt(x.n/cur.tot.n*100,0)}%)</span></td><td class="t"><div class="ubw"><div class="ub" style="width:${Math.max(3,x.n/pm*100)}%"></div></div></td><td>${fmt(x.km)}</td><td class="t">${w?esc(w[0])+' <span class="mut">('+fmt(w[1])+' ຄັ້ງ)</span>':'–'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  h+=`<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">🎯 ຈຸດປະສົງການນຳໃຊ້ · ${esc(R.lab)}</h3><div class="wrap"><table class="utb"><thead><tr><th>#</th><th class="t">ຈຸດປະສົງ</th><th>ຄັ້ງ</th><th class="t">ສັດສ່ວນ</th><th>ໄລຍະທາງ (km)</th><th class="t">${UW[0]}ທີ່ໃຊ້ຫຼາຍສຸດ</th></tr></thead><tbody>${pr.map((x,i)=>{const w=uTop(x.who).filter(([k])=>!uIsUn(k))[0];return`<tr><td>${i+1}</td><td class="t"><b>${esc(x.name)}</b></td><td>${fmt(x.n)} <span class="mut">(${fmt(x.n/cur.tot.n*100,0)}%)</span></td>${(()=>{return`<td class="t"><div style="display:flex;align-items:center;gap:8px"><div class="ubw" style="flex:1"><div class="ub" style="width:${Math.max(3,x.n/pm*100)}%"></div></div><b class="upc">${fmt(x.n/cur.tot.n*100,1)}%</b></div></td>`.slice(0,-5)})()}</td><td>${fmt(x.km)}</td><td class="t">${w?esc(w[0])+' <span class="mut">('+fmt(w[1])+' ຄັ້ງ)</span>':'–'}</td></tr>`}).join('')}</tbody></table></div></div>`;
   box.innerHTML=h;
   if(us.fq){const qi=$('#u-q');if(qi){qi.focus();try{qi.setSelectionRange(us.fp,us.fp)}catch(_){}}us.fq=0}}
 $('#u-body').addEventListener('click',e=>{
   const sg=e.target.closest('.seg button');
-  if(sg){const id=sg.parentElement.id,k=sg.dataset.k;if(id==='u-mode'){us.mode=k;us.f.from=us.f.to='';us.sel=''}else if(id==='u-view'){us.view=k;us.sel='';us.all=false}else if(id==='u-sort'){us.sort=k;us.asc=false}usageDraw();return}
+  if(sg){const id=sg.parentElement.id,k=sg.dataset.k;if(id==='u-mode'){us.mode=k;us.f.from=us.f.to='';us.sel=''}else if(id==='u-view'){us.view=k;us.sel='';us.all=false;us.sort='n';us.asc=(k==='car')}else if(id==='u-sort'){us.sort=k;us.asc=false}usageDraw();return}
   const sk=e.target.closest('th[data-sk]');
   if(sk){const k=sk.dataset.sk;if(us.sort===k)us.asc=!us.asc;else{us.sort=k;us.asc=k==='name'}usageDraw();return}
   const b=e.target.closest('[data-u]');
