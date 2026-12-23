@@ -454,7 +454,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 <header>
   <h1>⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ</h1>
   <span class="live" style="display:none"><i></i><span id="upd">ກຳລັງໂຫຼດ…</span></span>
-  <label style="display:none"><input type="checkbox" id="auto" checked> ອັບເດດເອງທຸກ 5 ນາທີ</label>
+  <label style="display:none"><input type="checkbox" id="auto" checked> ອັບເດດເອງທຸກ 30 ນາທີ</label>
   <button class="hb" id="dbell" title="ແຈ້ງເຕືອນເຕັກນິກ / ປະກັນໄພໃກ້ໝົດ"><span>📋</span><b id="dbellN" hidden></b></button><button class="hb" id="bell" title="ແຈ້ງເຕືອນບຳລຸງຮັກສາ (ຕາມເລກໄມ)"><span>🛠️</span><b id="bellN" hidden></b></button>
   <button class="hb" id="lgo" title="ອອກຈາກລະບົບ">🚪</button>
   <button class="hb" id="refresh" title="R = ໂຫຼດ (ໃຊ້ຜົນທີ່ຄິດໄວ້ ຖ້າບໍ່ມີແຖວໃໝ່) · Shift+ກົດ = ອ່ານ Sheet ໃໝ່ທັງໝົດ">⟳ ໂຫຼດໃໝ່</button>
@@ -1192,24 +1192,29 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
       pur: s(r.purpose), pax: nn(r.pax), drv: s(r.driver), terrA: s(r.terrain_act), acc: s(r.accident), aod: day_(r.out_date) || '', aid: day_(r.in_date) || ''
 }); };
   async function bookHistory(pk, tok) {
-    const D = await load(tok, ['bookings'], true), key = String(pk || '');
-    const rows = D.bookings.map(bkRow).filter(x => x.id && x.pk === key && canBr(x.br));
+    const key = String(pk || ''), raw = await rpc('app_book_rows', { p_token: tok, p_from: null, p_pk: key });
+    const rows = raw.map(bkRow).filter(x => x.id && x.pk === key && canBr(x.br));
     rows.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : (a.to < b.to ? 1 : a.to > b.to ? -1 : 0));
     return { rows };
   }
-  async function getBooking(tok) {
-    const D = await load(tok, ['vehicles', 'bookings', 'drivers'], true), X = ctx(D.vehicles), cl = carList(X);
+  const BK_DEF_DAYS = 45;
+  const dayShift = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); };
+  // from: '' = 45 ມື້ຫຼ້າສຸດ (ຄ່າເລີ່ມຕົ້ນ), 'all' = ທັງໝົດ, 'YYYY-MM-DD' = ຕັ້ງແຕ່ວັນນັ້ນ. ການຈອງທີ່ຍັງເປີດສົ່ງສະເໝີ.
+  async function getBooking(from, tok) {
+    const eff = from === 'all' ? '' : (/^\d{4}-\d{2}-\d{2}$/.test(String(from || '')) ? from : dayShift(todayStr(), -BK_DEF_DAYS));
+    const [D0, raw, lo] = await Promise.all([load(tok, ['vehicles', 'drivers'], false), rpc('app_book_rows', { p_token: tok, p_from: eff || null, p_pk: null }), rpc('app_book_lastodo', { p_token: tok })]);
+    const D = { vehicles: D0.vehicles, drivers: D0.drivers, bookings: raw }, X = ctx(D.vehicles), cl = carList(X);
     const t = v => hhmm(v) || String(v == null ? '' : v).trim(), nn = v => { if (v === '' || v == null) return null; const x = Number(v); return isFinite(x) ? x : null; };
     const s = v => v == null ? '' : String(v).trim();
     let all = D.bookings.map(bkRow).filter(x => x.id && canBr(x.br));
     all.sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
-    const lastOdo = {};
+    const lastOdo = Object.assign({}, lo || {});
     all.forEach(r => { if (r.st === BOOK.ST.D && r.oi > 0) lastOdo[r.pk] = Math.max(lastOdo[r.pk] || 0, r.oi); });
     all.reverse();
     const open = all.filter(r => r.st === BOOK.ST.B || r.st === BOOK.ST.O), rest = all.filter(r => r.st !== BOOK.ST.B && r.st !== BOOK.ST.O);
     const drivers = [], seen = {};
     D.drivers.forEach(r => { const n = s(r.name), b = s(r.branch); if (n && !seen[n + '|' + b]) { seen[n + '|' + b] = 1; drivers.push({ n, b }); } });
-    return { role: SESS_ROLE, today: todayStr(), now: nowHM(), updated: nowStr(), branches: cl.branches, cars: cl.cars, rows: open.concat(rest), lastOdo,
+    return { role: SESS_ROLE, today: todayStr(), now: nowHM(), updated: nowStr(), branches: cl.branches, cars: cl.cars, rows: open.concat(rest), lastOdo, from: eff, full: !eff,
              depts: BOOK.DEPTS.slice(), purposes: BOOK.PURPOSE.slice(), terrains: BOOK.TERRAIN.slice(), drivers: drivers.filter(x => !x.b || canBr(x.b)) };
   }
   async function bookCreate(p, tok) {
@@ -1483,7 +1488,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 </script>
 <script>
 // ===== ເຂົ້າສູ່ລະບົບ / ສິດ: token ຖືກສົ່ງໄປກັບທຸກການເອີ້ນ server ອັດຕະໂນມັດ =====
-const ARITY={orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:0,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookDelete:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
+const ARITY={orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:1,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookDelete:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
 const AUTHK='maint_tok';let ROLE='',MYBR='';
 const tokGet=()=>{try{return localStorage.getItem(AUTHK)||''}catch(e){return ''}},tokSet=v=>{try{v?localStorage.setItem(AUTHK,v):localStorage.removeItem(AUTHK)}catch(e){}};
 function gsr(base){return new Proxy(base,{get(t,p){const v=t[p];if(typeof v!=='function')return v;
@@ -1946,7 +1951,7 @@ function vinfo(pk,idx){
 }
 function vnone(pk,tab){st.drawer=null;rs.drawer=null;vi.open=null;$('#dr').hidden=false;$('#dr').innerHTML=`<aside>${vtabs(pk,tab)}<h2>${esc(pk)}</h2><div class="empty">ບໍ່ມີຂໍ້ມູນ${tab==='fuel'?'ນໍ້າມັນ':'ສ້ອມແປງ'}ຂອງລົດຄັນນີ້</div></aside>`}
 // ===================== ສະຖິຕິການໃຊ້ລົດ: ຜູ້ໃຊ້ລົດຫຼາຍສຸດ + ຈຸດປະສົງ (ອາທິດ/ເດືອນ/ໄຕມາດ/ປີ) =====================
-const us={mode:'month',a:new Date(),view:'drv',sort:'n',asc:false,inc:false,sel:'',fo:false,f:{},q:'',all:false,fq:0,fp:0};
+const us={loading:0,mode:'month',a:new Date(),view:'drv',sort:'n',asc:false,inc:false,sel:'',fo:false,f:{},q:'',all:false,fq:0,fp:0};
 const U_SELF='(ຂັບເອງ — ບໍ່ລະບຸຊື່)',U_NODEPT='(ບໍ່ລະບຸຝ່າຍ)',U_NOPUR='(ບໍ່ລະບຸ)';
 const uy=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function uRange(mode,a){
@@ -1992,6 +1997,10 @@ function uDelta(R){
 function usageDraw(){
   const box=$('#u-body');if(!box)return;
   if(!bk.data){box.innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';return}
+  {const R0=uEff(),need=R0.f==='0000-01-01'?'':(R0.pf&&R0.pf<R0.f?R0.pf:R0.f),d0=bk.data;
+   if(!(d0.full||(need&&d0.from&&need>=d0.from))){if(!us.loading){us.loading=1;bk.from=need||'all';loadBook(false,true)}
+     box.innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນຊ່ວງທີ່ເລືອກ…</div>';return}
+   us.loading=0}
   const adm=ROLE==='admin',R=uEff(),cur=uAgg(R.f,R.t),dl=uDelta(R),F=us.f;
   const key={n:'n',km:'km',h:'h',name:'name'}[us.sort]||'n',nk=key==='name'?'n':key;
   const UW={drv:['ຜູ້ຂັບ','ຄົນ'],dept:['ຝ່າຍ','ຝ່າຍ'],car:['ລົດ','ຄັນ'],br:['ສາຂາ','ສາຂາ']}[us.view]||['ຜູ້ຂັບ','ຄົນ'];
@@ -2209,7 +2218,7 @@ function rdrawer(pk){
   <div class="foot">ແຖວຈາງ = ນອກຊ່ວງທີ່ເລືອກ.</div></aside>`;
 }
 function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ',org:'🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
-  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#datebar').hidden=p==='usage'||p==='org'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
+  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';if(p!=='usage'&&p!=='bst')bk.from='';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#datebar').hidden=p==='usage'||p==='org'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
   if(p==='rset'){rsetDraw();return}
   if(p==='org'){if(typeof oxDraw==='function')oxDraw();return}
   if(!init){if(isBk(p)){if(bk.data)renderBook();else loadBook()}else if(p==='usage'){if(bk.data)usageDraw();else{$('#u-body').innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';loadBook()}}else if(p==='vehicle'){renderVehicle()}else if(p==='maint'){if(ms.data)renderMaint(true);else loadMaint()}else if(p==='fuel'&&st.data)render();else if(p==='repair'&&rs.data)renderRepair();else load()}}
@@ -2235,7 +2244,7 @@ $('#tbl').onclick=e=>{const pc=e.target.closest('td.pl');if(pc){const tr0=pc.clo
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)&&e.key!=='Escape')return;
   if(e.key==='Escape'){closeDr();$('#fpp').classList.remove('open');st.open=null;rs.open=null;if(st.data)renderFilters();if(rs.data)rFilters()}else if(e.key==='r'||e.key==='R')load(false,e.shiftKey,true);else if(e.key==='t'||e.key==='T')$('#theme').click();
   else if(e.key==='/'){e.preventDefault();$('#q').hidden?0:$('#q').focus()}else if(e.key==='ArrowLeft'&&!$('#nav').hidden)shift(-1);else if(e.key==='ArrowRight'&&!$('#nav').hidden)shift(1)});
-const AUTO_MS=300000;
+const AUTO_MS=1800000;
 function setAuto(){clearInterval(timer);if($('#auto').checked)timer=setInterval(()=>{if(!document.hidden)load(true)},AUTO_MS)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#auto').checked&&Date.now()-lastLoad>AUTO_MS)load(true)});$('#auto').onchange=setAuto;
 $$('.side button').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
@@ -2830,7 +2839,7 @@ $('#amo').addEventListener('click',e=>{const t=e.target;if(!t||!t.matches||!t.ma
 
 // ================= ຈອງລົດ (ຈອງ / ລົດອອກ / ລົດກັບ) =================
 const isBk=p=>p==='book'||p==='bout'||p==='bin'||p==='bst';
-const bk={data:null,tab:'new',br:store.get('bbr',''),q:'',req:0,dr:{},f:{br:'',dept:'',pk:'',date:'',to:'',ti:'',place:'',terr:'',mode:'',purpose:'',pnote:'',pax:'',drv:''}};
+const bk={data:null,from:'',tab:'new',br:store.get('bbr',''),q:'',req:0,dr:{},f:{br:'',dept:'',pk:'',date:'',to:'',ti:'',place:'',terr:'',mode:'',purpose:'',pnote:'',pax:'',drv:''}};
 const BST={'ຈອງແລ້ວ':['a','🕒'],'ລົດອອກ':['o','🚗'],'ລົດກັບແລ້ວ':['g','✅'],'ຍົກເລີກ':['n','✖']};
 const bBadge=s=>{const m=BST[s]||['n','•'];return`<span class="bd2 ${m[0]}">${m[1]} ${esc(s)}</span>`};
 const bBusy=()=>{const a=document.activeElement;return!!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&$('#bbody').contains(a))};
@@ -2843,8 +2852,8 @@ function loadBook(silent,forceRender){
     bk.data=d;lastLoad=Date.now();if(st.page==='vehicle'&&vi.data)vTable();if(st.page==='usage'){setStatus('');usageDraw();return}if(!isBk(st.page))return;setStatus('');
     if(silent&&!forceRender&&(bk.tab==='new'||bBusy()))return;
     renderBook()})
-  .withFailureHandler(e=>{if(my!==bk.req)return;$('#app').classList.remove('loading');if(show)setStatus('ໂຫຼດຂໍ້ມູນການຈອງບໍ່ໄດ້: '+(e&&e.message?e.message:e)+'  (ຖ້າຂຶ້ນວ່າ getBooking ບໍ່ມີ → ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy version ໃໝ່)',true)})
-  .getBooking();
+  .withFailureHandler(e=>{if(my!==bk.req)return;us.loading=0;$('#app').classList.remove('loading');if(show)setStatus('ໂຫຼດຂໍ້ມູນການຈອງບໍ່ໄດ້: '+(e&&e.message?e.message:e)+'  (ຖ້າຂຶ້ນວ່າ getBooking ບໍ່ມີ → ວາງ Code.gs ໃໝ່ ແລ້ວ Deploy version ໃໝ່)',true)})
+  .getBooking(bk.from||'');
 }
 function bRows(){const q=bk.q.trim().toLowerCase();return bk.data.rows.filter(r=>(!bk.br||r.br===bk.br)&&(!q||[r.pl,r.md,r.dept,r.place,r.id,r.br,r.by].join(' ').toLowerCase().includes(q)))}
 function renderBook(){
@@ -2980,7 +2989,11 @@ function bMon(tab){
   return`<div class="mon">${tree}<div class="mmain">${bCards(list,tab)}</div></div>`}
 // ---- ລາຍການທັງໝົດ: ຕົ້ນໄມ້ທຸກສາຂາ (ບໍ່ມີປະຫວັດ = 0, ມີປະຫວັດ = ຂຶ້ນຕົວເລກ) ----
 bk.mb2='';bk.mp='';bk.ex2={};
-function bAll(){
+function bwBar(){const d=bk.data;if(!d)return'';
+  return `<div class="mut" style="font-size:12px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">🗂 ${d.full?'ສະແດງການຈອງທັງໝົດ':'ສະແດງການຈອງຕັ້ງແຕ່ '+esc(dfm(d.from))+' ຫາປັດຈຸບັນ'} (${fmt(d.rows.length)} ລາຍການ)${d.full?'':'<button class="btn" data-bw="90">⏪ ເບິ່ງຍ້ອນຫຼັງອີກ 90 ວັນ</button><button class="btn" data-bw="all">ໂຫຼດທັງໝົດ</button>'}</div>`}
+function bkWiden(v){if(v==='all')bk.from='all';else{const d=new Date((bk.data&&bk.data.from?bk.data.from:uy(new Date()))+'T00:00:00');d.setDate(d.getDate()-90);bk.from=uy(d)}loadBook(false,true)}
+function bAll(){return bwBar()+bAll0()}
+function bAll0(){
   const d=bk.data,base=d.rows.filter(r=>bQ(r)),pre=base.filter(r=>afOk(r,'st')),rows=pre.filter(r=>afOk(r)),G={},P={};
   rows.forEach(r=>{(G[r.br]=G[r.br]||[]).push(r);P[r.pk]=(P[r.pk]||0)+1});
   const brs=d.branches.slice();Object.keys(G).forEach(b=>{if(!brs.includes(b))brs.push(b)});
@@ -3178,6 +3191,7 @@ $('#bbody').addEventListener('click',e=>{const t=e.target;let x;
   if(x=t.closest('[data-bt]')){bk.f.terr=x.dataset.bt;$$('#bf-terr button').forEach(b=>b.classList.toggle('on',b===x))}
   else if(x=t.closest('[data-bm]')){const pm=bk.f.mode;bk.f.mode=x.dataset.bm;if(pm!==bk.f.mode)bk.f.drv='';renderBook()}
   else if(t.closest('[data-bsubmit]'))bSubmit();
+  else if(x=t.closest('[data-bw]'))bkWiden(x.dataset.bw);
   else if(x=t.closest('[data-bedit]'))bEdit(x.dataset.bedit);
   else if(x=t.closest('[data-bout]'))bOut(x.dataset.bout);
   else if(x=t.closest('[data-bin]'))bIn(x.dataset.bin);
