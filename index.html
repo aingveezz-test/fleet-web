@@ -428,7 +428,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 .utb td,.utb th{white-space:nowrap}.utb tr.ur{cursor:pointer}.utb tr.ur:hover td{background:color-mix(in srgb,var(--a) 8%,transparent)}.utb tr.ur.sel td{background:color-mix(in srgb,var(--a) 14%,transparent)}
 .udt>td{white-space:normal!important;padding:12px!important}.ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .ugrid h4{margin:0 0 6px;font-size:13px}.urow{display:grid;grid-template-columns:minmax(80px,1.3fr) minmax(60px,1fr) auto;gap:8px;align-items:center;padding:3px 0;font-size:13px}
-.ufp{margin-bottom:12px}.ufg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.ufg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.ufg .fi{width:100%}.btn.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff}.bpop{position:fixed;inset:0;z-index:70;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:14px;overflow:auto;animation:fade .2s}.bpopc{position:relative;width:min(600px,100%);max-height:92vh;overflow:auto}.bpx{position:absolute;top:10px;right:10px;z-index:3}.bpopc .mgrid{grid-template-columns:1fr!important}.utb tr.bktr,table tr.bktr{cursor:pointer}table tr.bktr:hover td{background:color-mix(in srgb,var(--a) 10%,transparent)}table tr.bktr.lt td{color:#d33}
+.ufp{margin-bottom:12px}.ufg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.ufg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.ufg .fi{width:100%}.btn.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff}.bpop{position:fixed;inset:0;z-index:70;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:14px;overflow:auto;animation:fade .2s}.bpopc{position:relative;width:min(600px,100%);max-height:92vh;overflow:auto}.bpx{position:absolute;top:10px;right:10px;z-index:3}.bpopc .mgrid{grid-template-columns:1fr!important}.utb tr.bktr,table tr.bktr{cursor:pointer}table tr.bktr:hover td{background:color-mix(in srgb,var(--a) 10%,transparent)}
 .upc{min-width:46px;text-align:right;font-size:12px}.utot td{font-weight:700;border-top:2px solid var(--line)}.unr td{opacity:.85}.unr td:nth-child(2) b{font-style:italic}.uwarn{background:color-mix(in srgb,#f5b301 18%,transparent);border:1px solid color-mix(in srgb,#f5b301 50%,transparent);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}.utb th[data-sk]{cursor:pointer;user-select:none}.utb th[data-sk]:hover{color:var(--a)}.ulab{font-weight:700;padding:0 6px}.seq{color:var(--mute);text-align:center!important;min-width:36px}.seqn{font-style:normal;display:inline-grid;min-width:24px;height:24px;place-items:center;border-radius:12px;background:var(--a);color:#fff;font-size:12px;font-weight:700;padding:0 6px}.ucr{color:#f5b301}
 </style>
 </head>
@@ -449,6 +449,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   <button data-p="maint"><i>🛠</i><span>ບຳລຸງ</span><em class="nb" id="nb" hidden></em></button>
   <button data-p="rset" id="rsetnav" hidden><i>⚙️</i><span>ຕັ້ງຄ່າສ້ອມແປງ</span></button>
   <button type="button" data-p="org" id="orgnav" hidden><i>🏢</i><span>ສາຂາ, ຝ່າຍ, ໜ່ວຍ</span></button>
+  <button type="button" data-p="drv" id="drvnav" hidden><i>🧑‍✈️</i><span>ລາຍຊື່ໂຊເຟີ</span></button>
   <div class="sfoot"><div class="sfu"><i>👤</i><div><b id="sfuser">–</b><small>ຜູ້ໃຊ້ປັດຈຸບັນ</small></div></div><div class="sflo" id="sflo" role="button" tabindex="0">🚪 ອອກຈາກລະບົບ</div></div>
 </nav>
 <div class="content">
@@ -508,6 +509,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   </section>
   <section id="v-rset" hidden><div id="r-set"></div></section>
 <section id="v-org" hidden><div id="r-org"></div></section>
+<section id="v-drv" hidden><div id="r-drv"></div></section>
   <section id="v-repair" hidden>
     <div class="mon"><aside class="card mtree"><div id="rtree"></div></aside><div class="mmain">
     <section class="kpis" id="rkpis"></section>
@@ -1076,6 +1078,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
       const c = X.byPlate[k]; if (!c.branch || !c.plate || !canBr(c.branch)) return;
       brSet[c.branch] = 1; cars.push({ pk: k, pl: c.plate, md: c.model, ty: c.type, br: c.branch });
     });
+    ((window.ORG && ORG.branches) || []).forEach(b => { if (b && canBr(b)) brSet[b] = 1; });   // ລວມສາຂາທີ່ເພີ່ມໃນໜ້າຕັ້ງຄ່າ (ເຖິງຍັງບໍ່ມີລົດ)
     cars.sort((a, b) => cmpB(a.br, b.br) || a.pl.localeCompare(b.pl));
     return { branches: Object.keys(brSet).sort(cmpB), cars };
   }
@@ -1438,6 +1441,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   // ຝ່າຍ/ໜ່ວຍບໍລິການຂອງສາຂາ (ສາຂາທີ່ຍັງບໍ່ໄດ້ຕັ້ງ ໃຊ້ລາຍການເກົ່າ)
   window.orgDepts = br => { const u = ORG.units[br]; return (u && u.length ? u : ORG.depts).slice(); };
   const SERVER = {
+    drvApi: async (a, t) => { const r = await rpc('app_driver', Object.assign({ p_token: t }, a)); bust(); return r; },
     orgGet: async t => orgApply(await rpc('app_org_get', { p_token: t })),
     orgSave: async (o, t) => orgApply(await rpc('app_org_save', { p_token: t, p: o })),
     loginOptions: async () => rpc('app_login_options'),
@@ -2218,9 +2222,10 @@ function rdrawer(pk){
   <div id="rl" style="display:none">${rows.map(r=>{const s=rflag(r),fl=st.heat&&(s.red.length||s.amb.length);return`<div class="tl ${inP(r)?'':'dim'} ${fl&&s.red.length?'rr':fl?'ra':''}"><div class="tlh"><span class="cat" style="background:${CCOL[r.ci]}">${CIC[r.ci]} ${esc(CAT[r.ci])}</span><b>${esc(r.d)}</b><span class="bdg ${r.ok?'ok':'wip'}">${esc(r.st||'')}</span><span class="amt">${fmt(r.t)} ກີບ</span></div><div>${esc(r.it)}${r.ct?' — '+esc(r.ct):''}${r.bill&&r.rid?` <button type="button" class="btn sm" data-bill="${esc(r.rid)}">📎 ໃບບິນ</button>`:''}</div><div class="mut">${esc(r.loc||'')}${r.shop?' · '+esc(r.shop):''}${r.odo?' · ເລກໄມ '+fmt(r.odo):''} · ແຖວ ${r.row}</div>${r.ci===4&&(r.lb||r.ag)?`<div class="mut">LDB ${fmt(r.lb)} · AGL ${fmt(r.ag)} ກີບ${r.rp?' ('+esc(r.rp)+')':''}</div>`:''}${r.dn?`<div class="mut">✔ ສຳເລັດ ${esc(r.dn)}</div>`:''}${(!r.ok&&r.rid)?`<div style="margin-top:6px"><button class="btn pri" data-rdone="${esc(r.rid)}">✔ ສຳເລັດ</button></div>`:''}${ROLE==='admin'&&r.row!=null?`<div style="margin-top:6px"><button type="button" class="btn sm" data-redit="${esc(r.row)}">✏️ ແກ້ໄຂ</button></div>`:''}${fl?`<div class="mut">${s.red.map(m=>'🔴 '+esc(m)).concat(s.amb.map(m=>'🟡 '+esc(m))).join('<br>')}</div>`:''}</div>`}).join('')}</div>
   <div class="foot">ແຖວຈາງ = ນອກຊ່ວງທີ່ເລືອກ.</div></aside>`;
 }
-function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ',org:'🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
-  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';if(p!=='usage'&&p!=='bst')bk.from='';bk.pop='';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#datebar').hidden=p==='usage'||p==='org'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
+function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ',org:'🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ',drv:'🧑‍✈️ ລາຍຊື່ໂຊເຟີ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';if(p!=='usage'&&p!=='bst')bk.from='';bk.pop='';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#v-drv').hidden=p!=='drv';$('#datebar').hidden=p==='usage'||p==='org'||p==='drv'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
   if(p==='rset'){rsetDraw();return}
+  if(p==='drv'){dvLoad();return}
   if(p==='org'){if(typeof oxDraw==='function')oxDraw();return}
   if(!init){if(isBk(p)){if(bk.data)renderBook();else loadBook()}else if(p==='usage'){if(bk.data)usageDraw();else{$('#u-body').innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';loadBook()}}else if(p==='vehicle'){renderVehicle()}else if(p==='maint'){if(ms.data)renderMaint(true);else loadMaint()}else if(p==='fuel'&&st.data)render();else if(p==='repair'&&rs.data)renderRepair();else load()}}
 
@@ -3232,7 +3237,7 @@ function showLogin(msg){const el=$('#lgn');if(!el)return;st.mc={};if(LOGIN_BG){e
   setTimeout(()=>{const i=$('#lgc');i&&i.focus()},30);
   const u0=$('#lgu');if(u0)u0.value=last}
 function applyRole(){const adm=ROLE==='admin';document.body.classList.toggle('ro',!adm);
-  $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;$('#orgnav').hidden=!adm;
+  $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;$('#orgnav').hidden=!adm;$('#drvnav').hidden=!adm;
   const sfu=$('#sfuser');if(sfu)sfu.textContent=adm?'ຜູ້ບໍລິຫານ (Admin)':'ສາຂາ '+bName(MYBR);const lo=$('#lgo');if(lo)lo.title='ອອກຈາກລະບົບ ('+(adm?'Admin':'ສາຂາ '+bName(MYBR))+')';
   if(adm){ms.br=store.get('mbr','')||''}else{ms.br=MYBR;ms.view=ms.view==='settings'?'alerts':ms.view;if(!['vehicle','fuel','repair','maint','book','bout','bin','bst','usage'].includes(st.page))st.page='maint'}}
 let started=0;
@@ -3356,6 +3361,31 @@ $('#r-org').addEventListener('input',e=>{const t=e.target;
 $('#r-org').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;
   if(e.target.id==='ox-new'){e.preventDefault();oxAdd('l')}else if(e.target.id==='ox-b'){e.preventDefault();oxAdd('b')}});
 if(st.page==='org')oxDraw();
+// ---- ລາຍຊື່ໂຊເຟີ ----
+const dv={list:null,cur:'',busy:false};
+const dvName=b=>b||'ທຸກສາຂາ';
+function dvCall(a,ok){if(dv.busy)return;dv.busy=true;
+  GSR().withSuccessHandler(r=>{dv.busy=false;dv.list=r;bk.data=null;if(ok)toast(ok);dvDraw()})
+  .withFailureHandler(e=>{dv.busy=false;const m=String(e&&e.message?e.message:e);if(/AUTH:/.test(m))return showLogin();dvDraw();const x=$('#dv-err');if(x)x.textContent=m+(/app_driver/.test(m)?' (ກະລຸນາແລ່ນ 09_drivers.sql ກ່ອນ)':'')}).drvApi(a)}
+function dvLoad(){dvDraw();dvCall({p_act:'list'})}
+function dvDraw(){const el=$('#r-drv'),L=dv.list||[];
+  const br=['',...[...new Set((ORG.branches||[]).concat(L.map(x=>x.b)).filter(Boolean))].sort((a,b)=>bOrd(a)-bOrd(b)||a.localeCompare(b))];
+  if(!br.includes(dv.cur))dv.cur='';
+  const cur=L.filter(x=>x.b===dv.cur);
+  el.innerHTML=`<div class="rsx-hero"><i>🧑‍✈️</i><div><h2>ລາຍຊື່ໂຊເຟີ</h2><p>ເພີ່ມ, ແກ້ໄຂ ແລະ ລຶບ ຕາມແຕ່ລະສາຂາ</p></div><div class="st"><b>${L.length}</b><span>ໂຊເຟີ</span></div></div>`
+  +`<div class="rsx"><aside class="card cats">${br.map(b=>`<button class="cat-b${b===dv.cur?' on':''}" data-db="${esc(b)}"><span>${esc(dvName(b))}</span><em>${L.filter(x=>x.b===b).length}</em></button>`).join('')}</aside>`
+  +`<section><div class="card pn"><div class="pnh"><div><h3 style="margin:0">${esc(dvName(dv.cur))}</h3><div class="mut">${cur.length} ຄົນ${dv.cur?'':' · ຊື່ໃນນີ້ເລືອກໄດ້ທຸກສາຂາ'}</div></div></div>`
+  +`<div>${dv.list?cur.map((x,i)=>`<div class="it"><span class="no">${i+1}</span><input data-di="${x.id}" value="${esc(x.n)}" maxlength="60"><button class="ib" data-dd="${x.id}" title="ລຶບ">🗑</button></div>`).join('')||'<div class="empty2">ຍັງບໍ່ມີລາຍຊື່</div>':'<div class="empty2">⏳ ກຳລັງໂຫຼດ…</div>'}</div>`
+  +`<div class="addr"><input id="dv-new" class="fi" placeholder="＋ ຊື່ ແລະ ນາມສະກຸນ ແລ້ວກົດ Enter" maxlength="60"><button class="btn pri" data-da="1">＋ ເພີ່ມ</button></div><div id="dv-err" class="merr"></div></div></section></div>`}
+function dvAdd(){const n=$('#dv-new').value.trim();if(n.length<2){$('#dv-err').textContent='ກະລຸນາໃສ່ຊື່';return}dvCall({p_act:'add',p_name:n,p_branch:dv.cur},'✓ ເພີ່ມແລ້ວ')}
+$('#r-drv').addEventListener('click',e=>{const b=e.target.closest('[data-db]');if(b){dv.cur=b.dataset.db;dvDraw();return}
+  if(e.target.closest('[data-da]'))return dvAdd();
+  const d=e.target.closest('[data-dd]');if(!d)return;
+  if(!d.dataset.sure){d.dataset.sure=1;d.textContent='ຢືນຢັນລຶບ?';setTimeout(()=>{delete d.dataset.sure;d.textContent='🗑'},3000);return}
+  dvCall({p_act:'del',p_id:+d.dataset.dd},'✓ ລຶບແລ້ວ')});
+$('#r-drv').addEventListener('change',e=>{const i=e.target.dataset.di;if(i)dvCall({p_act:'edit',p_id:+i,p_name:e.target.value,p_branch:dv.cur},'✓ ບັນທຶກແລ້ວ')});
+$('#r-drv').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='dv-new')dvAdd()});
+if(st.page==='drv')dvLoad();
 </script>
 </body>
 </html>
