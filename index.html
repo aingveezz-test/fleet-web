@@ -1493,7 +1493,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
 </script>
 <script>
 // ===== ເຂົ້າສູ່ລະບົບ / ສິດ: token ຖືກສົ່ງໄປກັບທຸກການເອີ້ນ server ອັດຕະໂນມັດ =====
-const ARITY={orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:1,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookDelete:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
+const ARITY={drvApi:1,orgGet:0,orgSave:1,getDashboard:5,getFills:1,getRepairs:1,getVehicleInfo:1,getMaint:1,maintConfirm:1,maintUndo:2,maintSaveSettings:3,maintInit:6,maintSetBranchCodes:1,getBooking:1,getPhotos:0,photoSave:1,photoDelete:1,bookCreate:1,bookOut:1,bookIn:1,bookCancel:1,bookEdit:1,bookDelete:1,bookHistory:1,fillEdit:1,repairEdit:1,carsMeta:0,fuelAdd:1,repairAdd:1,repairBill:1,repairComplete:1,vehicleAdd:1,vehicleUpdate:1,repairItemsSave:1,repairItemsGet:0};
 const AUTHK='maint_tok';let ROLE='',MYBR='';
 const tokGet=()=>{try{return localStorage.getItem(AUTHK)||''}catch(e){return ''}},tokSet=v=>{try{v?localStorage.setItem(AUTHK,v):localStorage.removeItem(AUTHK)}catch(e){}};
 function gsr(base){return new Proxy(base,{get(t,p){const v=t[p];if(typeof v!=='function')return v;
