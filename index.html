@@ -450,6 +450,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   <button data-p="rset" id="rsetnav" hidden><i>⚙️</i><span>ຕັ້ງຄ່າສ້ອມແປງ</span></button>
   <button type="button" data-p="org" id="orgnav" hidden><i>🏢</i><span>ສາຂາ, ຝ່າຍ, ໜ່ວຍ</span></button>
   <button type="button" data-p="drv" id="drvnav" hidden><i>🧑‍✈️</i><span>ລາຍຊື່ໂຊເຟີ</span></button>
+  <button type="button" data-p="vset" id="vsetnav" hidden><i>🚙</i><span>ປະເພດ, ຍີ່ຫໍ້, ລຸ້ນ</span></button>
   <div class="sfoot"><div class="sfu"><i>👤</i><div><b id="sfuser">–</b><small>ຜູ້ໃຊ້ປັດຈຸບັນ</small></div></div><div class="sflo" id="sflo" role="button" tabindex="0">🚪 ອອກຈາກລະບົບ</div></div>
 </nav>
 <div class="content">
@@ -510,6 +511,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   <section id="v-rset" hidden><div id="r-set"></div></section>
 <section id="v-org" hidden><div id="r-org"></div></section>
 <section id="v-drv" hidden><div id="r-drv"></div></section>
+<section id="v-vset" hidden><div id="r-vset"></div></section>
   <section id="v-repair" hidden>
     <div class="mon"><aside class="card mtree"><div id="rtree"></div></aside><div class="mmain">
     <section class="kpis" id="rkpis"></section>
@@ -1436,7 +1438,7 @@ main{max-width:none;padding-left:clamp(14px,1.6vw,30px);padding-right:clamp(14px
   const setSess = r => { if (r && (r.ok === undefined || r.ok)) { SESS_ROLE = r.role || ''; SESS_BR = r.br || ''; } };
   const DEF_DEPTS = BOOK.DEPTS.slice();
   window.ORG = { branches: [], depts: DEF_DEPTS.slice(), units: {} };
-  const orgApply = o => { o = o || {}; ORG.branches = o.branches || []; ORG.depts = o.depts || DEF_DEPTS.slice(); ORG.units = o.units || {};
+  const orgApply = o => { o = o || {}; ORG.branches = o.branches || []; ORG.depts = o.depts || DEF_DEPTS.slice(); ORG.units = o.units || {}; ORG.vlists = o.vlists || {};
     BOOK.DEPTS.splice(0, BOOK.DEPTS.length, ...new Set(ORG.depts.concat(...Object.values(ORG.units)))); return ORG; };
   // ຝ່າຍ/ໜ່ວຍບໍລິການຂອງສາຂາ (ສາຂາທີ່ຍັງບໍ່ໄດ້ຕັ້ງ ໃຊ້ລາຍການເກົ່າ)
   window.orgDepts = br => { const u = ORG.units[br]; return (u && u.length ? u : ORG.depts).slice(); };
@@ -2222,9 +2224,10 @@ function rdrawer(pk){
   <div id="rl" style="display:none">${rows.map(r=>{const s=rflag(r),fl=st.heat&&(s.red.length||s.amb.length);return`<div class="tl ${inP(r)?'':'dim'} ${fl&&s.red.length?'rr':fl?'ra':''}"><div class="tlh"><span class="cat" style="background:${CCOL[r.ci]}">${CIC[r.ci]} ${esc(CAT[r.ci])}</span><b>${esc(r.d)}</b><span class="bdg ${r.ok?'ok':'wip'}">${esc(r.st||'')}</span><span class="amt">${fmt(r.t)} ກີບ</span></div><div>${esc(r.it)}${r.ct?' — '+esc(r.ct):''}${r.bill&&r.rid?` <button type="button" class="btn sm" data-bill="${esc(r.rid)}">📎 ໃບບິນ</button>`:''}</div><div class="mut">${esc(r.loc||'')}${r.shop?' · '+esc(r.shop):''}${r.odo?' · ເລກໄມ '+fmt(r.odo):''} · ແຖວ ${r.row}</div>${r.ci===4&&(r.lb||r.ag)?`<div class="mut">LDB ${fmt(r.lb)} · AGL ${fmt(r.ag)} ກີບ${r.rp?' ('+esc(r.rp)+')':''}</div>`:''}${r.dn?`<div class="mut">✔ ສຳເລັດ ${esc(r.dn)}</div>`:''}${(!r.ok&&r.rid)?`<div style="margin-top:6px"><button class="btn pri" data-rdone="${esc(r.rid)}">✔ ສຳເລັດ</button></div>`:''}${ROLE==='admin'&&r.row!=null?`<div style="margin-top:6px"><button type="button" class="btn sm" data-redit="${esc(r.row)}">✏️ ແກ້ໄຂ</button></div>`:''}${fl?`<div class="mut">${s.red.map(m=>'🔴 '+esc(m)).concat(s.amb.map(m=>'🟡 '+esc(m))).join('<br>')}</div>`:''}</div>`}).join('')}</div>
   <div class="foot">ແຖວຈາງ = ນອກຊ່ວງທີ່ເລືອກ.</div></aside>`;
 }
-function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ',org:'🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ',drv:'🧑‍✈️ ລາຍຊື່ໂຊເຟີ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
-  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';if(p!=='usage'&&p!=='bst')bk.from='';bk.pop='';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#v-drv').hidden=p!=='drv';$('#datebar').hidden=p==='usage'||p==='org'||p==='drv'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
+function setPage(p,init){st.page=p;$('header h1').textContent=({book:'📅 ຈອງລົດ',bout:'🚗 ລົດອອກ',bin:'🏁 ລົດກັບ',bst:'📋 ລາຍການທັງໝົດ',usage:'📊 ສະຖິຕິການໃຊ້ລົດ',vehicle:'🚘 ຂໍ້ມູນລົດ',repair:'🔧 ການສ້ອມແປງລົດ',maint:'🛠 ບຳລຸງຮັກສາລົດ',rset:'⚙️ ຕັ້ງຄ່າສ້ອມແປງ',org:'🏢 ສາຂາ, ຝ່າຍ ແລະ ໜ່ວຍບໍລິການ',drv:'🧑‍✈️ ລາຍຊື່ໂຊເຟີ',vset:'🚙 ປະເພດລົດ, ຍີ່ຫໍ້ ແລະ ລຸ້ນ'})[p]||'⛽ ນໍ້າມັນ ແລະ ອັດຕາສິ້ນເປືອງ';store.set('page',p);closeDr();$('#fpp').classList.remove('open');$('#amo').hidden=true;fpRender();$$('.side button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  $('#v-vehicle').hidden=p!=='vehicle';$('#v-fuel').hidden=p!=='fuel';$('#v-repair').hidden=p!=='repair';$('#v-maint').hidden=p!=='maint';if(p!=='usage'&&p!=='bst')bk.from='';bk.pop='';$('#v-book').hidden=!isBk(p);$('#v-usage').hidden=p!=='usage';$('#v-rset').hidden=p!=='rset';$('#v-org').hidden=p!=='org';$('#v-drv').hidden=p!=='drv';$('#v-vset').hidden=p!=='vset';$('#datebar').hidden=p==='usage'||p==='org'||p==='drv'||p==='vset'||p==='rset'||p==='maint'||p==='vehicle'||isBk(p);
   if(p==='rset'){rsetDraw();return}
+  if(p==='vset'){vtLoad();return}
   if(p==='drv'){dvLoad();return}
   if(p==='org'){if(typeof oxDraw==='function')oxDraw();return}
   if(!init){if(isBk(p)){if(bk.data)renderBook();else loadBook()}else if(p==='usage'){if(bk.data)usageDraw();else{$('#u-body').innerHTML='<div class="card empty">ກຳລັງໂຫຼດຂໍ້ມູນ…</div>';loadBook()}}else if(p==='vehicle'){renderVehicle()}else if(p==='maint'){if(ms.data)renderMaint(true);else loadMaint()}else if(p==='fuel'&&st.data)render();else if(p==='repair'&&rs.data)renderRepair();else load()}}
@@ -2765,7 +2768,7 @@ function vfOpen(mode,pk,idx){
   if(!vi.data){toast('ກຳລັງໂຫຼດຂໍ້ມູນລົດ… ລອງໃໝ່ອີກຄັ້ງ');return}
   vf.mode=mode;vf.pk=pk||'';vf.idx=idx||0;vf.busy=false;vf.row=0;vf.orig={};
   const adm=ROLE==='admin',rows=vi.data.rows||[],uq=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(b));
-  const dl=(id,k)=>`<datalist id="vfl-${id}">${uq(k).map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>`;
+  const dl=(id,k)=>`<datalist id="vfl-${id}">${[...new Set(uq(k).concat((ORG.vlists||{})[id]||[]))].map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>`;
   const R=mode==='edit'?((vi.map[pk]||[])[Math.min(vf.idx,(vi.map[pk]||[]).length-1)]||{}):{};
   if(mode==='edit'){vf.row=R.row;VFK.forEach(k=>{const v=R[k];vf.orig[k]=v==null?'':String(v)});vf.orig.br=R.brn||'';vf.orig.pl=String(R.pl||pk||'').trim();vf.orig.id=R.id==null?'':String(R.id).trim();vf.orig.yrs=R.life>0?String(Math.round(R.life/365.25)):''}
   const V=k=>mode==='edit'?vf.orig[k]:'';
@@ -3237,7 +3240,7 @@ function showLogin(msg){const el=$('#lgn');if(!el)return;st.mc={};if(LOGIN_BG){e
   setTimeout(()=>{const i=$('#lgc');i&&i.focus()},30);
   const u0=$('#lgu');if(u0)u0.value=last}
 function applyRole(){const adm=ROLE==='admin';document.body.classList.toggle('ro',!adm);
-  $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;$('#orgnav').hidden=!adm;$('#drvnav').hidden=!adm;
+  $$('.side button').forEach(b=>{b.hidden=false});$('#rsetnav').hidden=!adm;$('#orgnav').hidden=!adm;$('#drvnav').hidden=!adm;$('#vsetnav').hidden=!adm;
   const sfu=$('#sfuser');if(sfu)sfu.textContent=adm?'ຜູ້ບໍລິຫານ (Admin)':'ສາຂາ '+bName(MYBR);const lo=$('#lgo');if(lo)lo.title='ອອກຈາກລະບົບ ('+(adm?'Admin':'ສາຂາ '+bName(MYBR))+')';
   if(adm){ms.br=store.get('mbr','')||''}else{ms.br=MYBR;ms.view=ms.view==='settings'?'alerts':ms.view;if(!['vehicle','fuel','repair','maint','book','bout','bin','bst','usage'].includes(st.page))st.page='maint'}}
 let started=0;
@@ -3345,7 +3348,7 @@ function oxSave(){
     if(l.length)units[b]=l}
   oxErr('');ox.busy=true;const bt=$('[data-osave]');if(bt){bt.disabled=true;bt.textContent='⏳ ກຳລັງບັນທຶກ…'}
   GSR().withSuccessHandler(()=>{ox.busy=false;oxInit();bk.data=null;am.meta=null;toast('✓ ບັນທຶກການຕັ້ງຄ່າແລ້ວ');oxDraw()})
-   .withFailureHandler(e=>{ox.busy=false;oxSb();oxErr(String(e&&e.message?e.message:e))}).orgSave({branches:ox.m.branches,depts:ORG.depts,units})}
+   .withFailureHandler(e=>{ox.busy=false;oxSb();oxErr(String(e&&e.message?e.message:e))}).orgSave({branches:ox.m.branches,depts:ORG.depts,units,vlists:ORG.vlists||{}})}
 $('#r-org').addEventListener('click',e=>{const t=e.target;if(!t.closest||ox.busy)return;
   const c=t.closest('[data-obr]');if(c){ox.cur=c.dataset.obr;ox.q='';oxDraw();return}
   const ad=t.closest('[data-oadd]');if(ad){oxAdd(ad.dataset.oadd==='b'?'b':'l');return}
@@ -3386,6 +3389,35 @@ $('#r-drv').addEventListener('click',e=>{const b=e.target.closest('[data-db]');i
 $('#r-drv').addEventListener('change',e=>{const i=e.target.dataset.di;if(i)dvCall({p_act:'edit',p_id:+i,p_name:e.target.value,p_branch:dv.cur},'✓ ບັນທຶກແລ້ວ')});
 $('#r-drv').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='dv-new')dvAdd()});
 if(st.page==='drv')dvLoad();
+// ---- ປະເພດລົດ / ຍີ່ຫໍ້ / ລຸ້ນ (ເກັບໃນ app_settings 'org' → vlists) ----
+const vt={k:'ty',ok:false,busy:false,err:''};
+const VTN={ty:'ປະເພດລົດ',bd:'ຍີ່ຫໍ້',md:'ລຸ້ນ'};
+const vtErr=e=>{vt.busy=false;vt.err=String(e&&e.message?e.message:e);if(/AUTH:/.test(vt.err))return showLogin();vtDraw()};
+function vtLoad(){vt.ok=false;vt.err='';vtDraw();
+  GSR().withSuccessHandler(()=>loadVInfo(err=>{if(err)return vtErr(err);vt.ok=true;vtDraw()},true)).withFailureHandler(vtErr).orgGet()}
+function vtSave(fn,msg){if(vt.busy)return;vt.busy=true;vt.err='';
+  // ໂຫຼດຄ່າຫຼ້າສຸດກ່ອນບັນທຶກ ເພື່ອບໍ່ໃຫ້ທັບການແກ້ໄຂຂອງຄົນອື່ນ
+  GSR().withSuccessHandler(()=>{const v=Object.assign({},ORG.vlists);v[vt.k]=fn((v[vt.k]||[]).slice());
+    GSR().withSuccessHandler(()=>{vt.busy=false;toast(msg);vtDraw()}).withFailureHandler(vtErr).orgSave({branches:ORG.branches,depts:ORG.depts,units:ORG.units,vlists:v})
+  }).withFailureHandler(vtErr).orgGet()}
+function vtDraw(){const el=$('#r-vset'),k=vt.k,rows=(vi.data&&vi.data.rows)||[];
+  const items=key=>{const n=new Map();rows.forEach(r=>{if(r[key])n.set(r[key],(n.get(r[key])||0)+1)});((ORG.vlists||{})[key]||[]).forEach(x=>{if(!n.has(x))n.set(x,0)});return[...n].sort((a,b)=>String(a[0]).localeCompare(b[0]))};
+  const L=items(k);
+  el.innerHTML=`<div class="rsx-hero"><i>🚙</i><div><h2>ປະເພດລົດ, ຍີ່ຫໍ້ ແລະ ລຸ້ນ</h2><p>ລາຍການທີ່ເພີ່ມ ຈະຂຶ້ນໃຫ້ເລືອກໃນຟອມຂໍ້ມູນລົດ</p></div></div>`
+  +`<div class="rsx"><aside class="card cats">${Object.keys(VTN).map(x=>`<button class="cat-b${x===k?' on':''}" data-vk="${x}"><span>${VTN[x]}</span><em>${items(x).length}</em></button>`).join('')}</aside>`
+  +`<section><div class="card pn"><div class="pnh"><div><h3 style="margin:0">${VTN[k]}</h3><div class="mut">${L.length} ລາຍການ</div></div></div>`
+  +`<div>${vt.ok?L.map(([x,n],i)=>`<div class="it"><span class="no">${i+1}</span><input value="${esc(x)}" readonly>${n?`<span class="mut">${n} ຄັນ</span>`:`<button class="ib" data-vd="${esc(x)}" title="ລຶບ">🗑</button>`}</div>`).join('')||'<div class="empty2">ຍັງບໍ່ມີລາຍການ</div>':`<div class="empty2">${vt.err?'ໂຫຼດບໍ່ໄດ້':'⏳ ກຳລັງໂຫຼດ…'}</div>`}</div>`
+  +`<div class="addr"><input id="vt-new" class="fi" placeholder="＋ ${VTN[k]}ໃໝ່ ແລ້ວກົດ Enter" maxlength="60"${vt.ok?'':' disabled'}><button class="btn pri" data-va="1"${vt.ok?'':' disabled'}>＋ ເພີ່ມ</button></div><div class="merr">${esc(vt.err)}</div></div></section></div>`}
+function vtAdd(){const n=$('#vt-new').value.trim(),low=n.toLowerCase();if(!n)return;
+  if(((vi.data&&vi.data.rows)||[]).map(r=>r[vt.k]).concat((ORG.vlists||{})[vt.k]||[]).some(x=>String(x||'').trim().toLowerCase()===low))return toast('ມີລາຍການນີ້ແລ້ວ');
+  vtSave(l=>l.concat(n),'✓ ເພີ່ມແລ້ວ')}
+$('#r-vset').addEventListener('click',e=>{const t=e.target.closest('[data-vk]');if(t){vt.k=t.dataset.vk;vtDraw();return}
+  if(e.target.closest('[data-va]'))return vtAdd();
+  const d=e.target.closest('[data-vd]');if(!d)return;
+  if(!d.dataset.sure){d.dataset.sure=1;d.textContent='ຢືນຢັນລຶບ?';setTimeout(()=>{delete d.dataset.sure;d.textContent='🗑'},3000);return}
+  const x=d.dataset.vd;vtSave(l=>l.filter(y=>y!==x),'✓ ລຶບແລ້ວ')});
+$('#r-vset').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='vt-new')vtAdd()});
+if(st.page==='vset')vtLoad();
 </script>
 </body>
 </html>
