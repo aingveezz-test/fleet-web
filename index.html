@@ -3392,12 +3392,22 @@ if(st.page==='drv')dvLoad();
 // ---- ປະເພດລົດ / ຍີ່ຫໍ້ / ລຸ້ນ (ເກັບໃນ app_settings 'org' → vlists) ----
 const vt={k:'ty',ok:false,busy:false,err:''};
 const VTN={ty:'ປະເພດລົດ',bd:'ຍີ່ຫໍ້',md:'ລຸ້ນ'};
+const vtN=x=>String(x||'').trim().toLowerCase();
+// ຄູ່ [ປະເພດ, ຍີ່ຫໍ້, ລຸ້ນ] ຈາກລົດທີ່ມີຢູ່ ແລະ ທີ່ເພີ່ມໃນໜ້ານີ້
+const vtLinks=()=>((vi.data&&vi.data.rows)||[]).map(r=>[r.ty,r.bd,r.md]).concat((ORG.vlists||{}).link||[]);
+const vtAll=k=>[...new Set(((vi.data&&vi.data.rows)||[]).map(r=>r[k]).concat((ORG.vlists||{})[k]||[]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(b));
+function vtOpts(k,ty,bd){const at=k==='bd'?1:2,links=vtLinks();
+  return vtAll(k).filter(x=>{const l=links.filter(p=>vtN(p[at])===vtN(x)&&p[0]);
+    return !l.length||l.some(p=>(!ty||vtN(p[0])===vtN(ty))&&(k==='bd'||!bd||vtN(p[1])===vtN(bd)))})}
+function vtFill(){const g=i=>($('#vf-'+i)||{}).value||'';
+  ['bd','md'].forEach(k=>{const d=$('#vfl-'+k);if(d)d.innerHTML=vtOpts(k,g('ty'),g('bd')).map(x=>`<option value="${esc(x)}"></option>`).join('')})}
+['focusin','input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(/^vf-(ty|bd|md)$/.test(e.target.id||''))vtFill()}));
 const vtErr=e=>{vt.busy=false;vt.err=String(e&&e.message?e.message:e);if(/AUTH:/.test(vt.err))return showLogin();vtDraw()};
 function vtLoad(){vt.ok=false;vt.err='';vtDraw();
   GSR().withSuccessHandler(()=>loadVInfo(err=>{if(err)return vtErr(err);vt.ok=true;vtDraw()},true)).withFailureHandler(vtErr).orgGet()}
 function vtSave(fn,msg){if(vt.busy)return;vt.busy=true;vt.err='';
   // ໂຫຼດຄ່າຫຼ້າສຸດກ່ອນບັນທຶກ ເພື່ອບໍ່ໃຫ້ທັບການແກ້ໄຂຂອງຄົນອື່ນ
-  GSR().withSuccessHandler(()=>{const v=Object.assign({},ORG.vlists);v[vt.k]=fn((v[vt.k]||[]).slice());
+  GSR().withSuccessHandler(()=>{const v=Object.assign({},ORG.vlists);v[vt.k]=fn((v[vt.k]||[]).slice(),v);
     GSR().withSuccessHandler(()=>{vt.busy=false;toast(msg);vtDraw()}).withFailureHandler(vtErr).orgSave({branches:ORG.branches,depts:ORG.depts,units:ORG.units,vlists:v})
   }).withFailureHandler(vtErr).orgGet()}
 function vtDraw(){const el=$('#r-vset'),k=vt.k,rows=(vi.data&&vi.data.rows)||[];
@@ -3406,16 +3416,21 @@ function vtDraw(){const el=$('#r-vset'),k=vt.k,rows=(vi.data&&vi.data.rows)||[];
   el.innerHTML=`<div class="rsx-hero"><i>🚙</i><div><h2>ປະເພດລົດ, ຍີ່ຫໍ້ ແລະ ລຸ້ນ</h2><p>ລາຍການທີ່ເພີ່ມ ຈະຂຶ້ນໃຫ້ເລືອກໃນຟອມຂໍ້ມູນລົດ</p></div></div>`
   +`<div class="rsx"><aside class="card cats">${Object.keys(VTN).map(x=>`<button class="cat-b${x===k?' on':''}" data-vk="${x}"><span>${VTN[x]}</span><em>${items(x).length}</em></button>`).join('')}</aside>`
   +`<section><div class="card pn"><div class="pnh"><div><h3 style="margin:0">${VTN[k]}</h3><div class="mut">${L.length} ລາຍການ</div></div></div>`
-  +`<div>${vt.ok?L.map(([x,n],i)=>`<div class="it"><span class="no">${i+1}</span><input value="${esc(x)}" readonly>${n?`<span class="mut">${n} ຄັນ</span>`:`<button class="ib" data-vd="${esc(x)}" title="ລຶບ">🗑</button>`}</div>`).join('')||'<div class="empty2">ຍັງບໍ່ມີລາຍການ</div>':`<div class="empty2">${vt.err?'ໂຫຼດບໍ່ໄດ້':'⏳ ກຳລັງໂຫຼດ…'}</div>`}</div>`
+  +`<div>${vt.ok?L.map(([x,n],i)=>`<div class="it"><span class="no">${i+1}</span><input value="${esc(x)}" readonly>${k==='md'?`<span class="mut">${esc([...new Set(vtLinks().filter(p=>p[2]===x&&(p[0]||p[1])).map(p=>(p[0]||'?')+' · '+(p[1]||'?')))].join(', ')||'ຍັງບໍ່ໄດ້ລະບຸປະເພດ')}</span>`:''}${n?`<span class="mut">${n} ຄັນ</span>`:`<button class="ib" data-vd="${esc(x)}" title="ລຶບ">🗑</button>`}</div>`).join('')||'<div class="empty2">ຍັງບໍ່ມີລາຍການ</div>':`<div class="empty2">${vt.err?'ໂຫຼດບໍ່ໄດ້':'⏳ ກຳລັງໂຫຼດ…'}</div>`}</div>`
+  +(k==='md'?`<div class="addr">${['ty','bd'].map(f=>`<select id="vt-${f}" class="fi"><option value="">— ເລືອກ${VTN[f]} —</option>${vtAll(f).map(o=>`<option${o===vt[f]?' selected':''}>${esc(o)}</option>`).join('')}</select>`).join('')}</div>`:'')
   +`<div class="addr"><input id="vt-new" class="fi" placeholder="＋ ${VTN[k]}ໃໝ່ ແລ້ວກົດ Enter" maxlength="60"${vt.ok?'':' disabled'}><button class="btn pri" data-va="1"${vt.ok?'':' disabled'}>＋ ເພີ່ມ</button></div><div class="merr">${esc(vt.err)}</div></div></section></div>`}
-function vtAdd(){const n=$('#vt-new').value.trim(),low=n.toLowerCase();if(!n)return;
-  if(((vi.data&&vi.data.rows)||[]).map(r=>r[vt.k]).concat((ORG.vlists||{})[vt.k]||[]).some(x=>String(x||'').trim().toLowerCase()===low))return toast('ມີລາຍການນີ້ແລ້ວ');
-  vtSave(l=>l.concat(n),'✓ ເພີ່ມແລ້ວ')}
+function vtAdd(){const n=$('#vt-new').value.trim();if(!n)return;
+  if(vt.k!=='md'){if(vtAll(vt.k).some(x=>vtN(x)===vtN(n)))return toast('ມີລາຍການນີ້ແລ້ວ');return vtSave(l=>l.concat(n),'✓ ເພີ່ມແລ້ວ')}
+  const ty=vt.ty=$('#vt-ty').value,bd=vt.bd=$('#vt-bd').value;
+  if(!ty||!bd)return toast('ກະລຸນາເລືອກປະເພດລົດ ແລະ ຍີ່ຫໍ້ກ່ອນ');
+  const name=vtAll('md').find(x=>vtN(x)===vtN(n))||n;
+  if(vtLinks().some(p=>vtN(p[0])===vtN(ty)&&vtN(p[1])===vtN(bd)&&vtN(p[2])===vtN(name)))return toast('ມີລາຍການນີ້ແລ້ວ');
+  vtSave((l,v)=>{v.link=(v.link||[]).concat([[ty,bd,name]]);return l.includes(name)?l:l.concat(name)},'✓ ເພີ່ມແລ້ວ')}
 $('#r-vset').addEventListener('click',e=>{const t=e.target.closest('[data-vk]');if(t){vt.k=t.dataset.vk;vtDraw();return}
   if(e.target.closest('[data-va]'))return vtAdd();
   const d=e.target.closest('[data-vd]');if(!d)return;
   if(!d.dataset.sure){d.dataset.sure=1;d.textContent='ຢືນຢັນລຶບ?';setTimeout(()=>{delete d.dataset.sure;d.textContent='🗑'},3000);return}
-  const x=d.dataset.vd;vtSave(l=>l.filter(y=>y!==x),'✓ ລຶບແລ້ວ')});
+  const x=d.dataset.vd;vtSave((l,v)=>{if(vt.k==='md')v.link=(v.link||[]).filter(p=>p[2]!==x);return l.filter(y=>y!==x)},'✓ ລຶບແລ້ວ')});
 $('#r-vset').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='vt-new')vtAdd()});
 if(st.page==='vset')vtLoad();
 </script>
