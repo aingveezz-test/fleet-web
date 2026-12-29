@@ -1862,7 +1862,7 @@ function drawCarTerr(){
      +`<tr class="tot"><td></td>`+cols.map((c,i)=>i===0?`<td class="t">ລວມ ${esc(k)}</td>`:c.txt?'<td></td>':`<td>${fmt(S[c.k],c.d||0)}</td>`).join('')+'</tr></tbody>';
     rows.forEach(r=>csv.push([k].concat(cols.map(c=>r[c.k]==null?'':(c.show?c.show(r[c.k]):r[c.k])))))});
   $('#tbl').innerHTML=head+(any?body:`<tbody><tr><td colspan="${cols.length+1}" class="t">ບໍ່ມີຂໍ້ມູນພູມສັນຖານ — ຕ້ອງວາງ Code.gs ໃໝ່ ແລະເປີດ dashboard ຄັ້ງທຳອິດເພື່ອໃຫ້ລະບົບໃສ່ພູມສັນຖານ</td></tr></tbody>`)
-   +`<caption class="mut" style="caption-side:bottom;text-align:left;padding:8px 4px">ແຕ່ລະຖ້ຽວຖືກຈັດຕາມພູມສັນຖານທີ່ໄປ (ຖັນ "ພູມສັນຖານ" ໃນ sheet ລົດກັບ ຫຼື ພູມສັນຖານຈິງຕອນລົດກັບ). ນໍ້າມັນແຕ່ລະຄັ້ງເຕີມ ແບ່ງໃຫ້ແຕ່ລະພູມສັນຖານຕາມ km ÷ km/L ອ້າງອີງ (ພູພຽງ 8 · ທົ່ງພຽງ 11 · ປະສົມ 9) ຜົນລວມນໍ້າມັນຍັງເທົ່າເດີມ; ໄລຍະທາງແຍກຕາມ km ຈິງຂອງຖ້ຽວ. ລົດຄັນດຽວອາດຢູ່ຫຼາຍຫ້ອງ.</caption>`;
+   +`<caption class="mut" style="caption-side:bottom;text-align:left;padding:8px 4px" hidden>ແຕ່ລະຖ້ຽວຖືກຈັດຕາມພູມສັນຖານທີ່ໄປ (ຖັນ "ພູມສັນຖານ" ໃນ sheet ລົດກັບ ຫຼື ພູມສັນຖານຈິງຕອນລົດກັບ). ນໍ້າມັນແຕ່ລະຄັ້ງເຕີມ ແບ່ງໃຫ້ແຕ່ລະພູມສັນຖານຕາມ km ÷ km/L ອ້າງອີງ (ພູພຽງ 8 · ທົ່ງພຽງ 11 · ປະສົມ 9) ຜົນລວມນໍ້າມັນຍັງເທົ່າເດີມ; ໄລຍະທາງແຍກຕາມ km ຈິງຂອງຖ້ຽວ. ລົດຄັນດຽວອາດຢູ່ຫຼາຍຫ້ອງ.</caption>`;
   cur={head:['ພູມສັນຖານ'].concat(cols.map(c=>c.t)),rows:csv}}
 // ---------- ຕາຕະລາງ ----------
 function drawTable(vs,tot,hasStd){
